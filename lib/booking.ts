@@ -100,7 +100,7 @@ export const PARTNER_LINK: Record<
   'squashtigers' | 'ccca' | 'philadelphia-badminton' | 'sera' | 'throwball',
   { href: string; label: string } | null
 > = {
-  'philadelphia-badminton': { href: 'https://philadelphiabadminton.com', label: 'Learn more' },
+  'philadelphia-badminton': { href: 'https://www.philadelphiabadminton.com/extoncenter.html', label: 'Learn more' },
   ccca: { href: 'https://cccricketacademy.com', label: 'Learn more' },
   squashtigers: { href: SQUAD_CLASS_URL, label: 'Book a squad' },
   sera: { href: BOLLYWOOD_CLASS_URL, label: 'Book a class' },

@@ -2570,7 +2570,7 @@ const ACADEMY_PARTNERS = [
     /* Replaced SmashShuttler 2026-09-24 — the court licence is signed with
        Philadelphia Badminton, so the whole row is theirs now. */
     name: "Philadelphia Badminton",
-    href: "https://philadelphiabadminton.com",
+    href: "https://www.philadelphiabadminton.com/extoncenter.html",
     short: "Badminton",
     sport: "Badminton academy",
     /* No schedule column: this row renders the real timetable as a table
@@ -2582,7 +2582,7 @@ const ACADEMY_PARTNERS = [
        which is what the SmashShuttler line claimed. */
     blurb:
       "Structured, goal-oriented private and small-group coaching for all ages and levels, from BWF- and USAB-certified coaches.",
-    action: { label: "Learn more", href: "https://philadelphiabadminton.com" },
+    action: { label: "Learn more", href: "https://www.philadelphiabadminton.com/extoncenter.html" },
     logo: (
       /* Their hero sets the name over two lines in Space Grotesk 700; this is
          that mark, split across the tile's two colours like the cricket one. */
