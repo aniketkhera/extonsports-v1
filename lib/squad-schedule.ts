@@ -23,11 +23,12 @@
 
 export type SquadSlot = { day: string; time: string }
 
-/** The weekly pattern. Five sessions a week, all coached, 60 minutes. */
+/** The weekly pattern. Three sessions a week, all coached, 60 minutes.
+    Tue and Thu were dropped 2026-11-30 (Aniket: "moving forward, cancel the squash
+    squads at exton on tues and thurs"); their 7 remaining sessions are cancelled in
+    the platform. */
 export const SQUAD_SCHEDULE: SquadSlot[] = [
   { day: 'Mon', time: '5:30–6:30pm' },
-  { day: 'Tue', time: '5:30–6:30pm' },
-  { day: 'Thu', time: '5:30–6:30pm' },
   { day: 'Sat', time: '10–11am' },
   { day: 'Sun', time: '10–11am' },
 ]
