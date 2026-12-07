@@ -23,12 +23,15 @@
 
 export type SquadSlot = { day: string; time: string }
 
-/** The weekly pattern. Three sessions a week, all coached, 60 minutes.
+/** The weekly pattern. Two sessions a week, Saturday and Sunday mornings, all coached,
+    60 minutes.
     Tue and Thu were dropped 2026-11-30 (Aniket: "moving forward, cancel the squash
     squads at exton on tues and thurs"); their 7 remaining sessions are cancelled in
+    the platform.
+    Mon was dropped 2026-12-07 (Aniket: "only sat morning and sun morning pls for squads
+    at exton for squash"); its 3 remaining sessions (7, 14 and 21 Dec) are cancelled in
     the platform. */
 export const SQUAD_SCHEDULE: SquadSlot[] = [
-  { day: 'Mon', time: '5:30–6:30pm' },
   { day: 'Sat', time: '10–11am' },
   { day: 'Sun', time: '10–11am' },
 ]
@@ -39,7 +42,11 @@ export const SQUAD_SCHEDULE: SquadSlot[] = [
    orangish-app docs and the 11-03 publishable-features audit). */
 export const SQUAD_NOTE = '$35 a session.'
 
-/* The breaks are listed rather than implied. A parent who turns up on
-   Thanksgiving to a locked door remembers it; one who reads it here does not.
-   These four dates are cancelled in the platform, not merely unpublished. */
-export const SQUAD_TERM = 'Term runs to 22 December. No sessions on Thanksgiving, Christmas Eve, 26 or 27 December.'
+/* Breaks are listed rather than implied. A parent who turns up on a holiday to a
+   locked door remembers it; one who reads it here does not.
+   Until 2026-12-07 this listed Thanksgiving, Christmas Eve, 26 and 27 December and
+   said the term ran to 22 December. With weekends only, the last session in the
+   platform is Sun 20 December. Thanksgiving and Christmas Eve were weekday sessions,
+   and 26/27 December fall after the term (both cancelled in the platform), so there
+   is no break left to list. */
+export const SQUAD_TERM = 'Term runs to Sunday 20 December.'
