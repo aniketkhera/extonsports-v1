@@ -284,18 +284,16 @@
   color: #ffffff;
 }
 
-/* ── Row 3: how to sign up and the house rules, the court beside them ── */
+/* ── Row 3: how to sign up; the court and the house rules; the Zelle code ── */
 .r3 {
   flex: 1;
   min-height: 0;
   margin-top: calc(22 * var(--px));
   display: grid;
-  grid-template-columns: minmax(0, 1fr) calc(560 * var(--px));
+  grid-template-columns: minmax(0, 1fr) calc(340 * var(--px)) calc(300 * var(--px));
   gap: calc(24 * var(--px));
 }
 .how {
-  display: flex;
-  flex-direction: column;
   min-height: 0;
 }
 .howLbl {
@@ -304,12 +302,12 @@
 }
 .steps {
   display: grid;
-  gap: calc(12 * var(--px));
+  gap: calc(10 * var(--px));
 }
 .step {
   display: grid;
-  grid-template-columns: calc(80 * var(--px)) minmax(0, 1fr);
-  min-height: calc(96 * var(--px));
+  grid-template-columns: calc(74 * var(--px)) minmax(0, 1fr);
+  min-height: calc(92 * var(--px));
   overflow: hidden;
   background: #13202f;
   border: calc(2 * var(--px)) solid #2b3b4d;
@@ -323,15 +321,15 @@
   color: #0b1623;
   font-family: var(--font-cond), "Arial Narrow", sans-serif;
   font-weight: 700;
-  font-size: calc(50 * var(--px));
+  font-size: calc(46 * var(--px));
 }
 .stepX {
   display: flex;
   align-items: center;
-  padding: calc(10 * var(--px)) calc(24 * var(--px));
+  padding: calc(10 * var(--px)) calc(22 * var(--px));
   font-family: var(--font-cond), "Arial Narrow", sans-serif;
   font-weight: 600;
-  font-size: calc(30 * var(--px));
+  font-size: calc(27 * var(--px));
   line-height: 1.12;
   letter-spacing: 0.03em;
   text-transform: uppercase;
@@ -341,33 +339,15 @@
   color: #ffbe97;
   white-space: nowrap;
 }
-.notes {
-  flex: 1;
-  min-height: 0;
-  margin-top: calc(14 * var(--px));
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: calc(14 * var(--px));
-}
-.note {
+.side {
   display: flex;
-  align-items: center;
-  gap: 0.7em;
-  padding: calc(10 * var(--px)) calc(20 * var(--px));
-  font-size: calc(25 * var(--px));
-  font-weight: 600;
-  line-height: 1.2;
-  color: #dde3ea;
-  border: calc(2 * var(--px)) dashed #2b3b4d;
-  border-radius: calc(14 * var(--px));
-}
-.note svg {
-  flex: none;
-  width: 1.45em;
-  height: 1.45em;
-  color: #f89b72;
+  flex-direction: column;
+  gap: calc(14 * var(--px));
+  min-height: 0;
 }
 .court {
+  flex: 1;
+  min-height: 0;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -378,5 +358,64 @@
 }
 .court svg {
   width: 92%;
-  height: auto;
+  max-height: 100%;
+}
+.note {
+  display: flex;
+  align-items: center;
+  gap: 0.7em;
+  padding: calc(10 * var(--px)) calc(14 * var(--px));
+  font-size: calc(23 * var(--px));
+  font-weight: 600;
+  line-height: 1.18;
+  color: #dde3ea;
+  border: calc(2 * var(--px)) dashed #2b3b4d;
+  border-radius: calc(14 * var(--px));
+}
+.note svg {
+  flex: none;
+  width: 1.48em;
+  height: 1.48em;
+  color: #f89b72;
+}
+/* The Zelle code: black on a white card, its own quiet zone inside the card. */
+.qrBox {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  padding: calc(12 * var(--px)) 0 calc(14 * var(--px));
+  border: calc(2 * var(--px)) solid #f89b72;
+  border-radius: calc(16 * var(--px));
+}
+.qrLbl {
+  font-family: var(--font-cond), "Arial Narrow", sans-serif;
+  font-weight: 600;
+  font-size: calc(22 * var(--px));
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  text-align: center;
+  color: #ffbe97;
+}
+.qrCard {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: calc(8 * var(--px)) calc(8 * var(--px)) calc(6 * var(--px));
+  background: #ffffff;
+  border-radius: calc(12 * var(--px));
+}
+.qr {
+  display: block;
+  width: calc(246 * var(--px));
+  height: calc(246 * var(--px));
+}
+.zelle {
+  margin-top: calc(2 * var(--px));
+  font-family: var(--font-body), system-ui, sans-serif;
+  font-weight: 700;
+  font-size: calc(30 * var(--px));
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+  color: #6d1ed4;
 }
