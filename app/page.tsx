@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Nav from "./components/Nav";
 import Hero from "./components/Hero";
+import EptclBand, { eptclBandShowing } from "./components/EptclBand";
 import CtaBanner from "./components/CtaBanner";
 import TrustStrip from "./components/TrustStrip";
 import Sports from "./components/Sports";
@@ -25,11 +26,15 @@ export const metadata: Metadata = {
 export const revalidate = 3600
 
 export default function Home() {
+  // The EPTCL 2027 band, while registration is open (EptclBand.tsx): it takes the nav's
+  // clearance, so the hero drops its own.
+  const band = eptclBandShowing();
   return (
     <div className="relative pb-[320px] sm:pb-[200px] md:pb-[90px]">
       <Nav />
       <main>
-        <Hero />
+        {band && <EptclBand />}
+        <Hero clearNav={!band} />
         <TrustStrip />
         <Sports />
         <About />

@@ -18,7 +18,10 @@ import { CONTACT_EMAIL, CONTACT_PHONE, CONTACT_PHONE_E164, LEGAL_NAME } from "..
 
 type PanelKey = "academies" | "recreation";
 
-export default function Hero() {
+/** `clearNav` (default true): leave 64px for the fixed nav. The home page passes false while
+ *  the EPTCL band (EptclBand.tsx) sits directly under the nav and has taken that space. */
+export default function Hero({ clearNav = true }: { clearNav?: boolean } = {}) {
+  const top = clearNav ? 64 : 0;
   const [hovered, setHovered] = useState<PanelKey | null>(null);
   const [isMobile, setIsMobile] = useState(false);
 
@@ -50,10 +53,10 @@ export default function Hero() {
       className={`relative ${isMobile ? "flex-col" : "flex"}`}
       style={
         isMobile
-          ? { marginTop: 64 }
+          ? { marginTop: top }
           : {
               display: "flex",
-              marginTop: 64,
+              marginTop: top,
               // The recreation panel now carries a rate card and a booking
               // row, which can run past a short viewport. min-height keeps the
               // original full-bleed feel; the fixed height it replaced used to
