@@ -1,0 +1,103 @@
+"use client";
+
+import { useRef, useState } from "react";
+
+/* The EPTCL 2027 draws, as tabs (Aniket, 2026-12-09: "add the draws page to the
+   extonsports.com/eptcl page too"). Each tab is one page of the draws booklet
+   (public/eptcl/draws/p1..p7.webp, generated from the schedule spreadsheet with the 15-minute
+   warm-up break), plus the one-page poster. Tap a page to open it full size; both PDFs are
+   linked underneath.
+
+   A proper tab list: arrow keys, Home and End move between tabs, and only the selected
+   panel is in the page, so only its image is fetched. */
+
+const PAGES = [
+  { id: "overview", label: "Overview", src: "/eptcl/draws/p1.webp", w: 2112, h: 1632, alt: "Overview: the four groups, where each finishing place goes, the road to each final and the 10-weekend season." },
+  { id: "a", label: "Group A", src: "/eptcl/draws/p2.webp", w: 2112, h: 1632, alt: "Group A: who plays whom in both legs, game days and every seed's 8 fixtures, with match numbers, dates and times." },
+  { id: "b", label: "Group B", src: "/eptcl/draws/p3.webp", w: 2112, h: 1632, alt: "Group B: who plays whom in both legs, game days and every seed's 8 fixtures, with match numbers, dates and times." },
+  { id: "c", label: "Group C", src: "/eptcl/draws/p4.webp", w: 2112, h: 1632, alt: "Group C: who plays whom in both legs, game days and every seed's 8 fixtures, with match numbers, dates and times." },
+  { id: "d", label: "Group D", src: "/eptcl/draws/p5.webp", w: 2112, h: 1632, alt: "Group D: who plays whom in both legs, game days and every seed's 8 fixtures, with match numbers, dates and times." },
+  { id: "cup", label: "Cup", src: "/eptcl/draws/p6.webp", w: 2112, h: 1632, alt: "Cup, bracket 1: quarter-finals on March 6 and 7, semi-finals on March 14, Grand Final and awards on Sunday March 21 at 2:00 PM." },
+  { id: "plate-bowl", label: "Plate & Bowl", src: "/eptcl/draws/p7.webp", w: 2112, h: 1632, alt: "Plate, bracket 2, and Bowl, bracket 3: quarter-finals and semi-finals through to both finals on Saturday March 20." },
+  { id: "poster", label: "Poster", src: "/eptcl/eptcl-2027-draw.webp", w: 2400, h: 1553, alt: "The whole draw on one poster: groups, the Cup, Plate and Bowl brackets, and the season at a glance." },
+] as const;
+
+export default function DrawsGallery() {
+  const [active, setActive] = useState(0);
+  const tabs = useRef<(HTMLButtonElement | null)[]>([]);
+  const page = PAGES[active];
+
+  function go(i: number) {
+    const n = (i + PAGES.length) % PAGES.length;
+    setActive(n);
+    tabs.current[n]?.focus();
+  }
+
+  return (
+    <div className="mt-6">
+      <div
+        role="tablist"
+        aria-label="EPTCL 2027 draws"
+        className="flex gap-1.5 overflow-x-auto pb-2 -mx-1 px-1"
+        onKeyDown={(e) => {
+          if (e.key === "ArrowRight") { e.preventDefault(); go(active + 1); }
+          else if (e.key === "ArrowLeft") { e.preventDefault(); go(active - 1); }
+          else if (e.key === "Home") { e.preventDefault(); go(0); }
+          else if (e.key === "End") { e.preventDefault(); go(PAGES.length - 1); }
+        }}
+      >
+        {PAGES.map((p, i) => {
+          const on = i === active;
+          return (
+            <button
+              key={p.id}
+              ref={(el) => { tabs.current[i] = el; }}
+              role="tab"
+              id={`draws-tab-${p.id}`}
+              aria-selected={on}
+              aria-controls={`draws-panel-${p.id}`}
+              tabIndex={on ? 0 : -1}
+              onClick={() => setActive(i)}
+              className={`shrink-0 text-mono text-[0.66rem] px-4 py-2.5 border transition-colors ${
+                on
+                  ? "bg-[var(--color-ember)] border-[var(--color-ember)] text-black"
+                  : "border-[var(--color-line-2)] text-white/70 hover:border-[var(--color-ember)] hover:text-[var(--ember-ink)]"
+              }`}
+            >
+              {p.label}
+            </button>
+          );
+        })}
+      </div>
+
+      <div
+        role="tabpanel"
+        id={`draws-panel-${page.id}`}
+        aria-labelledby={`draws-tab-${page.id}`}
+        className="mt-2"
+      >
+        <a
+          href={page.src}
+          target="_blank"
+          rel="noreferrer"
+          className="group block relative border border-[var(--color-line-2)] hover:border-[var(--color-ember)] transition-colors bg-[#0A1019] shadow-[0_18px_50px_-20px_rgba(10,16,25,0.55)]"
+        >
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img key={page.id} src={page.src} width={page.w} height={page.h} alt={page.alt} className="w-full h-auto block" />
+          <span className="absolute right-3 bottom-3 bg-black/70 text-white text-mono text-[0.58rem] px-2.5 py-1.5 opacity-90 group-hover:opacity-100">
+            Open full size ↗
+          </span>
+        </a>
+      </div>
+
+      <div className="flex flex-wrap gap-x-6 gap-y-2 mt-4 text-[0.92rem]">
+        <a href="/eptcl/eptcl-2027-draws.pdf" target="_blank" rel="noreferrer" className="text-[var(--ember-ink)] underline">
+          Download all the draws (PDF, 7 pages, Letter)
+        </a>
+        <a href="/eptcl/eptcl-2027-draw.pdf" target="_blank" rel="noreferrer" className="text-white/70 underline hover:text-[var(--ember-ink)]">
+          The poster (PDF, 17 × 11 in)
+        </a>
+      </div>
+    </div>
+  );
+}

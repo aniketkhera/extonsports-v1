@@ -682,3 +682,11 @@ html { scroll-behavior: smooth; }
   .live-chip .live-dot,
   .live-sub .live-dot { animation: none; }
 }
+
+/* ── One image per theme ──────────────────────────────────────────
+   The EPTCL page (2026-12-09) shows the cricket scorer's mock-up screens, which exist in a
+   light and a dark version. Each screen is two <img>s; the one for the other theme is
+   display:none, so with loading="lazy" it is never fetched. The theme script in layout.tsx
+   stamps data-theme before first paint, so the wrong one never flashes. */
+:root[data-theme="light"] .theme-dark-only { display: none !important; }
+:root:not([data-theme="light"]) .theme-light-only { display: none !important; }

@@ -3,6 +3,8 @@ import Nav from "../components/Nav";
 import Footer from "../components/Footer";
 import RegisterForm from "./RegisterForm";
 import PayOptions from "./PayOptions";
+import DrawsGallery from "./DrawsGallery";
+import ScoringSection from "./ScoringSection";
 import {
   EPTCL_DEADLINE_LABEL, EPTCL_FACTS, EPTCL_FEE_DOLLARS, EPTCL_NAME, EPTCL_PATH, EPTCL_TEAMS,
   eptclPayUrl, registrationOpen,
@@ -114,6 +116,12 @@ export default function EptclPage() {
                   <span className="inline-block px-6 py-3.5">Pay the entry fee</span>
                 </a>
               </div>
+              <nav aria-label="On this page" className="flex flex-wrap gap-x-5 gap-y-2 mt-5 text-mono text-[0.62rem] text-white/60">
+                <a href="#draws" className="hover:text-[var(--ember-ink)]">The draws ↓</a>
+                <a href="#scoring" className="hover:text-[var(--ember-ink)]">Live scoring ↓</a>
+                <a href="#register" className="hover:text-[var(--ember-ink)]">Register ↓</a>
+                <a href="#pay" className="hover:text-[var(--ember-ink)]">Pay ↓</a>
+              </nav>
             </div>
             <div className="border-2 border-[var(--color-ember)] bg-[var(--color-ink)] p-6 text-center">
               <p className="text-mono text-[0.62rem] text-[var(--ember-ink)]">Entry fee</p>
@@ -193,30 +201,20 @@ export default function EptclPage() {
           </div>
         </section>
 
-        {/* ── The draw ────────────────────────────────────────── */}
-        <section className="mx-auto max-w-[1180px] px-5 sm:px-8 pb-14" aria-labelledby="eptcl-draw">
+        {/* ── The draws ───────────────────────────────────────── */}
+        <section id="draws" className="scroll-mt-24 mx-auto max-w-[1180px] px-5 sm:px-8 pb-16" aria-labelledby="eptcl-draw">
           <Label>Road to the finals</Label>
-          <H2 id="eptcl-draw">The draw</H2>
+          <H2 id="eptcl-draw">The draws</H2>
           <p className="text-white/70 text-[1rem] mt-3 max-w-[720px]">
             Four groups of five play a double round-robin. Where you finish decides your bracket: 1st and 2nd
-            go to the Cup, 3rd and 4th to the Plate, 5th to the Bowl. Team names go into the seeds after
-            registration closes.
+            go to the Cup, 3rd and 4th to the Plate, 5th to the Bowl. Every match number, date and start time
+            is here; team names go into the seeds after registration closes.
           </p>
-          <a href="/eptcl/eptcl-2027-draw.pdf" target="_blank" rel="noreferrer" className="block mt-6 border border-[var(--color-line-2)] hover:border-[var(--color-ember)] transition-colors" aria-hidden="true" tabIndex={-1}>
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src="/eptcl/eptcl-2027-draw.webp"
-              width={2400}
-              height={1553}
-              alt="EPTCL 2027 draw: groups A to D, then the Cup, Plate and Bowl brackets with match numbers, dates and times, and the 10-weekend season."
-              className="w-full h-auto block"
-              loading="lazy"
-            />
-          </a>
-          <p className="text-white/50 text-[0.85rem] mt-2">
-            <a href="/eptcl/eptcl-2027-draw.pdf" target="_blank" rel="noreferrer" className="underline hover:text-[var(--ember-ink)]">Open the full-size draw (PDF)</a>
-          </p>
+          <DrawsGallery />
         </section>
+
+        {/* ── Live scoring ────────────────────────────────────── */}
+        <ScoringSection />
 
         {/* ── Register ───────────────────────────────────────── */}
         <section id="register" className="scroll-mt-24 mx-auto max-w-[1180px] px-5 sm:px-8 pb-14">
