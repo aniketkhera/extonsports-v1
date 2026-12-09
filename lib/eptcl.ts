@@ -176,7 +176,7 @@ export const EPTCL_FACTS = {
   turf: [
     { value: '100', unit: 'ft', label: 'Turf length' },
     { value: 'Full', unit: 'run-up', label: 'Bowler’s run-up' },
-    { value: '18', unit: 'ft', label: 'Net height' },
+    { value: '18', unit: 'ft', label: 'Net ceiling height' },
   ],
   stream: [
     { title: 'Live score', text: 'The score, live on the stream' },
