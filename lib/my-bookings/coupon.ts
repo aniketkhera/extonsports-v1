@@ -124,6 +124,24 @@ export function pricedOffer<T extends Pick<OfferView, 'sportId' | 'credits' | 'p
     : { offer, coupon: null }
 }
 
+/**
+ * The offer as the page shows it with a PERSONAL price as well (2026-12-09, view.ts
+ * EmailQuoteView): the address's own price wins for an offer it prices — and then Pay sends no
+ * coupon code (BuyForm.tsx), since the platform prices a coupon-less sale from the address — and
+ * the coupon (or the list) for every other offer. `personal` says which price is shown. A personal
+ * row for a different list price than the page shows (the offers changed since load) is ignored,
+ * exactly as couponPriceFor ignores a stale coupon row.
+ */
+export function pricedOfferFor<T extends Pick<OfferView, 'sportId' | 'credits' | 'priceCents' | 'perHourCents'>>(
+  offer: T,
+  personal: Pick<CouponQuoteView, 'prices'> | null,
+  quote: Pick<CouponQuoteView, 'prices'> | null,
+): { offer: T; coupon: CouponPrice | null; personal: boolean } {
+  const mine = couponPriceFor(offer, personal)
+  if (mine) return { offer: { ...offer, priceCents: mine.priceCents, perHourCents: mine.perHourCents }, coupon: mine, personal: true }
+  return { ...pricedOffer(offer, quote), personal: false }
+}
+
 /** Whether a quote prices at least one offer on the page — else applying it would show a
  *  "5% off" that takes nothing off anything here. */
 export function couponCoversAny(

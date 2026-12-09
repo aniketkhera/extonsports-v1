@@ -45,11 +45,12 @@
 
 import { CHECKOUT_SESSION_RE, REQUEST_KEY_RE, TOKEN_RE, parsePackSelection, type PackSelection } from './session'
 import {
-  toBooked, toCancelView, toCouponQuote, toOffers, toPurchase, toQuote, toView,
-  type BookView, type CancelView, type CouponQuoteView, type ListView, type OffersView, type PurchaseView,
+  toBooked, toCancelView, toCouponQuote, toEmailQuote, toOffers, toPurchase, toQuote, toView,
+  type BookView, type CancelView, type CouponQuoteView, type EmailQuoteView, type ListView, type OffersView, type PurchaseView,
   type QuoteView, type RedeemRefusal,
 } from './view'
 import { COUPON_CODE_RE } from './coupon'
+import { isEmailShape } from './guard'
 
 const API_BASE = (process.env.ORANGISH_API_BASE || 'https://app.orangish.io').replace(/\/$/, '')
 // The platform's locations.slug for Exton — NOT a town name (exton-sports). A wrong slug
@@ -411,6 +412,24 @@ export async function packCouponQuote(code: string, ip: string): Promise<CouponQ
     return { ok: false, error: 'try_again' }
   } catch {
     return { ok: false, error: 'try_again' }
+  }
+}
+
+/**
+ * What ONE address pays for the court packs (2026-12-09, personal prices — view.ts EmailQuoteView
+ * says why). {prices: []} for every address without one; any failure is null, and the form then
+ * simply shows the list prices (the platform still prices the sale from the address). 6 s: the
+ * guest is typing, not waiting on a button.
+ */
+export async function packEmailQuote(email: string, ip: string): Promise<EmailQuoteView | null> {
+  const secret = relaySecret()
+  if (!secret || typeof email !== 'string' || !isEmailShape(email)) return null
+  try {
+    const res = await post(secret, ip, '/api/public/court-packs/email-quote', { club: CLUB, email }, 6_000)
+    if (res.status !== 200) return null
+    return toEmailQuote(await jsonOf(res))
+  } catch {
+    return null
   }
 }
 
