@@ -133,8 +133,8 @@ export const TV_CONTENT = {
 
 export type TvContent = keyof typeof TV_CONTENT;
 
-/** A slide a TV lays over its own screen for the last 10 s of every minute
- *  (2026-12-08, app/components/Interlude.tsx). TvScreen.tsx renders each. */
+/** A slide a TV lays over its own screen, 10 s the slide then 10 s the screen, round and
+ *  round (2026-12-08, app/components/Interlude.tsx). TvScreen.tsx renders each. */
 export type TvInterlude =
   /** Philadelphia Badminton's open play: app/open-play/OpenPlaySlide.tsx. */
   "badminton-open-play";
@@ -165,8 +165,8 @@ export type Tv = {
    *  next (app/board/chime-pure.ts SPOKEN ANNOUNCEMENTS). Only a sport with recorded clips
    *  (ANNOUNCE_LANES), on its own sport board — tv-screens.test.mjs holds both. */
   announce?: readonly string[];
-  /** A slide that takes the whole screen for 10 s of every minute, over what the set
-   *  shows (2026-12-08, app/components/Interlude.tsx). Absent = none. */
+  /** A slide that takes the whole screen in turns with what the set shows, 10 s each
+   *  (2026-12-08, app/components/Interlude.tsx). Absent = none. */
   interlude?: TvInterlude;
 };
 

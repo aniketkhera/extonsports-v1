@@ -1,5 +1,7 @@
-/* A TV's interlude slide (Interlude.tsx, 2026-12-08): the whole screen for the last 10 s
-   of every minute. Opacity only, and no var() inside @keyframes, for the VIZIO browsers. */
+/* A TV's interlude slide (Interlude.tsx, 2026-12-08): the whole screen for 10 s, then the
+   TV's own screen for 10 s, round and round (2026-12-08, Aniket: "Make it 10 seconds for
+   each, all 3 TVs"; it was the last 10 s of every minute until then). Opacity only, and no
+   var() inside @keyframes, for the VIZIO browsers. */
 
 .frame {
   position: fixed;
@@ -12,17 +14,18 @@
   visibility: hidden;
 }
 
-/* 60 s: hidden for 50, in over 0.6 s, held, out over 0.6 s at the minute. */
+/* 20 s: hidden for 10 (the last 0.6 s of them fading in), shown for 10 (the last 0.6 s
+   fading out). Fully up from 10 s to 19.4 s; the fades are 3% of the round. */
 .turn {
   position: absolute;
   inset: 0;
   opacity: 0;
-  animation: interlude 60s linear infinite;
+  animation: interlude 20s linear infinite;
 }
 @keyframes interlude {
   0% { opacity: 0; }
-  83.33% { opacity: 0; }
-  84.33% { opacity: 1; }
-  99% { opacity: 1; }
+  47% { opacity: 0; }
+  50% { opacity: 1; }
+  97% { opacity: 1; }
   100% { opacity: 0; }
 }
