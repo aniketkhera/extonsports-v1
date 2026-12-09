@@ -28,6 +28,10 @@ export const EPTCL_SHORT = 'EPTCL 2027'
 
 export const EPTCL_FEE_DOLLARS = 800
 export const EPTCL_TEAMS = 20
+/** From the draw (schedule sheet, 9 Dec): every seed plays 8 group games, and every finishing
+ *  place goes into exactly one first knockout round (Cup/Plate QF, Bowl SF) — so at least 9.
+ *  At most 11 (Cup and Plate finalists) or 10 (Bowl). */
+export const EPTCL_MIN_MATCHES = 9
 
 /** Registration closes at the end of 31 Dec 2026, club time: midnight ET = 05:00 UTC (EST). */
 export const EPTCL_DEADLINE_LABEL = 'December 31, 2026'
@@ -181,7 +185,8 @@ export const EPTCL_FACTS = {
     'A free T-shirt for every player at their first match',
   ],
   rules: [
-    '9–11 games guaranteed per team',
+    `At least ${EPTCL_MIN_MATCHES} matches per team: 8 group games + at least 1 knockout`,
+    'Up to 11 for Cup and Plate finalists, 10 in the Bowl',
     '10 overs per innings · 1-hour match slots',
     '15-minute break between matches for warm-ups',
     'Max 2 games a day · no wait over 1 hr 30 min',

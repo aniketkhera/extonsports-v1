@@ -716,3 +716,19 @@ html { scroll-behavior: smooth; }
     filter: drop-shadow(0 10px 16px rgba(10, 16, 25, 0.3)) drop-shadow(0 0 16px rgba(248, 155, 114, 0.5));
   }
 }
+
+/* ── The "Free T-shirt" chip's flip ───────────────────────────────
+   /eptcl fee card, 2026-12-09 (Aniket: "rotate along the horizontal axis 'Free T-shirt' on
+   the website"). A full turn about the horizontal axis, like a scoreboard card, then about
+   3.5 s at rest; transform only. Still for visitors who ask for less motion. */
+@keyframes eptcl-tee-flip {
+  0%, 70% { transform: perspective(700px) rotateX(0deg); }
+  100% { transform: perspective(700px) rotateX(360deg); }
+}
+.eptcl-tee-flip {
+  animation: eptcl-tee-flip 5s cubic-bezier(0.45, 0.05, 0.35, 1) infinite;
+  transform-origin: 50% 50%;
+}
+@media (prefers-reduced-motion: reduce) {
+  .eptcl-tee-flip { animation: none; }
+}

@@ -7,7 +7,7 @@ import DrawsGallery from "./DrawsGallery";
 import ScoringSection from "./ScoringSection";
 import FeatureIconSvg from "./FeatureIcons";
 import {
-  EPTCL_DEADLINE_LABEL, EPTCL_FACTS, EPTCL_FEE_DOLLARS, EPTCL_NAME, EPTCL_PATH, EPTCL_TEAMS,
+  EPTCL_DEADLINE_LABEL, EPTCL_FACTS, EPTCL_FEE_DOLLARS, EPTCL_MIN_MATCHES, EPTCL_NAME, EPTCL_PATH, EPTCL_TEAMS,
   registrationOpen,
 } from "@/lib/eptcl";
 import { CONTACT_PHONE, CONTACT_PHONE_E164 } from "@/lib/legal";
@@ -101,9 +101,16 @@ export default function EptclPage() {
                  fee card instead (below). */}
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src="/eptcl/eptcl-logo.svg" width={400} height={500} alt="EPTCL 2027 crest: Exton Premier Tennis Cricket League" className="eptcl-crest lg:hidden w-[124px] h-auto mb-7" />
-              <span className="inline-block bg-[var(--color-ember)] text-black text-mono text-[0.66rem] px-3 py-1.5">
-                {EPTCL_TEAMS}-team indoor championship · 2027
-              </span>
+              <div className="flex flex-wrap gap-2">
+                <span className="inline-block bg-[var(--color-ember)] text-black text-mono text-[0.66rem] px-3 py-1.5">
+                  {EPTCL_TEAMS}-team indoor championship · 2027
+                </span>
+                {/* From the draw (Aniket, 9 Dec: "how many matches (min) each team plays (use the
+                   draw)"): 8 group games for every seed + at least 1 knockout. */}
+                <span className="inline-block border border-[var(--color-ember)] text-[var(--ember-ink)] text-mono text-[0.66rem] px-3 py-1.5">
+                  Min. {EPTCL_MIN_MATCHES} matches per team
+                </span>
+              </div>
               <h1 className="text-cond text-white uppercase mt-5" style={{ fontSize: "clamp(2.8rem,8.5vw,5.6rem)", lineHeight: 0.9 }}>
                 Exton Premier
                 <br />
@@ -150,7 +157,7 @@ export default function EptclPage() {
               <p className="text-mono text-[0.62rem] text-[var(--ember-ink)]">Entry fee</p>
               <p className="text-cond text-white" style={{ fontSize: "4.2rem", lineHeight: 1 }}>${EPTCL_FEE_DOLLARS}</p>
               <p className="text-white/70 text-[0.95rem]">per team</p>
-              <p className="flex items-center justify-center gap-2.5 mt-4 border border-[var(--color-ember)]/50 bg-[var(--color-ember)]/10 px-3 py-2.5 text-left">
+              <p className="eptcl-tee-flip flex items-center justify-center gap-2.5 mt-4 border border-[var(--color-ember)]/50 bg-[var(--color-ember)]/10 px-3 py-2.5 text-left">
                 <svg aria-hidden viewBox="0 0 24 24" className="w-7 h-7 shrink-0" fill="var(--color-ember)">
                   <path d="M8 3 3.5 5.6l1.9 4 2-1V21h9.2V8.6l2 1 1.9-4L16 3c-.6 1.7-2.2 2.8-4 2.8S8.6 4.7 8 3Z" />
                 </svg>
