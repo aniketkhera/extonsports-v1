@@ -67,8 +67,10 @@ const FEATURES: [keyof typeof ICONS, string][] = [
   ["height", "24 ft clear height"],
 ];
 
+// 2026-12-10: 8 → 6. Aniket: "change this to a max of 6 people per court on both tvs" (PB's own
+// flyer said 8; the site's badminton booking cap is 6 per court too, Footer.tsx).
 const NOTES: [keyof typeof ICONS, string][] = [
-  ["people", "Admission restricted to a maximum of 8 people per court."],
+  ["people", "Admission restricted to a maximum of 6 people per court."],
   ["swap", "Take turns to play doubles games."],
 ];
 
