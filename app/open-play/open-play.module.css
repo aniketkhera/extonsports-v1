@@ -1,0 +1,382 @@
+/* Philadelphia Badminton's open play, the TV slide (OpenPlaySlide.tsx, 2026-12-08).
+   Literal colours only (the site defaults to light; see tv-palette.ts). Every size is the
+   1920x1080 design's pixels times --px, one 1080p pixel of the 16:9 box, so the slide
+   scales with BOX on any set. Nothing here animates: the slide's turn is Interlude.tsx. */
+
+.body {
+  --px: calc(var(--vw) / 19.2);
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  padding: 0 calc(22 * var(--px));
+  font-family: var(--font-body), system-ui, sans-serif;
+  color: #ffffff;
+}
+
+/* ── Row 1: the title on the left, the membership card on the right ── */
+.r1 {
+  flex: none;
+  height: calc(386 * var(--px));
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) calc(840 * var(--px));
+  column-gap: calc(40 * var(--px));
+}
+.lead {
+  position: relative;
+}
+.pb {
+  position: absolute;
+  right: calc(40 * var(--px));
+  top: calc(30 * var(--px));
+  height: calc(236 * var(--px));
+  width: auto;
+}
+.tags {
+  display: flex;
+  gap: calc(14 * var(--px));
+}
+.tag {
+  display: inline-flex;
+  align-items: center;
+  font-family: var(--font-cond), "Arial Narrow", sans-serif;
+  font-weight: 600;
+  font-size: calc(26 * var(--px));
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  line-height: 1;
+  padding: calc(9 * var(--px)) calc(16 * var(--px)) calc(8 * var(--px));
+  border-radius: calc(6 * var(--px));
+}
+.tagSolid {
+  background: #f89b72;
+  color: #0b1623;
+}
+.tagLine {
+  border: calc(2 * var(--px)) solid #f89b72;
+  color: #ffbe97;
+}
+.title {
+  margin: calc(12 * var(--px)) 0 0;
+  font-family: var(--font-cond), "Arial Narrow", sans-serif;
+  font-weight: 700;
+  font-size: calc(100 * var(--px));
+  line-height: 0.92;
+  letter-spacing: 0.01em;
+  text-transform: uppercase;
+}
+.title span {
+  display: block;
+  color: #ffffff;
+}
+.title span + span {
+  color: #f89b72;
+}
+.kicker {
+  margin: calc(10 * var(--px)) 0 0;
+  font-family: var(--font-cond), "Arial Narrow", sans-serif;
+  font-weight: 600;
+  font-size: calc(44 * var(--px));
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #ffffff;
+}
+.kicker b {
+  font-weight: 600;
+  color: #79ea92;
+}
+.feats {
+  display: flex;
+  gap: calc(14 * var(--px));
+  margin-top: calc(18 * var(--px));
+}
+.feat {
+  display: flex;
+  align-items: center;
+  gap: 0.55em;
+  font-size: calc(25 * var(--px));
+  font-weight: 600;
+  color: #dde3ea;
+  white-space: nowrap;
+  padding: calc(8 * var(--px)) calc(16 * var(--px));
+  background: #13202f;
+  border: calc(2 * var(--px)) solid #2b3b4d;
+  border-radius: calc(12 * var(--px));
+}
+.feat svg {
+  flex: none;
+  width: 1.2em;
+  height: 1.2em;
+  color: #f89b72;
+}
+
+/* The membership card */
+.card {
+  position: relative;
+  overflow: hidden;
+  padding: calc(16 * var(--px)) calc(30 * var(--px)) calc(14 * var(--px));
+  background: #13202f;
+  border: calc(2 * var(--px)) solid #2b3b4d;
+  border-radius: calc(18 * var(--px));
+}
+.lbl,
+.howLbl {
+  font-family: var(--font-cond), "Arial Narrow", sans-serif;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: #ffbe97;
+}
+.lbl {
+  font-size: calc(26 * var(--px));
+}
+.price {
+  display: flex;
+  align-items: center;
+  gap: calc(26 * var(--px));
+  margin-top: calc(6 * var(--px));
+}
+.was {
+  font-family: var(--font-cond), "Arial Narrow", sans-serif;
+  font-weight: 600;
+  font-size: calc(60 * var(--px));
+  color: #9faab6;
+  text-decoration: line-through;
+  text-decoration-thickness: 0.08em;
+}
+.now {
+  font-family: var(--font-cond), "Arial Narrow", sans-serif;
+  font-weight: 700;
+  font-size: calc(116 * var(--px));
+  line-height: 0.9;
+  color: #ffffff;
+}
+.disc {
+  width: calc(116 * var(--px));
+  height: calc(116 * var(--px));
+  margin-left: auto;
+  border-radius: 50%;
+  background: #42b54d;
+  color: #0b1623;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  font-family: var(--font-cond), "Arial Narrow", sans-serif;
+  font-weight: 700;
+  line-height: 0.95;
+  text-transform: uppercase;
+}
+.discP {
+  display: block;
+  font-size: calc(38 * var(--px));
+}
+.discS {
+  display: block;
+  font-size: calc(16 * var(--px));
+  font-weight: 600;
+  letter-spacing: 0.01em;
+}
+.sub {
+  margin: 0;
+  font-size: calc(29 * var(--px));
+  font-weight: 500;
+  line-height: 1.18;
+  color: #dde3ea;
+}
+.sub b {
+  font-weight: 700;
+  color: #ffffff;
+}
+.rule {
+  border: 0;
+  border-top: calc(2 * var(--px)) solid #2b3b4d;
+  margin: calc(12 * var(--px)) 0 calc(8 * var(--px));
+}
+.drop {
+  font-family: var(--font-cond), "Arial Narrow", sans-serif;
+  font-weight: 600;
+  font-size: calc(26 * var(--px));
+  line-height: 1.15;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #dde3ea;
+}
+.drop b {
+  font-size: 1.9em;
+  font-weight: 700;
+  letter-spacing: 0;
+  margin: 0 0.25em 0 0.4em;
+  vertical-align: -0.12em;
+  color: #ffffff;
+}
+.drop i {
+  font-style: normal;
+  font-family: var(--font-body), system-ui, sans-serif;
+  font-weight: 600;
+  letter-spacing: 0;
+  text-transform: none;
+  color: #dde3ea;
+}
+.save {
+  display: flex;
+  align-items: center;
+  gap: 0.5em;
+  margin-top: calc(2 * var(--px));
+  font-size: calc(27 * var(--px));
+  font-weight: 700;
+  color: #79ea92;
+}
+.save svg {
+  flex: none;
+  width: 1.1em;
+  height: 1.1em;
+}
+
+/* ── Row 2: the nights ── */
+.r2 {
+  flex: none;
+  height: calc(144 * var(--px));
+  margin-top: calc(18 * var(--px));
+  display: grid;
+  grid-template-columns: calc(250 * var(--px)) repeat(4, minmax(0, 1fr));
+  gap: calc(16 * var(--px));
+}
+.newLabel {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: calc(10 * var(--px));
+  background: #f89b72;
+  color: #0b1623;
+  border-radius: calc(14 * var(--px));
+  font-family: var(--font-cond), "Arial Narrow", sans-serif;
+  font-weight: 700;
+  font-size: calc(30 * var(--px));
+  line-height: 1.05;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.day {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: calc(12 * var(--px)) calc(22 * var(--px));
+  background: #13202f;
+  border: calc(2 * var(--px)) solid #2b3b4d;
+  border-radius: calc(14 * var(--px));
+}
+.dayName {
+  font-family: var(--font-cond), "Arial Narrow", sans-serif;
+  font-weight: 700;
+  font-size: calc(34 * var(--px));
+  letter-spacing: 0.08em;
+  color: #ffbe97;
+}
+.dayTime {
+  font-family: var(--font-cond), "Arial Narrow", sans-serif;
+  font-weight: 500;
+  font-size: calc(36 * var(--px));
+  line-height: 1.12;
+  white-space: nowrap;
+  color: #ffffff;
+}
+
+/* ── Row 3: how to sign up and the house rules, the court beside them ── */
+.r3 {
+  flex: 1;
+  min-height: 0;
+  margin-top: calc(22 * var(--px));
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) calc(560 * var(--px));
+  gap: calc(24 * var(--px));
+}
+.how {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+.howLbl {
+  font-size: calc(24 * var(--px));
+  margin-bottom: calc(8 * var(--px));
+}
+.steps {
+  display: grid;
+  gap: calc(12 * var(--px));
+}
+.step {
+  display: grid;
+  grid-template-columns: calc(80 * var(--px)) minmax(0, 1fr);
+  min-height: calc(96 * var(--px));
+  overflow: hidden;
+  background: #13202f;
+  border: calc(2 * var(--px)) solid #2b3b4d;
+  border-radius: calc(14 * var(--px));
+}
+.stepN {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #f89b72;
+  color: #0b1623;
+  font-family: var(--font-cond), "Arial Narrow", sans-serif;
+  font-weight: 700;
+  font-size: calc(50 * var(--px));
+}
+.stepX {
+  display: flex;
+  align-items: center;
+  padding: calc(10 * var(--px)) calc(24 * var(--px));
+  font-family: var(--font-cond), "Arial Narrow", sans-serif;
+  font-weight: 600;
+  font-size: calc(30 * var(--px));
+  line-height: 1.12;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  color: #ffffff;
+}
+.phone {
+  color: #ffbe97;
+  white-space: nowrap;
+}
+.notes {
+  flex: 1;
+  min-height: 0;
+  margin-top: calc(14 * var(--px));
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: calc(14 * var(--px));
+}
+.note {
+  display: flex;
+  align-items: center;
+  gap: 0.7em;
+  padding: calc(10 * var(--px)) calc(20 * var(--px));
+  font-size: calc(25 * var(--px));
+  font-weight: 600;
+  line-height: 1.2;
+  color: #dde3ea;
+  border: calc(2 * var(--px)) dashed #2b3b4d;
+  border-radius: calc(14 * var(--px));
+}
+.note svg {
+  flex: none;
+  width: 1.45em;
+  height: 1.45em;
+  color: #f89b72;
+}
+.court {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  background: #13202f;
+  border: calc(2 * var(--px)) solid #2b3b4d;
+  border-radius: calc(14 * var(--px));
+}
+.court svg {
+  width: 92%;
+  height: auto;
+}

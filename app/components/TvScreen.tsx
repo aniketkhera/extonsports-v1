@@ -4,11 +4,13 @@ import ExitScreen from "../exit/ExitScreen";
 import VestibuleScreen from "../vestibule/VestibuleScreen";
 import OurClubScreen from "../our-club/OurClubScreen";
 import SportBoard from "../reception/SportBoard";
+import OpenPlaySlide from "../open-play/OpenPlaySlide";
+import { InterludeProvider, InterludeSlide } from "./Interlude";
 import ScreenHeartbeat from "./ScreenHeartbeat";
 import SilkFullscreen from "./SilkFullscreen";
 import ReplayHandoff from "./ReplayHandoff";
 import { ChimeSportsProvider, ChimeTest } from "./TimeUpChime";
-import { tvScreen, type TvContent, type TvEntry, type TvId } from "./tv-screens";
+import { tvScreen, type TvContent, type TvEntry, type TvId, type TvInterlude } from "./tv-screens";
 
 /* One TV's page: whatever its entry in tv-screens.ts says it shows (2026-10-20).
    ──────────────────────────────────────────────────────────────────────────
@@ -61,6 +63,15 @@ function announceOf(tv: TvEntry): readonly string[] {
   return "announce" in tv && Array.isArray(tv.announce) ? tv.announce : [];
 }
 
+/** A TV's interlude slide (tv-screens.ts `interlude`, 2026-12-08), or none. */
+function interludeOf(tv: TvEntry): TvInterlude | null {
+  return "interlude" in tv && tv.interlude ? tv.interlude : null;
+}
+
+const INTERLUDE: Record<TvInterlude, () => ReactNode> = {
+  "badminton-open-play": () => <OpenPlaySlide />,
+};
+
 const RENDER: Record<TvContent, (tv: TvEntry) => ReactNode> = {
   "court-board": () => <ReceptionBoard />,
   "starter-pack": () => <ExitScreen />,
@@ -80,6 +91,7 @@ const RENDER: Record<TvContent, (tv: TvEntry) => ReactNode> = {
 
 export default function TvScreen({ id }: { id: TvId }) {
   const tv = tvScreen(id);
+  const slide = interludeOf(tv);
   /* `chime` (2026-11-15): the sports whose TIME UP rings a chime on THIS set — its
      tv-screens.ts entry, provided around the whole page so whichever board it shows reads
      it (TimeUpChime.tsx). By TV, not by content, so a board moved to another set never
@@ -87,6 +99,7 @@ export default function TvScreen({ id }: { id: TvId }) {
   return (
     <ChimeSportsProvider sports={chimeOf(tv)} announce={announceOf(tv)}>
       <ChimeTest />
+      <InterludeProvider>
       <SilkFullscreen />
       {/* 2026-11-04: these two sets go to the N95's court-replay screen during their sport's
           junior academy (ReplayHandoff.tsx). By TV, not by `shows:`, because it is the set in
@@ -94,6 +107,10 @@ export default function TvScreen({ id }: { id: TvId }) {
       {(tv.id === "badminton" || tv.id === "cricket") && <ReplayHandoff sport={tv.id} />}
       <ScreenHeartbeat page={tv.id} />
       {RENDER[tv.shows](tv)}
+      {/* 2026-12-08: a slide over the content for 10 s of every minute (Interlude.tsx),
+          held off while the content asks (useHoldInterlude). No DOM without one. */}
+      {slide && <InterludeSlide slide={INTERLUDE[slide]()} />}
+      </InterludeProvider>
     </ChimeSportsProvider>
   );
 }

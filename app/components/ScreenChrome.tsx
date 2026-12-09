@@ -172,8 +172,12 @@ function DateLine() {
 
 /** The top strip: the club's mark and name, the date on the centre line, the clock.
  *  `stale` adds the faint dot by the title that says a screen's feed has failed —
- *  /reception's; a screen with no feed (/exit) never sets it. */
-export function ScreenHeader({ stale = false }: { stale?: boolean }) {
+ *  /reception's; a screen with no feed (/exit) never sets it.
+ *  `partner` (2026-12-08): a partner's logo after the club's name, past a thin rule —
+ *  Philadelphia Badminton's on their open-play slide (app/open-play). With it the date
+ *  centres between the name and the clock instead of on the screen's centre line: the
+ *  name and the logo are wider than the 1fr track that keeps it there. */
+export function ScreenHeader({ stale = false, partner }: { stale?: boolean; partner?: ReactNode }) {
   return (
     /* 1fr auto 1fr, not flex space-between (2026-10-10, "top center"). The
        equal outer tracks put the date on the SCREEN's centre line; with three
@@ -181,7 +185,7 @@ export function ScreenHeader({ stale = false }: { stale?: boolean }) {
        clock's instead, and the clock changes width every second. */
     <div
       style={{
-        display: "grid", gridTemplateColumns: "1fr auto 1fr", alignItems: "baseline",
+        display: "grid", gridTemplateColumns: partner ? "auto 1fr auto" : "1fr auto 1fr", alignItems: "baseline",
         columnGap: "calc(2 * var(--vw))",
         borderBottom: `1px solid ${RULE}`,
         paddingBottom: "calc(1.2 * var(--vh))", marginBottom: "calc(1.6 * var(--vh))",
@@ -207,6 +211,17 @@ export function ScreenHeader({ stale = false }: { stale?: boolean }) {
               background: RULE, marginLeft: "calc(0.6 * var(--vw))", verticalAlign: "middle",
             }}
           />
+        )}
+        {/* Like the mark: centred on the name's capitals, in room the inline box keeps, so
+            a logo taller than the type never makes the header row taller. */}
+        {partner && (
+          <span style={{ position: "relative", display: "inline-block", width: "calc(5.4 * var(--vw))", height: "0.72em" }}>
+            <span
+              aria-hidden
+              style={{ position: "absolute", left: "calc(1.3 * var(--vw))", top: "50%", width: 1, height: "calc(2.4 * var(--vw))", background: RULE, transform: "translateY(-50%)" }}
+            />
+            <span style={{ position: "absolute", left: "calc(2.6 * var(--vw))", top: "50%", transform: "translateY(-50%)" }}>{partner}</span>
+          </span>
         )}
       </div>
       {/* The title's exact style — face, size, tracking, colour — so the date
