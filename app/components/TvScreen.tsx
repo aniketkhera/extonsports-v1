@@ -107,7 +107,7 @@ export default function TvScreen({ id }: { id: TvId }) {
       {(tv.id === "badminton" || tv.id === "cricket") && <ReplayHandoff sport={tv.id} />}
       <ScreenHeartbeat page={tv.id} />
       {RENDER[tv.shows](tv)}
-      {/* 2026-12-08: a slide over the content for 10 s of every minute (Interlude.tsx),
+      {/* 2026-12-08: a slide over the content in turns with it, 10 s each (Interlude.tsx),
           held off while the content asks (useHoldInterlude). No DOM without one. */}
       {slide && <InterludeSlide slide={INTERLUDE[slide]()} />}
       </InterludeProvider>
