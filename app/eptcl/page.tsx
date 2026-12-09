@@ -90,13 +90,16 @@ export default function EptclPage() {
       <main className="bg-[var(--color-void)]">
         {/* ── Hero ─────────────────────────────────────────────── */}
         <section className="mx-auto max-w-[1180px] px-5 sm:px-8 pt-28 sm:pt-32 pb-12">
-          <div className="grid gap-10 lg:grid-cols-[1fr_320px] items-end">
+          {/* Both columns stretch to one height (Aniket, 9 Dec: "make the crest a little smaller
+             so that it vertically aligns with the left text"): the crest's top meets the tag's,
+             the fee card's bottom meets the buttons'. */}
+          <div className="grid gap-10 lg:grid-cols-[1fr_320px] items-end lg:items-stretch">
             <div>
               {/* The EPTCL crest (2026-12-09; public/eptcl/eptcl-logo.svg, text outlined, so it
                  needs no font). On a phone it heads the page; on a desktop it sits above the
                  fee card instead (below). */}
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src="/eptcl/eptcl-logo.svg" width={400} height={500} alt="EPTCL 2027 crest: Exton Premier Tennis Cricket League" className="lg:hidden w-[132px] h-auto mb-6 drop-shadow-[0_14px_24px_rgba(10,16,25,0.35)]" />
+              <img src="/eptcl/eptcl-logo.svg" width={400} height={500} alt="EPTCL 2027 crest: Exton Premier Tennis Cricket League" className="eptcl-crest lg:hidden w-[124px] h-auto mb-7" />
               <span className="inline-block bg-[var(--color-ember)] text-black text-mono text-[0.66rem] px-3 py-1.5">
                 {EPTCL_TEAMS}-team indoor championship · 2027
               </span>
@@ -139,9 +142,9 @@ export default function EptclPage() {
                 ))}
               </nav>
             </div>
-            <div className="flex flex-col items-center gap-7">
+            <div className="flex flex-col items-center justify-between gap-5">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/eptcl/eptcl-logo.svg" width={400} height={500} alt="EPTCL 2027 crest: Exton Premier Tennis Cricket League" className="hidden lg:block w-[230px] h-auto drop-shadow-[0_18px_30px_rgba(10,16,25,0.35)]" />
+            <img src="/eptcl/eptcl-logo.svg" width={400} height={500} alt="EPTCL 2027 crest: Exton Premier Tennis Cricket League" className="eptcl-crest hidden lg:block w-[160px] h-auto" />
             <div className="w-full border-2 border-[var(--color-ember)] bg-[var(--color-ink)] p-6 text-center">
               <p className="text-mono text-[0.62rem] text-[var(--ember-ink)]">Entry fee</p>
               <p className="text-cond text-white" style={{ fontSize: "4.2rem", lineHeight: 1 }}>${EPTCL_FEE_DOLLARS}</p>
