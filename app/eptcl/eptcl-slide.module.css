@@ -1,0 +1,248 @@
+/* The 2027 cricket league's TV slide (EptclSlide.tsx, 2026-12-09), mock-up A.
+   Literal colours only (the site defaults to light; see tv-palette.ts). Every size is the
+   1920x1080 design's pixels times --px, one 1080p pixel of the 16:9 box, so the slide
+   scales with BOX on any set. Nothing here animates: the slide's turn is Interlude.tsx. */
+
+.glow {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(42% 52% at 12% 60%, rgba(248, 155, 114, 0.16), transparent 70%),
+    radial-gradient(38% 46% at 100% 0%, rgba(212, 227, 58, 0.06), transparent 70%);
+}
+
+.body {
+  --px: calc(var(--vw) / 19.2);
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: calc(435 * var(--px)) minmax(0, 1fr) calc(438 * var(--px));
+  grid-template-rows: minmax(0, 1fr) auto;
+  gap: calc(27 * var(--px)) calc(39 * var(--px));
+  font-family: var(--font-body), system-ui, sans-serif;
+  color: #ffffff;
+}
+
+/* ── The crest and the title ── */
+.crestCol {
+  grid-row: 1 / 2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 0;
+}
+.crest {
+  width: calc(410 * var(--px));
+  max-height: 100%;
+  height: auto;
+  filter: drop-shadow(0 calc(18 * var(--px)) calc(26 * var(--px)) rgba(0, 0, 0, 0.45))
+    drop-shadow(0 0 calc(30 * var(--px)) rgba(248, 155, 114, 0.55));
+}
+.main {
+  grid-row: 1 / 2;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-width: 0;
+}
+.tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: calc(15 * var(--px));
+}
+.pill {
+  display: inline-block;
+  font-family: var(--font-cond), sans-serif;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  font-size: calc(28 * var(--px));
+  padding: calc(6 * var(--px)) calc(18 * var(--px));
+}
+.solid {
+  background: #f89b72;
+  color: #0b1623;
+}
+.line {
+  border: calc(3 * var(--px)) solid #f89b72;
+  color: #ffbe97;
+}
+.title {
+  font-family: var(--font-cond), sans-serif;
+  font-weight: 600;
+  text-transform: uppercase;
+  line-height: 0.92;
+  margin-top: calc(18 * var(--px));
+}
+.a {
+  display: block;
+  font-size: calc(81 * var(--px));
+  color: #ffffff;
+  letter-spacing: 0.01em;
+}
+.b {
+  display: block;
+  font-size: calc(117 * var(--px));
+  color: #f89b72;
+}
+.lede {
+  font-size: calc(40 * var(--px));
+  font-weight: 500;
+  color: rgba(255, 255, 255, 0.9);
+  margin-top: calc(18 * var(--px));
+  line-height: 1.2;
+}
+.lede b {
+  color: #ffffff;
+  font-weight: 700;
+}
+
+/* ── The three facts along the bottom ── */
+.facts {
+  grid-column: 1 / 3;
+  grid-row: 2 / 3;
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: calc(21 * var(--px));
+}
+.fact {
+  background: rgba(255, 255, 255, 0.075);
+  border: calc(3 * var(--px)) solid rgba(248, 155, 114, 0.75);
+  border-top-width: calc(7.5 * var(--px));
+  padding: calc(21 * var(--px)) calc(24 * var(--px));
+}
+.k {
+  font-family: var(--font-cond), sans-serif;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  font-size: calc(28.5 * var(--px));
+  color: #ffbe97;
+  display: flex;
+  align-items: center;
+  gap: calc(13.5 * var(--px));
+}
+.k svg {
+  width: calc(33 * var(--px));
+  height: calc(33 * var(--px));
+  flex: none;
+}
+.v {
+  font-family: var(--font-cond), sans-serif;
+  font-weight: 500;
+  font-size: calc(45 * var(--px));
+  line-height: 1.05;
+  margin-top: calc(9 * var(--px));
+  text-transform: uppercase;
+}
+.v small {
+  display: block;
+  font-family: var(--font-body), system-ui, sans-serif;
+  font-weight: 600;
+  text-transform: none;
+  font-size: calc(33 * var(--px));
+  color: rgba(255, 255, 255, 0.88);
+  margin-top: calc(6 * var(--px));
+}
+.live {
+  border-color: rgba(225, 29, 46, 0.9);
+}
+.live .k {
+  color: #ff8a93;
+}
+.dot {
+  display: inline-block;
+  width: calc(18 * var(--px));
+  height: calc(18 * var(--px));
+  border-radius: 50%;
+  background: #ff4b4b;
+  box-shadow: 0 0 0 calc(6 * var(--px)) rgba(255, 75, 75, 0.3);
+}
+
+/* ── The fee and the QR code, the full height on the right ── */
+.reg {
+  grid-column: 3 / 4;
+  grid-row: 1 / 3;
+  background: rgba(255, 255, 255, 0.075);
+  border: calc(4.5 * var(--px)) solid #f89b72;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: calc(24 * var(--px)) calc(27 * var(--px)) calc(21 * var(--px));
+  text-align: center;
+  min-height: 0;
+}
+.lbl {
+  font-family: var(--font-cond), sans-serif;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  font-size: calc(28.5 * var(--px));
+  color: #ffbe97;
+  text-transform: uppercase;
+}
+.amt {
+  font-family: var(--font-cond), sans-serif;
+  font-weight: 600;
+  font-size: calc(114 * var(--px));
+  line-height: 0.95;
+}
+.per {
+  font-size: calc(34.5 * var(--px));
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.9);
+}
+.rule {
+  width: 100%;
+  border-top: calc(3 * var(--px)) solid rgba(248, 155, 114, 0.5);
+  margin: calc(18 * var(--px)) 0 calc(15 * var(--px));
+}
+.dl {
+  font-family: var(--font-cond), sans-serif;
+  font-weight: 600;
+  font-size: calc(42 * var(--px));
+  text-transform: uppercase;
+  line-height: 1;
+}
+.dl small {
+  display: block;
+  font-size: calc(25.5 * var(--px));
+  letter-spacing: 0.14em;
+  color: #ffbe97;
+  margin-bottom: calc(6 * var(--px));
+}
+.scan {
+  margin-top: calc(24 * var(--px));
+  width: calc(333 * var(--px));
+  background: #f89b72;
+  color: #0b1623;
+  font-family: var(--font-cond), sans-serif;
+  font-weight: 700;
+  font-size: calc(31.5 * var(--px));
+  letter-spacing: 0.08em;
+  padding: calc(6 * var(--px)) calc(9 * var(--px));
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.qr {
+  width: calc(333 * var(--px));
+  background: #ffffff;
+  padding: calc(12 * var(--px));
+  border: calc(4.5 * var(--px)) solid #f89b72;
+  border-top: 0;
+}
+.qr img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.url {
+  margin-top: calc(15 * var(--px));
+  font-weight: 700;
+  font-size: calc(34.5 * var(--px));
+}
+.url span {
+  color: #f89b72;
+}

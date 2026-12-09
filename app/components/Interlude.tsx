@@ -40,12 +40,24 @@ export function InterludeProvider({ children }: { children: ReactNode }) {
   );
 }
 
-/** The slide's turn, laid over everything before it on the page. */
-export function InterludeSlide({ slide }: { slide: ReactNode }) {
+/** The slides' turns, laid over everything before them on the page.
+ *
+ *  ONE SLIDE: 10 s the TV's own screen, 10 s the slide (a 20 s round), as since 2026-12-08.
+ *  TWO SLIDES (2026-12-09, the EPTCL slide beside open play — Aniket: "same 10 sec
+ *  rotation"): each keeps its 10 s and the screen keeps its 10 s between them, so the round
+ *  is 40 s — screen, first slide, screen, second slide. Still CSS only: one 40 s keyframe,
+ *  the second slide running it 20 s behind the first (a negative delay, so it is in step from
+ *  the first frame). More than two would need a keyframe of its own; tv-screens.ts allows two. */
+export function InterludeSlide({ slides }: { slides: readonly ReactNode[] }) {
   const held = useContext(HeldContext);
+  const two = slides.length > 1;
   return (
     <div className={held ? `${s.frame} ${s.held}` : s.frame}>
-      <div className={s.turn}>{slide}</div>
+      {slides.slice(0, 2).map((slide, i) => (
+        <div key={i} className={two ? s.turn2 : s.turn} style={two && i === 1 ? { animationDelay: "-20s" } : undefined}>
+          {slide}
+        </div>
+      ))}
     </div>
   );
 }

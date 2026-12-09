@@ -5,6 +5,7 @@ import VestibuleScreen from "../vestibule/VestibuleScreen";
 import OurClubScreen from "../our-club/OurClubScreen";
 import SportBoard from "../reception/SportBoard";
 import OpenPlaySlide from "../open-play/OpenPlaySlide";
+import EptclSlide from "../eptcl/EptclSlide";
 import { InterludeProvider, InterludeSlide } from "./Interlude";
 import ScreenHeartbeat from "./ScreenHeartbeat";
 import SilkFullscreen from "./SilkFullscreen";
@@ -63,14 +64,22 @@ function announceOf(tv: TvEntry): readonly string[] {
   return "announce" in tv && Array.isArray(tv.announce) ? tv.announce : [];
 }
 
-/** A TV's interlude slide (tv-screens.ts `interlude`, 2026-12-08), or none. */
-function interludeOf(tv: TvEntry): TvInterlude | null {
-  return "interlude" in tv && tv.interlude ? tv.interlude : null;
+/** A TV's interlude slides (tv-screens.ts `interlude`, 2026-12-08): one, two (they take
+ *  turns, 2026-12-09) or none. */
+function interludesOf(tv: TvEntry): readonly TvInterlude[] {
+  if (!("interlude" in tv) || !tv.interlude) return [];
+  return typeof tv.interlude === "string" ? [tv.interlude] : tv.interlude;
 }
 
 const INTERLUDE: Record<TvInterlude, () => ReactNode> = {
   "badminton-open-play": () => <OpenPlaySlide />,
+  /* The 2027 cricket league (2026-12-09): app/eptcl/EptclSlide.tsx. */
+  eptcl: () => <EptclSlide />,
 };
+
+function INTERLUDE_SLIDE({ k }: { k: TvInterlude }) {
+  return <>{INTERLUDE[k]()}</>;
+}
 
 const RENDER: Record<TvContent, (tv: TvEntry) => ReactNode> = {
   "court-board": () => <ReceptionBoard />,
@@ -91,7 +100,7 @@ const RENDER: Record<TvContent, (tv: TvEntry) => ReactNode> = {
 
 export default function TvScreen({ id }: { id: TvId }) {
   const tv = tvScreen(id);
-  const slide = interludeOf(tv);
+  const slides = interludesOf(tv);
   /* `chime` (2026-11-15): the sports whose TIME UP rings a chime on THIS set — its
      tv-screens.ts entry, provided around the whole page so whichever board it shows reads
      it (TimeUpChime.tsx). By TV, not by content, so a board moved to another set never
@@ -108,8 +117,9 @@ export default function TvScreen({ id }: { id: TvId }) {
       <ScreenHeartbeat page={tv.id} />
       {RENDER[tv.shows](tv)}
       {/* 2026-12-08: a slide over the content in turns with it, 10 s each (Interlude.tsx),
-          held off while the content asks (useHoldInterlude). No DOM without one. */}
-      {slide && <InterludeSlide slide={INTERLUDE[slide]()} />}
+          held off while the content asks (useHoldInterlude). Two slides take turns with it
+          (2026-12-09). No DOM without one. */}
+      {slides.length > 0 && <InterludeSlide slides={slides.map((k) => <INTERLUDE_SLIDE key={k} k={k} />)} />}
       </InterludeProvider>
     </ChimeSportsProvider>
   );

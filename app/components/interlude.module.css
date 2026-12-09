@@ -29,3 +29,22 @@
   97% { opacity: 1; }
   100% { opacity: 0; }
 }
+
+/* TWO slides (2026-12-09): a 40 s round — the screen 10 s, the first slide 10 s, the screen
+   10 s, the second slide 10 s. Each slide is up for a quarter of the round, with the same
+   0.6 s fades (1.5% of 40 s); the second runs the same keyframe 20 s later (Interlude.tsx
+   sets animation-delay: -20s on it). Opacity only, no var() in @keyframes. */
+.turn2 {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  animation: interlude2 40s linear infinite;
+}
+@keyframes interlude2 {
+  0% { opacity: 0; }
+  23.5% { opacity: 0; }
+  25% { opacity: 1; }
+  48.5% { opacity: 1; }
+  50% { opacity: 0; }
+  100% { opacity: 0; }
+}
