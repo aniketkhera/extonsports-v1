@@ -2,12 +2,12 @@ import type { Metadata } from "next";
 import Nav from "../components/Nav";
 import Footer from "../components/Footer";
 import RegisterForm from "./RegisterForm";
-import PayOptions from "./PayOptions";
+import PayWithTeam from "./PayWithTeam";
 import DrawsGallery from "./DrawsGallery";
 import ScoringSection from "./ScoringSection";
 import {
   EPTCL_DEADLINE_LABEL, EPTCL_FACTS, EPTCL_FEE_DOLLARS, EPTCL_NAME, EPTCL_PATH, EPTCL_TEAMS,
-  eptclPayUrl, registrationOpen,
+  registrationOpen,
 } from "@/lib/eptcl";
 import { CONTACT_PHONE, CONTACT_PHONE_E164 } from "@/lib/legal";
 
@@ -81,7 +81,6 @@ function Card({ title, items }: { title: string; items: readonly string[] }) {
 
 export default function EptclPage() {
   const open = registrationOpen();
-  const payUrl = eptclPayUrl();
   const phoneHref = `tel:${CONTACT_PHONE_E164}`;
   const f = EPTCL_FACTS;
 
@@ -116,11 +115,23 @@ export default function EptclPage() {
                   <span className="inline-block px-6 py-3.5">Pay the entry fee</span>
                 </a>
               </div>
-              <nav aria-label="On this page" className="flex flex-wrap gap-x-5 gap-y-2 mt-5 text-mono text-[0.62rem] text-white/60">
-                <a href="#draws" className="hover:text-[var(--ember-ink)]">The draws ↓</a>
-                <a href="#scoring" className="hover:text-[var(--ember-ink)]">Live scoring ↓</a>
-                <a href="#register" className="hover:text-[var(--ember-ink)]">Register ↓</a>
-                <a href="#pay" className="hover:text-[var(--ember-ink)]">Pay ↓</a>
+              {/* On this page (Aniket, 9 Dec: "remove the arrows.. make them more prominent"):
+                 outlined buttons in the site's mono caps, full-strength text, ember on hover. */}
+              <nav aria-label="On this page" className="flex flex-wrap gap-2.5 mt-6">
+                {[
+                  ["#draws", "The draws"],
+                  ["#scoring", "Live scoring"],
+                  ["#register", "Register"],
+                  ["#pay", "Pay"],
+                ].map(([href, label]) => (
+                  <a
+                    key={href}
+                    href={href}
+                    className="text-mono text-[0.74rem] text-white bg-[var(--color-ink)] border-2 border-[var(--color-line-2)] hover:border-[var(--color-ember)] hover:text-[var(--ember-ink)] px-5 py-3 transition-colors"
+                  >
+                    {label}
+                  </a>
+                ))}
               </nav>
             </div>
             <div className="border-2 border-[var(--color-ember)] bg-[var(--color-ink)] p-6 text-center">
@@ -258,9 +269,9 @@ export default function EptclPage() {
               Pay the entry fee
             </h2>
             <p className="text-white/70 text-[0.98rem] mt-2 mb-5">
-              ${EPTCL_FEE_DOLLARS} per team, by card or Zelle, with no fee. Include your <b className="text-white">team name</b> so we can match your payment.
+              ${EPTCL_FEE_DOLLARS} per team, by card or Zelle, with no fee. Enter your <b className="text-white">team name</b> first: it goes with your payment, so we can match it.
             </p>
-            <PayOptions cardUrl={payUrl} />
+            <PayWithTeam />
           </div>
         </section>
 
