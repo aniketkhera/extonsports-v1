@@ -1,0 +1,196 @@
+// Exton Premier Tennis Cricket League 2027 — the facts, the sign-up rules and the pay link,
+// in one place. 2026-12-09 (Aniket: "create a page extonsports.com/eptcl with the details
+// and a sign up form and payment link. Ask details of the team names, primary contact
+// person name, email and phone.").
+//
+// ONE SOURCE. The page (app/eptcl/page.tsx), its form, the sign-up route
+// (app/api/eptcl/register/route.ts) and the confirmation email all read from here, so the
+// fee, the deadline and the pay link cannot disagree with each other. The league facts are
+// the 2027 flyer's (v7, 9 Dec): the schedule spreadsheet's 97 matches, with the 15-minute
+// warm-up break Aniket added the same day — so a team's longest wait is 1 hr 30 min, not the
+// spreadsheet's 1 hr 20 min.
+//
+// PAYMENT goes through the club's own pay page (PAY_URL, app.orangish.io/pay/exton-sports):
+// Zelle or card, no fee, and every payment is RECORDED there against Exton. The link is
+// prefilled — amount, a note naming the team, the contact's name and email — using the pay
+// page's own ?amount=&note=&name=&email= prefill (orangish-app lib/general-payment-rules.ts
+// parsePayPrefill). Each value is re-judged there by the same rules as typing it, so the
+// rules below mirror those (no control or invisible characters, nothing link-like) — a team
+// name that passes here is never silently dropped from the note there.
+//
+// No imports beyond ./booking, so node:test runs this file directly (lib/eptcl.test.mjs).
+
+import { PAY_URL } from './booking'
+
+export const EPTCL_PATH = '/eptcl'
+export const EPTCL_NAME = 'Exton Premier Tennis Cricket League 2027'
+export const EPTCL_SHORT = 'EPTCL 2027'
+
+export const EPTCL_FEE_DOLLARS = 800
+export const EPTCL_TEAMS = 20
+
+/** Registration closes at the end of 31 Dec 2026, club time: midnight ET = 05:00 UTC (EST). */
+export const EPTCL_DEADLINE_LABEL = 'December 31, 2026'
+export const EPTCL_DEADLINE_MS = Date.parse('2027-01-01T05:00:00Z')
+
+/**
+ * Open until the deadline, unless EPTCL_REGISTRATION=closed (to close early when the 20
+ * places are taken — one env var and a redeploy, no code change). Read inside the function
+ * so the force-dynamic route sees the current value on every request.
+ */
+export function registrationOpen(now: number = Date.now()): boolean {
+  if ((process.env.EPTCL_REGISTRATION || '').trim().toLowerCase() === 'closed') return false
+  return now < EPTCL_DEADLINE_MS
+}
+
+// ── What a person types ────────────────────────────────────────────────────
+
+export const TEAM_MAX = 60
+export const NAME_MAX = 80
+
+const CONTROL_RE = /[\u0000-\u001F\u007F-\u009F]/
+// Written as \u escapes (never the characters themselves): soft hyphen, Arabic letter
+// mark, Hangul fillers, Mongolian vowel separator, zero-width and bidi controls, word joiner.
+const INVISIBLE_RE = /[\u00AD\u061C\u115F-\u1160\u180E\u200B-\u200F\u202A-\u202E\u2060-\u2064\u2066-\u2069\u3164\uFEFF\uFFA0]/
+const URLISH_RE = /:\/\/|www\./i
+const DOMAINISH_RE = /[a-z0-9-]\.(?:[a-z]{2,})(?:\b|\/)/i
+const EMAIL_RE = /^[a-zA-Z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?(?:\.[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?)+$/
+
+const collapse = (s: string) => s.replace(/\s+/g, ' ').trim()
+const codePoints = (s: string) => [...s].length
+
+/** A team or person name: 2..max code points, at least one letter, nothing hidden or link-like. */
+function cleanName(raw: unknown, max: number): string | null {
+  if (typeof raw !== 'string') return null
+  // As the pay page does it: whitespace (CR/LF included) is collapsed to single spaces FIRST,
+  // so the result is always one line — safe in an email subject — and any control character
+  // still left after that is refused.
+  const s = collapse(raw)
+  // Length in UTF-16 units as well as code points: the platform cuts its fields with .slice(),
+  // so a name that passes here is never cut there (an emoji is two units).
+  if (codePoints(s) < 2 || s.length > max) return null
+  if (CONTROL_RE.test(s) || INVISIBLE_RE.test(s) || URLISH_RE.test(s) || /[<>]/.test(s) || !/\p{L}/u.test(s)) return null
+  // Nothing that reads as a contact or a link (review, 9 Dec): the confirmation email repeats
+  // the team and the contact name to whatever address was typed, so they must not be able to
+  // carry an email address, a domain ("paypa1-help.com") or a phone number.
+  if (s.includes('@') || DOMAINISH_RE.test(s) || s.replace(/\D/g, '').length >= 7) return null
+  return s
+}
+
+/** A US phone number as E.164 (+1XXXXXXXXXX), or null. NANP: area code and exchange start 2-9.
+ *  US only on purpose: the platform files the sign-up in the Exton inbox keyed on a ten-digit
+ *  number and refuses anything else (orangish-app app/api/public/enquiry). */
+export function normalizeUsPhone(raw: unknown): string | null {
+  if (typeof raw !== 'string') return null
+  if (/[^\d\s().+-]/.test(raw.trim())) return null
+  let d = raw.replace(/\D/g, '')
+  if (d.length === 11 && d.startsWith('1')) d = d.slice(1)
+  if (!/^[2-9]\d{2}[2-9]\d{6}$/.test(d)) return null
+  return `+1${d}`
+}
+
+export function formatUsPhone(e164: string): string {
+  const d = e164.replace(/^\+1/, '')
+  return `(${d.slice(0, 3)}) ${d.slice(3, 6)}-${d.slice(6)}`
+}
+
+export type Registration = { team: string; name: string; email: string; phone: string }
+export type Field = keyof Registration
+
+export const FIELD_ERRORS: Record<Field, string> = {
+  team: `Enter your team name (2 to ${TEAM_MAX} characters, letters, no links or numbers).`,
+  name: 'Enter the primary contact’s name.',
+  email: 'Enter a valid email address.',
+  phone: 'Enter a valid US phone number, like (484) 555-0123.',
+}
+
+/** Validates the four fields. Returns the cleaned registration, or the first field that fails. */
+export function parseRegistration(body: Record<string, unknown>):
+  | { ok: true; value: Registration }
+  | { ok: false; field: Field; error: string } {
+  const team = cleanName(body.team, TEAM_MAX)
+  if (!team) return { ok: false, field: 'team', error: FIELD_ERRORS.team }
+  const name = cleanName(body.name, NAME_MAX)
+  if (!name) return { ok: false, field: 'name', error: FIELD_ERRORS.name }
+  const email = typeof body.email === 'string' ? body.email.trim().toLowerCase() : ''
+  if (email.length > 254 || !EMAIL_RE.test(email)) return { ok: false, field: 'email', error: FIELD_ERRORS.email }
+  const phone = normalizeUsPhone(body.phone)
+  if (!phone) return { ok: false, field: 'phone', error: FIELD_ERRORS.phone }
+  return { ok: true, value: { team, name, email, phone } }
+}
+
+// ── Paying ───────────────────────────────────────────────────────────────────
+
+/** The pay page's "What it's for" (≤ 140 there; ≤ 73 here): "EPTCL 2027 · <team>", or just
+ *  "EPTCL 2027 ·" for the general link, for the payer to finish with their team — never a
+ *  placeholder sent as if it were a value (review, 9 Dec). */
+export function payNote(team?: string): string {
+  return team ? `${EPTCL_SHORT} · ${team}` : `${EPTCL_SHORT} ·`
+}
+
+/**
+ * The prefilled CARD link (Aniket, 9 Dec: "have a link to pay via stripe"): the club's pay
+ * page with card chosen, which hands over to Stripe Checkout (card, Apple Pay, Google Pay;
+ * no fee). With a registration: the team in the note, and the contact's name and email
+ * filled in. Without: $800 and a note to finish with the team name.
+ */
+export function eptclPayUrl(r?: Pick<Registration, 'team' | 'name' | 'email'>): string {
+  const q = new URLSearchParams({ amount: String(EPTCL_FEE_DOLLARS), note: payNote(r?.team), method: 'card' })
+  if (r) {
+    q.set('name', r.name)
+    q.set('email', r.email)
+  }
+  return `${PAY_URL}?${q.toString()}`
+}
+
+/**
+ * ZELLE, shown as a QR on the page (Aniket, 9 Dec: "for zelle, show the zelle QR code") —
+ * and the SAME Zelle as the rest of Exton Sports Center ("use the same Zelle as we have
+ * been using for Exton Sports Center"): byte for byte the payload the club's pay page uses
+ * (orangish-app lib/pay-page.ts, pinned in its tests/smoke/general-payment.test.ts), i.e.
+ * {"name":"SQUASH TIGERS","token":"exton-sports-center"}. public/eptcl/zelle-qr.{svg,png}
+ * encode exactly this; lib/eptcl.test.mjs checks the string. As on the pay page, no enrolled
+ * email or phone is printed beside it — only the name Zelle shows and the tag.
+ */
+export const EPTCL_ZELLE = {
+  payload: 'https://enroll.zellepay.com/qr-codes?data=eyJuYW1lIjoiU1FVQVNIIFRJR0VSUyIsInRva2VuIjoiZXh0b24tc3BvcnRzLWNlbnRlciJ9',
+  name: 'SQUASH TIGERS',
+  tag: 'exton-sports-center',
+  qrSvg: '/eptcl/zelle-qr.svg',
+  qrPng: '/eptcl/zelle-qr.png',
+} as const
+
+// ── The league, as the 2027 flyer (v7) states it ─────────────────────────────
+
+export const EPTCL_FACTS = {
+  start: 'Saturday, January 16, 2027',
+  finals: 'March 20–21, 2027',
+  days: 'Saturdays & Sundays, 1:00 PM onwards',
+  venue: 'Exton Sports Center, 4 Tabas Lane, Building 2, Exton, PA 19341',
+  format: [
+    '20 teams split into 4 groups of 5',
+    'Pure intra-group double round-robin: each team plays its group rivals twice',
+    '97 total league matches',
+  ],
+  rules: [
+    '9–11 games guaranteed per team',
+    '10 overs per innings · 1-hour match slots',
+    '15-minute break between matches for warm-ups',
+    'Max 2 games a day · no wait over 1 hr 30 min',
+  ],
+  tiers: [
+    { name: 'Cup', bracket: 'Bracket 1', who: 'Top 2 per group', rounds: 'QF, SF, Final' },
+    { name: 'Plate', bracket: 'Bracket 2', who: '3rd & 4th per group', rounds: 'QF, SF, Final' },
+    { name: 'Bowl', bracket: 'Bracket 3', who: '5th per group', rounds: 'SF, Final' },
+  ],
+  turf: [
+    { value: '100', unit: 'ft', label: 'Turf length' },
+    { value: 'Full', unit: 'run-up', label: 'Bowler’s run-up' },
+    { value: '18', unit: 'ft', label: 'Net ceiling height' },
+  ],
+  stream: [
+    { title: 'Live score', text: 'The score, live on the stream' },
+    { title: 'Replays', text: 'Replays of the key moments' },
+    { title: 'Match stats', text: 'Statistics for every match' },
+  ],
+} as const
