@@ -5,6 +5,7 @@ import RegisterForm from "./RegisterForm";
 import PayWithTeam from "./PayWithTeam";
 import DrawsGallery from "./DrawsGallery";
 import ScoringSection from "./ScoringSection";
+import FeatureIconSvg from "./FeatureIcons";
 import {
   EPTCL_DEADLINE_LABEL, EPTCL_FACTS, EPTCL_FEE_DOLLARS, EPTCL_NAME, EPTCL_PATH, EPTCL_TEAMS,
   registrationOpen,
@@ -184,6 +185,7 @@ export default function EptclPage() {
             <div className="grid gap-3 sm:grid-cols-3">
               {f.stream.map((s) => (
                 <div key={s.title} className="border border-[var(--color-line-2)] p-4">
+                  <FeatureIconSvg kind={s.icon} className="w-9 h-9 text-[var(--ember-ink)] mb-2" />
                   <p className="text-cond-md text-white text-[1.1rem]">{s.title}</p>
                   <p className="text-white/65 text-[0.9rem] mt-1">{s.text}</p>
                 </div>
@@ -194,18 +196,26 @@ export default function EptclPage() {
 
         {/* ── The turf ────────────────────────────────────────── */}
         <section className="mx-auto max-w-[1180px] px-5 sm:px-8 pb-10">
-          <div className="border border-[var(--color-line-2)] bg-[var(--color-ink)] grid sm:grid-cols-[200px_repeat(3,1fr)]">
-            <div className="p-5 sm:border-r border-b sm:border-b-0 border-[var(--color-line-2)] flex flex-col justify-center">
-              <h2 className="text-mono text-[0.62rem] text-[var(--ember-ink)]">The turf</h2>
-              <p className="text-cond-md text-white text-[1.2rem] mt-1">Indoor cricket turf</p>
+          {/* "Well-Lit Turf" leads the features (Aniket, 9 Dec, as on the flyer), each with its
+             small graphic. */}
+          <div className="border border-[var(--color-line-2)] bg-[var(--color-line-2)] grid gap-px sm:grid-cols-2 lg:grid-cols-[270px_repeat(3,1fr)]">
+            <div className="bg-[var(--color-ink)] p-5 flex items-center gap-4">
+              <FeatureIconSvg kind="light" className="w-12 h-12 shrink-0 text-[var(--ember-ink)]" />
+              <div>
+                <p className="text-mono text-[0.62rem] text-[var(--ember-ink)]">Indoor cricket</p>
+                <h2 className="text-cond text-white uppercase text-[1.7rem] leading-none mt-1 whitespace-nowrap">Well-Lit Turf</h2>
+              </div>
             </div>
-            {f.turf.map((t, i) => (
-              <div key={t.label} className={`p-5 ${i < 2 ? "sm:border-r border-b sm:border-b-0" : ""} border-[var(--color-line-2)]`}>
-                <p className="text-cond text-white uppercase" style={{ fontSize: "2.8rem", lineHeight: 1 }}>
-                  {t.value}
-                  <span className="text-[var(--ember-ink)] text-[1.3rem] ml-1.5">{t.unit}</span>
-                </p>
-                <p className="text-mono text-[0.6rem] text-white/60 mt-2">{t.label}</p>
+            {f.turf.map((t) => (
+              <div key={t.label} className="bg-[var(--color-ink)] p-5 flex items-center gap-4">
+                <FeatureIconSvg kind={t.icon} className="w-12 h-12 shrink-0 text-[var(--ember-ink)]" />
+                <div>
+                  <p className="text-cond text-white uppercase whitespace-nowrap" style={{ fontSize: "clamp(1.9rem, 2.6vw, 2.6rem)", lineHeight: 1 }}>
+                    {t.value}
+                    <span className="text-[var(--ember-ink)] ml-1.5" style={{ fontSize: "clamp(0.95rem, 1.45vw, 1.2rem)" }}>{t.unit}</span>
+                  </p>
+                  <p className="text-mono text-[0.6rem] text-white/60 mt-2">{t.label}</p>
+                </div>
               </div>
             ))}
           </div>

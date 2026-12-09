@@ -192,13 +192,13 @@ export const EPTCL_FACTS = {
     { name: 'Bowl', bracket: 'Bracket 3', who: '5th per group', rounds: 'SF, Final' },
   ],
   turf: [
-    { value: '100', unit: 'ft', label: 'Turf length' },
-    { value: 'Full', unit: 'run-up', label: 'Bowler’s run-up' },
-    { value: '18', unit: 'ft', label: 'Net ceiling height' },
+    { value: '100', unit: 'ft', label: 'Turf length', icon: 'lane' },
+    { value: 'Full', unit: 'run-up', label: 'Bowler’s run-up', icon: 'runup' },
+    { value: '18', unit: 'ft', label: 'Net ceiling height', icon: 'height' },
   ],
   stream: [
-    { title: 'Live score', text: 'The score, live on the stream' },
-    { title: 'Replays', text: 'Replays of the key moments' },
-    { title: 'Match stats', text: 'Statistics for every match' },
+    { title: 'Live score', text: 'The score, live on the stream', icon: 'score' },
+    { title: 'Replays', text: 'Replays of the key moments', icon: 'replay' },
+    { title: 'Match stats', text: 'Statistics for every match', icon: 'stats' },
   ],
 } as const
