@@ -360,10 +360,11 @@ export const PACK_BUY_COPY = {
   // previews keep long after the platform's offers change (sizes, prices and windows are all
   // court_pack_offers rows, changed with no deploy here). So it names no size and no price —
   // only what is sold and where. The sports ARE named: which sports have packs was Aniket's
-  // call (2026-10-22, badminton and cricket, no squash), not a price that moves with a row;
-  // when that call changes, this line changes with it. `lead` stays on the page, beside the
-  // offers it describes.
-  metaDescription: 'Prepaid court and lane time at Exton Sports Center — badminton and cricket.',
+  // call (2026-10-22, badminton and cricket, no squash; 2026-12-09, squash sold again at
+  // badminton's prices — "same prices are for the badminton packs"), not a price that moves with
+  // a row; when that call changes, this line changes with it. `lead` stays on the page, beside
+  // the offers it describes.
+  metaDescription: 'Prepaid court and lane time at Exton Sports Center — badminton, cricket and squash.',
   sportLabel: 'Sport',
   // 2026-10-22: the second choice, under the sport — 5 credits or 10.
   sizeLabel: 'Pack',
