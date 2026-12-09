@@ -1033,6 +1033,39 @@ export function toCouponQuote(json: unknown, asked: string): CouponQuoteView | n
   return { code, percentOff, validUntil, prices: rows }
 }
 
+/**
+ * PERSONAL PRICES, 2026-12-09. Aniket, of a buyer promised a $125 squash 5-pack against the
+ * public $200: "Set it up so that when he enters his email id, the price changes to $125", and,
+ * told it breaks the 2026-10-18 rule for those addresses (the page never reacts to the address
+ * typed), "Show $125 on email". The platform's POST /api/public/court-packs/email-quote answers
+ * what ONE address pays — {prices: []} for every address without a personal price — in the
+ * coupon quote's price rows, so coupon.ts lays it beside the offers the same way. The platform
+ * prices the SALE itself from the address (orangish-app cp_apply_personal_price); nothing here
+ * is sent back.
+ */
+export type EmailQuoteView = { prices: CouponPriceView[] }
+
+/** The platform's (or this site's) email-quote answer, checked — or null. A personal price is
+ *  whole cents a credit and BELOW its list price (equal is no deal, and is left out). */
+export function toEmailQuote(json: unknown): EmailQuoteView | null {
+  const j = obj(json)
+  if (!j || !Array.isArray(j.prices) || j.prices.length > MAX_COUPON_PRICES) return null
+  const rows: CouponPriceView[] = []
+  for (const raw of j.prices) {
+    const p = obj(raw)
+    if (!p) return null
+    const sportId = typeof p.sportId === 'string' && UUID_RE.test(p.sportId) ? p.sportId : null
+    const credits = count(p.credits, 1, 20)
+    const listPriceCents = cents(p.listPriceCents)
+    const priceCents = cents(p.priceCents)
+    if (!sportId || credits === null || !listPriceCents || !priceCents) return null
+    if (listPriceCents % credits !== 0 || priceCents % credits !== 0 || priceCents > listPriceCents) return null
+    if (priceCents < listPriceCents) rows.push({ sportId, credits, listPriceCents, priceCents })
+  }
+  if (new Set(rows.map((p) => `${p.sportId}:${p.credits}`)).size !== rows.length) return null
+  return { prices: rows }
+}
+
 export type CouponRefusal = 'coupon_invalid' | 'off' | 'slow_down' | 'try_again'
 export type CouponAnswer = { ok: true; view: CouponQuoteView } | { ok: false; error: CouponRefusal }
 const COUPON_REFUSALS: readonly CouponRefusal[] = ['coupon_invalid', 'off', 'slow_down', 'try_again']

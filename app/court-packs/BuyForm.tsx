@@ -2,14 +2,14 @@
 
 import { useEffect, useEffectEvent, useRef, useState } from "react";
 import {
-  fromSiteCouponQuote, type CouponAnswer, type CouponQuoteView, type OfferView,
+  fromSiteCouponQuote, toEmailQuote, type CouponAnswer, type CouponQuoteView, type EmailQuoteView, type OfferView,
 } from "@/lib/my-bookings/view";
 import {
   COPY, FALLBACK_PHONE, PACK_BUY_COPY, bookingAndChanges, checkoutMessage, couponApplied, couponAppliedNotice,
   couponMessage, money,
   packSportsLine, payButton, perHourLine, sizeTile, sportTilePrice, whatYouGet, youSave,
 } from "@/lib/my-bookings/copy";
-import { couponCoversAny, couponTyped, normaliseCouponCode, pricedOffer } from "@/lib/my-bookings/coupon";
+import { couponCoversAny, couponTyped, normaliseCouponCode, pricedOfferFor } from "@/lib/my-bookings/coupon";
 import { isEmailShape } from "@/lib/my-bookings/guard";
 import { PACK_TERMS_PATH, bookWithPackUrl } from "@/lib/booking";
 import { BTN_PRIMARY, BTN_SECONDARY, BTN_TEXT, ERROR, INPUT, LABEL, postJson } from "../my-bookings/_components/ui";
@@ -48,7 +48,16 @@ import PhoneText from "../my-bookings/_components/PhoneText";
 
    The address stays in the form — not in the URL, not in storage — and the answer is the
    same whatever address is typed (owner, 2026-10-18: never reveal whether an email has
-   an account or a pack). Every message below says nothing was charged, because nothing
+   an account or a pack). ONE EXCEPTION, 2026-12-09: an address with a PERSONAL price.
+   Aniket, of a buyer promised a $125 squash 5-pack: "Set it up so that when he enters his
+   email id, the price changes to $125", and, told this breaks the 2026-10-18 rule for such
+   addresses (anyone typing one sees its price), "Show $125 on email". So a moment after the
+   field holds an address the form asks /api/court-packs/email-quote; every address without a
+   personal price gets the same {prices: []} and the form does not change. With one, every
+   price on the form for the offers it prices is the address's own (as under a coupon: the
+   list price struck), "Your price for this email is applied." shows under the field, and Pay
+   sends no coupon code for that offer — the platform prices the sale from the address. Another
+   address typed drops it at once, so a price never outlives the address it belongs to. Every message below says nothing was charged, because nothing
    is until the guest pays on Stripe's page.
 
    A COUPON CODE, 2026-10-29. Aniket: "on this, let's add a textbox that accepts a COUPON
@@ -144,6 +153,15 @@ const STRUCK = "line-through decoration-1";
 /** Up to three tiles a row, as before — two sports and two sizes each fit a phone. */
 const cols = (n: number) => ({ gridTemplateColumns: `repeat(${Math.max(1, Math.min(n, 3))}, minmax(0, 1fr))` });
 
+/** Ask THIS site's email-quote route what an address pays (2026-12-09). Never throws; null
+ *  when it has no personal price, or cannot be asked — the list prices then stand. */
+async function quoteEmail(email: string): Promise<EmailQuoteView | null> {
+  const r = await postJson("/api/court-packs/email-quote", { email });
+  if (r.status !== 200) return null;
+  const v = toEmailQuote(r.json);
+  return v && v.prices.length ? v : null;
+}
+
 /** Ask THIS site's quote route about a code already in the coupon shape. Never throws. */
 async function quoteCoupon(code: string): Promise<CouponAnswer> {
   const r = await postJson("/api/court-packs/quote", { code });
@@ -202,6 +220,11 @@ export default function BuyForm({
   // answers. Pay gives way to Reload, the tick is cleared and cannot be given again here,
   // and pay() refuses to post (Enter in the email field still submits the form).
   const [termsStale, setTermsStale] = useState(false);
+  // The personal price (2026-12-09, see the header): the address as typed, and the platform's
+  // answer FOR THAT ADDRESS — cleared the moment the field changes, asked again after a pause.
+  const [emailTyped, setEmailTyped] = useState("");
+  const [personal, setPersonal] = useState<{ email: string; view: EmailQuoteView } | null>(null);
+  const emailAsked = useRef("");
 
   // The sports in the platform's order, each once.
   const sports = offers.filter((o, i) => offers.findIndex((x) => x.sportId === o.sportId) === i);
@@ -212,7 +235,26 @@ export default function BuyForm({
   // The chosen offer as it will be charged: the coupon's price and per-hour in place of its
   // own when the applied quote prices it, else itself (coupon.ts pricedOffer). `saving` is
   // null without a coupon for THIS offer — and then Pay sends no code.
-  const { offer: shown, coupon: saving } = offer ? pricedOffer(offer, coupon) : { offer: null, coupon: null };
+  // 2026-12-09: the address's own price first, where it has one (coupon.ts pricedOfferFor).
+  const mine = personal && personal.email === emailTyped.trim().toLowerCase() ? personal.view : null;
+  const { offer: shown, coupon: saving, personal: personalShown } = offer
+    ? pricedOfferFor(offer, mine, coupon)
+    : { offer: null, coupon: null, personal: false };
+  const personalOnPage = !!mine && offers.some((o) => pricedOfferFor(o, mine, null).personal);
+
+  // Ask about the address a moment after the guest stops typing (see the header).
+  useEffect(() => {
+    const email = emailTyped.trim().toLowerCase();
+    emailAsked.current = email;
+    if (!isEmailShape(email)) return;
+    const t = setTimeout(() => {
+      void quoteEmail(email).then((v) => {
+        if (emailAsked.current !== email) return;
+        setPersonal(v ? { email, view: v } : null);
+      });
+    }, 500);
+    return () => clearTimeout(t);
+  }, [emailTyped]);
 
   function pickSport(sportId: string) {
     setChoice((c) => ({ sportId, credits: pickSize(offers, sportId, c.credits) }));
@@ -316,7 +358,9 @@ export default function BuyForm({
     setBusy(true);
     // The CODE only while it is applied AND prices this offer — the price on the button is
     // then the price the platform charges. Never a price: the platform prices from its rows.
-    const couponCode = coupon && saving ? coupon.code : null;
+    // Not while the address's own price is the one shown (2026-12-09): the platform prices a
+    // coupon-less sale from the address.
+    const couponCode = coupon && saving && !personalShown ? coupon.code : null;
     const r = await postJson("/api/court-packs/checkout", {
       sportId: offer.sportId,
       credits: offer.credits,
@@ -380,7 +424,7 @@ export default function BuyForm({
                 <span className="text-mono text-[0.72rem] tracking-[0.08em] uppercase">{s.sport}</span>
                 <small className={`block text-[0.85rem] mt-0.5 ${on ? "" : "text-white/60"}`}>
                   {/* "from $190.00" under a coupon: the sport's sizes as they will be charged. */}
-                  {sportTilePrice(sizesOf(offers, s.sportId).map((o) => pricedOffer(o, coupon).offer.priceCents))}
+                  {sportTilePrice(sizesOf(offers, s.sportId).map((o) => pricedOfferFor(o, mine, coupon).offer.priceCents))}
                 </small>
               </label>
             );
@@ -396,7 +440,7 @@ export default function BuyForm({
               const on = o.credits === choice.credits;
               // Under a coupon the tile's price and per-hour are the coupon's, and the list
               // price sits before it, struck through (2026-10-29).
-              const p = pricedOffer(o, coupon);
+              const p = pricedOfferFor(o, mine, coupon);
               const [credits, price, perHour, ahead] = sizeTile(p.offer);
               return (
                 <label key={`${o.sportId}:${o.credits}`} className={`${TILE} ${on ? TILE_ON : TILE_OFF}`}>
@@ -499,8 +543,15 @@ export default function BuyForm({
         required
         placeholder="you@example.com"
         className={INPUT}
+        onChange={(e) => setEmailTyped(e.target.value)}
       />
       <p className="text-white/60 text-[0.85rem] leading-relaxed mt-2">{PACK_BUY_COPY.emailHelp}</p>
+      {/* 2026-12-09: the address's own price is on the page (see the header). Plain text, not a
+          second status region: the coupon's live region stays the form's only one (2026-10-29
+          review), and the prices beside it change in plain sight. */}
+      {personalOnPage && (
+        <p className="text-[var(--color-ember)] text-[0.9rem] font-semibold mt-1.5">{PACK_BUY_COPY.personalApplied}</p>
+      )}
 
       {/* COUPON CODE, 2026-10-29 (Aniket: "let's add a textbox that accepts a COUPON CODE").
           After the email, before the terms tick. Typed in capitals; Apply (or Enter here —

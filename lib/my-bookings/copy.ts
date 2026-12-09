@@ -396,6 +396,9 @@ export const PACK_BUY_COPY = {
   // 2026-10-29 (site review, minor): every price on the form changes back at once, and a
   // screen-reader user would otherwise hear nothing of it (couponAppliedNotice is the other half).
   couponRemoved: 'Coupon removed. The prices shown are the full prices again.',
+  // 2026-12-09, personal prices (Aniket: "when he enters his email id, the price changes to
+  // $125"). Under the email field once the address's own price is on the page.
+  personalApplied: 'Your price for this email is applied.',
   // ONE sentence for every code the platform will not take — unknown, switched off, not yet
   // started, expired — as the platform gives one answer for them all: no guest, and no script,
   // learns which codes exist by trying. Apply says this; Pay says it with "Nothing was charged."
