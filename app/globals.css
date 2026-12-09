@@ -690,3 +690,29 @@ html { scroll-behavior: smooth; }
    stamps data-theme before first paint, so the wrong one never flashes. */
 :root[data-theme="light"] .theme-dark-only { display: none !important; }
 :root:not([data-theme="light"]) .theme-light-only { display: none !important; }
+
+/* ── The EPTCL crest's glow ───────────────────────────────────────
+   /eptcl, 2026-12-09 (Aniket: "make it glow, or add some animation to the crest"). An ember
+   glow that breathes every 3.6 s with a 4 px float; the navy shadow under it keeps the crest
+   lifted on the white theme too. Filter and transform only, so it stays on the compositor.
+   A visitor who asks for less motion gets the glow held still. */
+@keyframes eptcl-crest-glow {
+  0%, 100% {
+    transform: translateY(0);
+    filter: drop-shadow(0 10px 16px rgba(10, 16, 25, 0.32)) drop-shadow(0 0 8px rgba(248, 155, 114, 0.28));
+  }
+  50% {
+    transform: translateY(-4px);
+    filter: drop-shadow(0 16px 22px rgba(10, 16, 25, 0.28)) drop-shadow(0 0 24px rgba(248, 155, 114, 0.7));
+  }
+}
+.eptcl-crest {
+  animation: eptcl-crest-glow 3.6s ease-in-out infinite;
+  will-change: transform, filter;
+}
+@media (prefers-reduced-motion: reduce) {
+  .eptcl-crest {
+    animation: none;
+    filter: drop-shadow(0 10px 16px rgba(10, 16, 25, 0.3)) drop-shadow(0 0 16px rgba(248, 155, 114, 0.5));
+  }
+}
