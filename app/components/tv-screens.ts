@@ -189,6 +189,10 @@ export const TV_SCREENS = [
        (almost) the reception screen"): the bookings on the left, the promotions on
        the right. "court-board" puts it back to reception's picture. */
     shows: "board-and-promos",
+    /* 2026-12-08, Aniket: "Put it up as a rotation 10sec on the vestibule TV also". Over
+       the whole screen as on the badminton and exit-door TVs; the promotions on the right
+       keep their own turns underneath. */
+    interlude: "badminton-open-play",
   },
   {
     /* Still named "outside" in tv-keeper. The set faced the street until
