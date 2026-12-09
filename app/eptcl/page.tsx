@@ -92,6 +92,11 @@ export default function EptclPage() {
         <section className="mx-auto max-w-[1180px] px-5 sm:px-8 pt-28 sm:pt-32 pb-12">
           <div className="grid gap-10 lg:grid-cols-[1fr_320px] items-end">
             <div>
+              {/* The EPTCL crest (2026-12-09; public/eptcl/eptcl-logo.svg, text outlined, so it
+                 needs no font). On a phone it heads the page; on a desktop it sits above the
+                 fee card instead (below). */}
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src="/eptcl/eptcl-logo.svg" width={400} height={500} alt="EPTCL 2027 crest: Exton Premier Tennis Cricket League" className="lg:hidden w-[132px] h-auto mb-6 drop-shadow-[0_14px_24px_rgba(10,16,25,0.35)]" />
               <span className="inline-block bg-[var(--color-ember)] text-black text-mono text-[0.66rem] px-3 py-1.5">
                 {EPTCL_TEAMS}-team indoor championship · 2027
               </span>
@@ -134,7 +139,10 @@ export default function EptclPage() {
                 ))}
               </nav>
             </div>
-            <div className="border-2 border-[var(--color-ember)] bg-[var(--color-ink)] p-6 text-center">
+            <div className="flex flex-col items-center gap-7">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/eptcl/eptcl-logo.svg" width={400} height={500} alt="EPTCL 2027 crest: Exton Premier Tennis Cricket League" className="hidden lg:block w-[230px] h-auto drop-shadow-[0_18px_30px_rgba(10,16,25,0.35)]" />
+            <div className="w-full border-2 border-[var(--color-ember)] bg-[var(--color-ink)] p-6 text-center">
               <p className="text-mono text-[0.62rem] text-[var(--ember-ink)]">Entry fee</p>
               <p className="text-cond text-white" style={{ fontSize: "4.2rem", lineHeight: 1 }}>${EPTCL_FEE_DOLLARS}</p>
               <p className="text-white/70 text-[0.95rem]">per team</p>
@@ -149,6 +157,7 @@ export default function EptclPage() {
               <div className="border-t border-[var(--color-ember)]/40 my-4" />
               <p className="text-mono text-[0.58rem] text-white/55">Registration deadline</p>
               <p className="text-cond text-white uppercase text-[1.35rem] mt-1">{EPTCL_DEADLINE_LABEL}</p>
+            </div>
             </div>
           </div>
         </section>
