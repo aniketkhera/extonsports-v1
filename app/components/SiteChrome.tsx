@@ -7,6 +7,7 @@ import WhatsAppFab from "./WhatsAppFab";
 import BookingThemeCarry from "./BookingThemeCarry";
 import { SCREEN_PATHS } from "./tv-screens";
 import { PACK_PATH } from "../../lib/booking";
+import { EPTCL_PATH } from "../../lib/eptcl";
 
 // The site-wide extras the root layout used to mount directly, now skipped on pages that
 // are screens rather than places a person visits.
@@ -58,7 +59,11 @@ const PRIVATE_PATHS = ["/my-bookings", "/academies"];
 // circle floats over the buy form's tick box and its full-width Pay button (seen in the
 // S3 render check), and it leads away from the purchase to the card booking form. The
 // page's own "Already have a pack? Book a court" is its way to the form.
-const NO_BUBBLE_PATHS = [PACK_PATH];
+//
+// /eptcl, 2026-12-09 (the 2027 cricket league's page): the same reason — on a phone the bubble
+// sits over the sign-up form's consent line and, on first load, the fee card's deadline, and
+// it leads away from signing up.
+const NO_BUBBLE_PATHS = [PACK_PATH, EPTCL_PATH];
 
 const under = (pathname: string, p: string) => pathname === p || pathname.startsWith(`${p}/`);
 

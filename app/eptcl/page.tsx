@@ -25,13 +25,25 @@ export const revalidate = 3600;
 export const metadata: Metadata = {
   title: { absolute: `${EPTCL_NAME} · Exton Sports Center` },
   description:
-    "20-team indoor tennis-ball cricket league at Exton Sports Center, PA. Weekends from January 16, 2027, finals March 20–21. Every match streamed live. $800 per team, register by December 31, 2026.",
+    "20-team indoor tennis-ball cricket league in Exton, PA. $800 per team, register by Dec 31, 2026. Weekends Jan 16–Mar 21, every match streamed live.",
   alternates: { canonical: EPTCL_PATH },
+  // openGraph and twitter are set IN FULL here: Next merges metadata shallowly, so a page's
+  // openGraph replaces the layout's whole block (site name, type, locale), and without a
+  // twitter block X shows the home page's card.
   openGraph: {
     title: EPTCL_NAME,
     description: "20 teams · 97 matches · every match streamed live · $800 per team · register by December 31, 2026.",
     url: `https://www.extonsports.com${EPTCL_PATH}`,
+    siteName: "Exton Sports Center",
+    type: "website",
+    locale: "en_US",
     images: [{ url: "/eptcl/eptcl-2027-draw.webp", width: 2400, height: 1553, alt: "EPTCL 2027 draw" }],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: EPTCL_NAME,
+    description: "20 teams · 97 matches · every match streamed live · $800 per team · register by December 31, 2026.",
+    images: ["/eptcl/eptcl-2027-draw.webp"],
   },
 };
 
@@ -91,8 +103,8 @@ export default function EptclPage() {
               </h1>
               <p className="text-white/75 text-[1.1rem] leading-relaxed mt-6 max-w-[600px]">
                 Tennis-ball cricket on our <b className="text-white">3 indoor cricket lanes</b>. Weekends from{" "}
-                <b className="text-white">1:00 PM</b>, starting <b className="text-white">January 16, 2027</b>, with finals on{" "}
-                <b className="text-white">March 20–21</b>.
+                <b className="text-white whitespace-nowrap">1:00 PM</b>, starting <b className="text-white whitespace-nowrap">January 16, 2027</b>, with finals on{" "}
+                <b className="text-white whitespace-nowrap">March 20–21</b>.
               </p>
               <div className="flex flex-wrap gap-3 mt-7">
                 <a href="#register" className="inline-block bg-[var(--color-ember)] text-black hover:bg-[var(--color-ember-hi)] text-mono text-[0.75rem] transition-colors">
@@ -116,10 +128,12 @@ export default function EptclPage() {
 
         {/* ── Live stream ─────────────────────────────────────── */}
         <section className="mx-auto max-w-[1180px] px-5 sm:px-8 pb-10">
-          <div className="border border-[#FF4B4B]/40 border-l-4 border-l-[#FF4B4B] bg-[var(--color-ink)] p-6 grid gap-6 md:grid-cols-[280px_1fr] items-center">
+          <div className="border border-[var(--color-live)]/40 border-l-4 border-l-[var(--color-live)] bg-[var(--color-ink)] p-6 grid gap-6 md:grid-cols-[280px_1fr] items-center">
             <div>
-              <span className="inline-flex items-center gap-2 bg-[#FF4B4B] text-white text-mono text-[0.6rem] px-2.5 py-1">
-                <span className="w-1.5 h-1.5 rounded-full bg-white" aria-hidden /> Live
+              {/* The site's own live badge (globals.css .live-sub, --color-live): white on a red
+                 that passes contrast at this size, in both themes. */}
+              <span className="live-sub inline-flex items-center gap-2">
+                <span className="live-dot" aria-hidden /> Live
               </span>
               <h2 className="text-cond text-white uppercase mt-3" style={{ fontSize: "clamp(1.8rem,4vw,2.4rem)", lineHeight: 0.95 }}>
                 Every match
@@ -143,7 +157,7 @@ export default function EptclPage() {
         <section className="mx-auto max-w-[1180px] px-5 sm:px-8 pb-10">
           <div className="border border-[var(--color-line-2)] bg-[var(--color-ink)] grid sm:grid-cols-[200px_repeat(3,1fr)]">
             <div className="p-5 sm:border-r border-b sm:border-b-0 border-[var(--color-line-2)] flex flex-col justify-center">
-              <p className="text-mono text-[0.62rem] text-[var(--color-green)]">The turf</p>
+              <h2 className="text-mono text-[0.62rem] text-[var(--ember-ink)]">The turf</h2>
               <p className="text-cond-md text-white text-[1.2rem] mt-1">Indoor cricket turf</p>
             </div>
             {f.turf.map((t, i) => (
@@ -159,7 +173,8 @@ export default function EptclPage() {
         </section>
 
         {/* ── Format, rules, tiers, schedule ─────────────────── */}
-        <section className="mx-auto max-w-[1180px] px-5 sm:px-8 pb-14">
+        <section className="mx-auto max-w-[1180px] px-5 sm:px-8 pb-14" aria-labelledby="eptcl-details">
+          <h2 id="eptcl-details" className="sr-only">League details</h2>
           <div className="grid gap-4 md:grid-cols-2">
             <Card title="Tournament format" items={f.format} />
             <Card title="Guaranteed games & rules" items={f.rules} />
@@ -187,7 +202,7 @@ export default function EptclPage() {
             go to the Cup, 3rd and 4th to the Plate, 5th to the Bowl. Team names go into the seeds after
             registration closes.
           </p>
-          <a href="/eptcl/eptcl-2027-draw.pdf" target="_blank" rel="noreferrer" className="block mt-6 border border-[var(--color-line-2)] hover:border-[var(--color-ember)] transition-colors" aria-label="Open the full-size draw (PDF)">
+          <a href="/eptcl/eptcl-2027-draw.pdf" target="_blank" rel="noreferrer" className="block mt-6 border border-[var(--color-line-2)] hover:border-[var(--color-ember)] transition-colors" aria-hidden="true" tabIndex={-1}>
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src="/eptcl/eptcl-2027-draw.webp"
@@ -199,7 +214,7 @@ export default function EptclPage() {
             />
           </a>
           <p className="text-white/50 text-[0.85rem] mt-2">
-            <a href="/eptcl/eptcl-2027-draw.pdf" target="_blank" rel="noreferrer" className="underline hover:text-white/80">Open the full-size draw (PDF)</a>
+            <a href="/eptcl/eptcl-2027-draw.pdf" target="_blank" rel="noreferrer" className="underline hover:text-[var(--ember-ink)]">Open the full-size draw (PDF)</a>
           </p>
         </section>
 
@@ -262,7 +277,7 @@ export default function EptclPage() {
               <p className="text-mono text-[0.6rem] text-white/55">Questions</p>
               <p className="text-white text-[1.02rem] mt-1.5">
                 Exton Sports Center · call or text{" "}
-                <a href={phoneHref} className="text-[var(--ember-ink)] underline">{CONTACT_PHONE}</a>
+                <a href={phoneHref} className="text-[var(--ember-ink)] underline whitespace-nowrap">{CONTACT_PHONE}</a>
               </p>
             </div>
           </div>

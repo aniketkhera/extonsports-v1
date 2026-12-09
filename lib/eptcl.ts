@@ -49,8 +49,11 @@ export const TEAM_MAX = 60
 export const NAME_MAX = 80
 
 const CONTROL_RE = /[\u0000-\u001F\u007F-\u009F]/
-const INVISIBLE_RE = /[​-‏‪-‮⁦-⁩﻿]/
+// Written as \u escapes (never the characters themselves): soft hyphen, Arabic letter
+// mark, Hangul fillers, Mongolian vowel separator, zero-width and bidi controls, word joiner.
+const INVISIBLE_RE = /[\u00AD\u061C\u115F-\u1160\u180E\u200B-\u200F\u202A-\u202E\u2060-\u2064\u2066-\u2069\u3164\uFEFF\uFFA0]/
 const URLISH_RE = /:\/\/|www\./i
+const DOMAINISH_RE = /[a-z0-9-]\.(?:[a-z]{2,})(?:\b|\/)/i
 const EMAIL_RE = /^[a-zA-Z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?(?:\.[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?)+$/
 
 const collapse = (s: string) => s.replace(/\s+/g, ' ').trim()
@@ -63,9 +66,14 @@ function cleanName(raw: unknown, max: number): string | null {
   // so the result is always one line — safe in an email subject — and any control character
   // still left after that is refused.
   const s = collapse(raw)
-  const n = codePoints(s)
-  if (n < 2 || n > max) return null
+  // Length in UTF-16 units as well as code points: the platform cuts its fields with .slice(),
+  // so a name that passes here is never cut there (an emoji is two units).
+  if (codePoints(s) < 2 || s.length > max) return null
   if (CONTROL_RE.test(s) || INVISIBLE_RE.test(s) || URLISH_RE.test(s) || /[<>]/.test(s) || !/\p{L}/u.test(s)) return null
+  // Nothing that reads as a contact or a link (review, 9 Dec): the confirmation email repeats
+  // the team and the contact name to whatever address was typed, so they must not be able to
+  // carry an email address, a domain ("paypa1-help.com") or a phone number.
+  if (s.includes('@') || DOMAINISH_RE.test(s) || s.replace(/\D/g, '').length >= 7) return null
   return s
 }
 
@@ -90,10 +98,10 @@ export type Registration = { team: string; name: string; email: string; phone: s
 export type Field = keyof Registration
 
 export const FIELD_ERRORS: Record<Field, string> = {
-  team: `Enter your team name (2 to ${TEAM_MAX} characters, no links).`,
+  team: `Enter your team name (2 to ${TEAM_MAX} characters, letters, no links or numbers).`,
   name: 'Enter the primary contact’s name.',
   email: 'Enter a valid email address.',
-  phone: 'Enter a valid US phone number, like (484) 252-2523.',
+  phone: 'Enter a valid US phone number, like (484) 555-0123.',
 }
 
 /** Validates the four fields. Returns the cleaned registration, or the first field that fails. */
@@ -113,9 +121,11 @@ export function parseRegistration(body: Record<string, unknown>):
 
 // ── Paying ───────────────────────────────────────────────────────────────────
 
-/** "EPTCL 2027 · Team name" — the pay page's note (≤ 140 code points there; ≤ 73 here). */
+/** The pay page's "What it's for" (≤ 140 there; ≤ 73 here): "EPTCL 2027 · <team>", or just
+ *  "EPTCL 2027 ·" for the general link, for the payer to finish with their team — never a
+ *  placeholder sent as if it were a value (review, 9 Dec). */
 export function payNote(team?: string): string {
-  return team ? `${EPTCL_SHORT} · ${team}` : `${EPTCL_SHORT} · Team name`
+  return team ? `${EPTCL_SHORT} · ${team}` : `${EPTCL_SHORT} ·`
 }
 
 /**

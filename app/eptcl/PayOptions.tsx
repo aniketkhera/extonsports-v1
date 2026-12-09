@@ -21,6 +21,7 @@ export default function PayOptions({ cardUrl, team, stacked }: { cardUrl: string
         <p className="text-mono text-[0.62rem] text-[var(--ember-ink)]">Pay by card</p>
         <p className="text-white/75 text-[0.95rem] leading-relaxed mt-2">
           Secure checkout by Stripe. Card, Apple Pay or Google Pay, with no fee.
+          {!team && <> Add your <b className="text-white">team name</b> where it asks what the payment is for.</>}
         </p>
         <a
           href={cardUrl}
