@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import PayOptions from "./PayOptions";
 
 /* The EPTCL 2027 sign-up form (app/eptcl/page.tsx). Posts same-origin to
    /api/eptcl/register, which files the sign-up in the Exton inbox and emails the contact
@@ -50,22 +51,15 @@ export default function RegisterForm({
         <h3 className="text-cond text-white uppercase mt-2" style={{ fontSize: "clamp(1.6rem,4vw,2.2rem)", lineHeight: 1 }}>
           {done.team} is signed up
         </h3>
-        <p className="text-white/75 text-[1rem] leading-relaxed mt-3">
+        <p className="text-white/75 text-[1rem] leading-relaxed mt-3 mb-5">
           Next, pay the <b className="text-white">${fee} entry fee</b> by{" "}
-          <b className="text-white">{deadline}</b>, by Zelle or card, with no fee.
+          <b className="text-white">{deadline}</b>, by card or Zelle, with no fee.
         </p>
-        <a
-          href={done.payUrl}
-          target="_blank"
-          rel="noreferrer"
-          className="mt-5 inline-block bg-[var(--color-ember)] text-black hover:bg-[var(--color-ember-hi)] text-mono text-[0.8rem] transition-colors"
-        >
-          <span className="inline-block px-6 py-3.5">Pay ${fee} now</span>
-        </a>
+        <PayOptions cardUrl={done.payUrl} team={done.team} stacked />
         <p className="text-white/55 text-[0.88rem] mt-4">
           {done.emailed
-            ? <>We&rsquo;ve emailed this link to {done.email}, so you can pay later too.</>
-            : <>Keep this page open until you&rsquo;ve paid, or use the &ldquo;Pay the entry fee&rdquo; link further down.</>}
+            ? <>We&rsquo;ve emailed these payment details to {done.email}, so you can pay later too.</>
+            : <>Keep this page open until you&rsquo;ve paid, or use &ldquo;Pay the entry fee&rdquo; further down.</>}
         </p>
         <button
           type="button"

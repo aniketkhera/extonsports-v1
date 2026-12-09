@@ -119,17 +119,36 @@ export function payNote(team?: string): string {
 }
 
 /**
- * The prefilled pay link. With a registration: the team in the note, and the contact's name
- * and email filled in. Without: $800 and a note to finish with the team name.
+ * The prefilled CARD link (Aniket, 9 Dec: "have a link to pay via stripe"): the club's pay
+ * page with card chosen, which hands over to Stripe Checkout (card, Apple Pay, Google Pay;
+ * no fee). With a registration: the team in the note, and the contact's name and email
+ * filled in. Without: $800 and a note to finish with the team name.
  */
 export function eptclPayUrl(r?: Pick<Registration, 'team' | 'name' | 'email'>): string {
-  const q = new URLSearchParams({ amount: String(EPTCL_FEE_DOLLARS), note: payNote(r?.team) })
+  const q = new URLSearchParams({ amount: String(EPTCL_FEE_DOLLARS), note: payNote(r?.team), method: 'card' })
   if (r) {
     q.set('name', r.name)
     q.set('email', r.email)
   }
   return `${PAY_URL}?${q.toString()}`
 }
+
+/**
+ * ZELLE, shown as a QR on the page (Aniket, 9 Dec: "for zelle, show the zelle QR code") —
+ * and the SAME Zelle as the rest of Exton Sports Center ("use the same Zelle as we have
+ * been using for Exton Sports Center"): byte for byte the payload the club's pay page uses
+ * (orangish-app lib/pay-page.ts, pinned in its tests/smoke/general-payment.test.ts), i.e.
+ * {"name":"SQUASH TIGERS","token":"exton-sports-center"}. public/eptcl/zelle-qr.{svg,png}
+ * encode exactly this; lib/eptcl.test.mjs checks the string. As on the pay page, no enrolled
+ * email or phone is printed beside it — only the name Zelle shows and the tag.
+ */
+export const EPTCL_ZELLE = {
+  payload: 'https://enroll.zellepay.com/qr-codes?data=eyJuYW1lIjoiU1FVQVNIIFRJR0VSUyIsInRva2VuIjoiZXh0b24tc3BvcnRzLWNlbnRlciJ9',
+  name: 'SQUASH TIGERS',
+  tag: 'exton-sports-center',
+  qrSvg: '/eptcl/zelle-qr.svg',
+  qrPng: '/eptcl/zelle-qr.png',
+} as const
 
 // ── The league, as the 2027 flyer (v7) states it ─────────────────────────────
 

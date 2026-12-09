@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Nav from "../components/Nav";
 import Footer from "../components/Footer";
 import RegisterForm from "./RegisterForm";
+import PayOptions from "./PayOptions";
 import {
   EPTCL_DEADLINE_LABEL, EPTCL_FACTS, EPTCL_FEE_DOLLARS, EPTCL_NAME, EPTCL_PATH, EPTCL_TEAMS,
   eptclPayUrl, registrationOpen,
@@ -97,7 +98,7 @@ export default function EptclPage() {
                 <a href="#register" className="inline-block bg-[var(--color-ember)] text-black hover:bg-[var(--color-ember-hi)] text-mono text-[0.75rem] transition-colors">
                   <span className="inline-block px-6 py-3.5">Register your team</span>
                 </a>
-                <a href={payUrl} target="_blank" rel="noreferrer" className="inline-block border border-[var(--color-ember)]/60 hover:border-[var(--color-ember)] text-[var(--ember-ink)] text-mono text-[0.75rem] transition-colors">
+                <a href="#pay" className="inline-block border border-[var(--color-ember)]/60 hover:border-[var(--color-ember)] text-[var(--ember-ink)] text-mono text-[0.75rem] transition-colors">
                   <span className="inline-block px-6 py-3.5">Pay the entry fee</span>
                 </a>
               </div>
@@ -211,7 +212,7 @@ export default function EptclPage() {
               <ol className="mt-5 space-y-4">
                 {[
                   ["1", "Register", "Your team name and one primary contact: name, email and phone."],
-                  ["2", "Pay $" + EPTCL_FEE_DOLLARS, `By ${EPTCL_DEADLINE_LABEL}, by Zelle or card, with no fee. We email you the payment link.`],
+                  ["2", "Pay $" + EPTCL_FEE_DOLLARS, `By ${EPTCL_DEADLINE_LABEL}, by card or Zelle, with no fee. We email you how to pay.`],
                   ["3", "Play", `The season starts ${f.start}, with finals on ${f.finals}.`],
                 ].map(([n, t, d]) => (
                   <li key={n} className="flex gap-4">
@@ -237,20 +238,16 @@ export default function EptclPage() {
         </section>
 
         {/* ── Pay ────────────────────────────────────────────── */}
-        <section className="mx-auto max-w-[1180px] px-5 sm:px-8 pb-14">
-          <div className="border border-[var(--color-ember)] bg-[var(--color-ink)] p-6 grid gap-5 md:grid-cols-[1fr_auto] items-center">
-            <div>
-              <Label>Already registered?</Label>
-              <h2 className="text-cond text-white uppercase mt-1" style={{ fontSize: "clamp(1.6rem,3.5vw,2.2rem)", lineHeight: 1 }}>
-                Pay the entry fee
-              </h2>
-              <p className="text-white/70 text-[0.98rem] mt-2">
-                ${EPTCL_FEE_DOLLARS} per team, by Zelle or card, with no fee. Put your <b className="text-white">team name</b> in the note so we can match your payment.
-              </p>
-            </div>
-            <a href={payUrl} target="_blank" rel="noreferrer" className="inline-block bg-[var(--color-ember)] text-black hover:bg-[var(--color-ember-hi)] text-mono text-[0.78rem] transition-colors text-center">
-              <span className="inline-block px-7 py-3.5">Pay ${EPTCL_FEE_DOLLARS}</span>
-            </a>
+        <section id="pay" className="scroll-mt-24 mx-auto max-w-[1180px] px-5 sm:px-8 pb-14">
+          <div className="border border-[var(--color-ember)] bg-[var(--color-ink)] p-6">
+            <Label>Already registered?</Label>
+            <h2 className="text-cond text-white uppercase mt-1" style={{ fontSize: "clamp(1.6rem,3.5vw,2.2rem)", lineHeight: 1 }}>
+              Pay the entry fee
+            </h2>
+            <p className="text-white/70 text-[0.98rem] mt-2 mb-5">
+              ${EPTCL_FEE_DOLLARS} per team, by card or Zelle, with no fee. Include your <b className="text-white">team name</b> so we can match your payment.
+            </p>
+            <PayOptions cardUrl={payUrl} />
           </div>
         </section>
 
