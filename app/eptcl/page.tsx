@@ -138,6 +138,14 @@ export default function EptclPage() {
               <p className="text-mono text-[0.62rem] text-[var(--ember-ink)]">Entry fee</p>
               <p className="text-cond text-white" style={{ fontSize: "4.2rem", lineHeight: 1 }}>${EPTCL_FEE_DOLLARS}</p>
               <p className="text-white/70 text-[0.95rem]">per team</p>
+              <p className="flex items-center justify-center gap-2.5 mt-4 border border-[var(--color-ember)]/50 bg-[var(--color-ember)]/10 px-3 py-2.5 text-left">
+                <svg aria-hidden viewBox="0 0 24 24" className="w-7 h-7 shrink-0" fill="var(--color-ember)">
+                  <path d="M8 3 3.5 5.6l1.9 4 2-1V21h9.2V8.6l2 1 1.9-4L16 3c-.6 1.7-2.2 2.8-4 2.8S8.6 4.7 8 3Z" />
+                </svg>
+                <span className="text-white text-[0.9rem] leading-snug">
+                  <b>Free T-shirt</b> for every player at their first match
+                </span>
+              </p>
               <div className="border-t border-[var(--color-ember)]/40 my-4" />
               <p className="text-mono text-[0.58rem] text-white/55">Registration deadline</p>
               <p className="text-cond text-white uppercase text-[1.35rem] mt-1">{EPTCL_DEADLINE_LABEL}</p>
