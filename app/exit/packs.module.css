@@ -72,13 +72,13 @@
 }
 
 /* ── THE PRICES, AND THE CODE ───────────────────────────────────────────────── */
-/* Badminton | Cricket | code. The code sits level with the prices, so whoever has read
-   a price has the thing to scan right beside it. */
+/* Badminton | Squash | Cricket | code (squash since 2026-12-09). The code sits level with
+   the prices, so whoever has read a price has the thing to scan right beside it. */
 .cards {
   min-height: 0;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
-  column-gap: calc(1.4 * var(--vw));
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr) auto;
+  column-gap: calc(1.1 * var(--vw));
   align-items: stretch;
 }
 .card {
@@ -88,40 +88,45 @@
   background: rgba(255, 255, 255, 0.045);
   border: calc(0.08 * var(--vw)) solid rgba(255, 255, 255, 0.13);
   border-top: calc(0.36 * var(--vw)) solid #f89b72;
-  padding: calc(2 * var(--vh)) calc(1.3 * var(--vw)) calc(1 * var(--vh));
+  padding: calc(2 * var(--vh)) calc(1.1 * var(--vw)) calc(1 * var(--vh));
 }
 .sport {
   font-family: var(--font-cond), "Arial Narrow", sans-serif;
   font-weight: 600;
-  font-size: calc(2.9 * var(--vw));
+  /* 2.9 until 2026-12-09: at a third of the panel "BADMINTON" ran into the next card. */
+  font-size: calc(2.2 * var(--vw));
   line-height: 1;
-  letter-spacing: 0.04em;
+  letter-spacing: 0.03em;
+  white-space: nowrap;
   text-transform: uppercase;
   color: #f89b72;
   margin-bottom: calc(0.6 * var(--vh));
 }
 .row {
   display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: calc(1.2 * var(--vh)) 0 calc(1 * var(--vh));
+  /* 2026-12-09, three cards: the hours on one line, the price under them on the right — a
+     third of the panel is too narrow for the two side by side. */
+  flex-direction: column;
+  align-items: stretch;
+  padding: calc(1.2 * var(--vh)) 0 calc(0.6 * var(--vh));
   border-top: calc(0.08 * var(--vw)) solid rgba(255, 255, 255, 0.13);
 }
-/* The number and its unit stacked: the panel's columns are too narrow for the poster's
-   "10 COURT-HOURS $350" on one line at a size the vestibule can read. */
+/* The number and its unit on one line (stacked until 2026-12-09, when the price moved
+   under them); the unit never breaks at its hyphen. */
 .qty {
   display: flex;
-  flex-direction: column;
+  align-items: baseline;
+  gap: calc(0.6 * var(--vw));
   line-height: 1;
+  white-space: nowrap;
 }
 .qty b {
   font-family: var(--font-cond), "Arial Narrow", sans-serif;
   font-weight: 600;
-  font-size: calc(3.5 * var(--vw));
+  font-size: calc(2.9 * var(--vw));
   line-height: 0.95;
 }
 .qty i {
-  margin-top: calc(0.5 * var(--vh));
   font-family: var(--font-cond), "Arial Narrow", sans-serif;
   font-style: normal;
   font-weight: 500;
@@ -131,9 +136,11 @@
   color: rgba(255, 255, 255, 0.62);
 }
 .price {
+  align-self: flex-end;
+  margin-top: calc(-0.4 * var(--vh));
   font-family: var(--font-cond), "Arial Narrow", sans-serif;
   font-weight: 700;
-  font-size: calc(5.6 * var(--vw));
+  font-size: calc(5 * var(--vw));
   line-height: 1;
   color: #ffffff;
 }

@@ -6,6 +6,14 @@ import k from "./packs.module.css";
 
 /* Court packs, the vestibule's only panel (2026-11-03).
    ──────────────────────────────────────────────────────────────────────────
+   2026-12-09: SQUASH ADDED. Squash packs went on sale that day at badminton's prices
+   (Aniket: "same prices are for the badminton packs"; orangish-app #790 — court_pack_offers
+   read live: squash 5 $200 / 10 $350, 60 and 120 days), and he asked for this wall too:
+   "update the vestibule TV screen too - I think we have packs there listed". Three cards
+   now, Badminton | Squash | Cricket, as on the reprinted poster; each row stacks its
+   price under the hours (packs.module.css) to fit a third of the panel. The "no squash"
+   wording rule below is history.
+
    Aniket: "we have that vestibule tv - have this 5/10 pack - remove others (like that
    Phoenix throwball and CCCA notice). show me a mockup first". So promos.ts gives the
    vestibule this panel alone.
@@ -51,6 +59,7 @@ const couponTicker = makeTicker(60_000);
 
 const SPORTS: Array<{ name: string; unit: string; rows: Array<{ qty: number; price: number }> }> = [
   { name: "Badminton", unit: "court-hours", rows: [{ qty: 5, price: 200 }, { qty: 10, price: 350 }] },
+  { name: "Squash", unit: "court-hours", rows: [{ qty: 5, price: 200 }, { qty: 10, price: 350 }] },
   { name: "Cricket", unit: "lane-hours", rows: [{ qty: 5, price: 275 }, { qty: 10, price: 500 }] },
 ];
 
