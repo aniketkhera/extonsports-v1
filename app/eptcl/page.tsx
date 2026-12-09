@@ -7,7 +7,7 @@ import DrawsGallery from "./DrawsGallery";
 import ScoringSection from "./ScoringSection";
 import FeatureIconSvg from "./FeatureIcons";
 import {
-  EPTCL_DEADLINE_LABEL, EPTCL_FACTS, EPTCL_FEE_DOLLARS, EPTCL_MIN_MATCHES, EPTCL_NAME, EPTCL_PATH, EPTCL_TEAMS,
+  EPTCL_DEADLINE_LABEL, EPTCL_FACTS, EPTCL_FEE_DOLLARS, EPTCL_MAX_MATCHES, EPTCL_MIN_MATCHES, EPTCL_NAME, EPTCL_PATH, EPTCL_TEAMS,
   registrationOpen,
 } from "@/lib/eptcl";
 import { CONTACT_PHONE, CONTACT_PHONE_E164 } from "@/lib/legal";
@@ -106,9 +106,9 @@ export default function EptclPage() {
                   {EPTCL_TEAMS}-team indoor championship · 2027
                 </span>
                 {/* From the draw (Aniket, 9 Dec: "how many matches (min) each team plays (use the
-                   draw)"): 8 group games for every seed + at least 1 knockout. */}
+                   draw)", then "make it matches (and not games)"): 8 group matches for every seed + 1-3 knockout. */}
                 <span className="inline-block border border-[var(--color-ember)] text-[var(--ember-ink)] text-mono text-[0.66rem] px-3 py-1.5">
-                  Min. {EPTCL_MIN_MATCHES} matches per team
+                  {EPTCL_MIN_MATCHES}–{EPTCL_MAX_MATCHES} matches guaranteed per team
                 </span>
               </div>
               <h1 className="text-cond text-white uppercase mt-5" style={{ fontSize: "clamp(2.8rem,8.5vw,5.6rem)", lineHeight: 0.9 }}>
@@ -233,7 +233,7 @@ export default function EptclPage() {
           <h2 id="eptcl-details" className="sr-only">League details</h2>
           <div className="grid gap-4 md:grid-cols-2">
             <Card title="Tournament format" items={f.format} />
-            <Card title="Guaranteed games & rules" items={f.rules} />
+            <Card title="Guaranteed matches & rules" items={f.rules} />
             <div className="border border-[var(--color-line-2)] border-t-2 border-t-[var(--color-ember)] bg-[var(--color-ink)] p-5">
               <h3 className="text-cond-md text-[var(--ember-ink)] text-[1.05rem]">Three championship tiers</h3>
               <ul className="mt-3 space-y-2.5">
