@@ -134,13 +134,18 @@ export function payNote(team?: string): string {
  * no fee). With a registration: the team in the note, and the contact's name and email
  * filled in. Without: $800 and a note to finish with the team name.
  */
-export function eptclPayUrl(r?: Pick<Registration, 'team' | 'name' | 'email'>): string {
+export function eptclPayUrl(r?: { team: string; name?: string; email?: string }): string {
   const q = new URLSearchParams({ amount: String(EPTCL_FEE_DOLLARS), note: payNote(r?.team), method: 'card' })
-  if (r) {
-    q.set('name', r.name)
-    q.set('email', r.email)
-  }
+  if (r?.name) q.set('name', r.name)
+  if (r?.email) q.set('email', r.email)
   return `${PAY_URL}?${q.toString()}`
+}
+
+/** A team name by the sign-up's own rules (2..60, letters, nothing hidden, link-, email- or
+ *  phone-shaped), or null. The pay section asks for it before it hands over to the pay page
+ *  (Aniket, 9 Dec: "add a mandatory field for team name"). */
+export function cleanTeamName(raw: unknown): string | null {
+  return cleanName(raw, TEAM_MAX)
 }
 
 /**
@@ -167,10 +172,13 @@ export const EPTCL_FACTS = {
   finals: 'March 20–21, 2027',
   days: 'Saturdays & Sundays, 1:00 PM onwards',
   venue: 'Exton Sports Center, 4 Tabas Lane, Building 2, Exton, PA 19341',
+  // The last line: Aniket, 9 Dec, "also say - free T-shirt for the players for their first
+  // match" (the fee card on the page and the confirmation email say it too).
   format: [
     '20 teams split into 4 groups of 5',
     'Pure intra-group double round-robin: each team plays its group rivals twice',
     '97 total league matches',
+    'A free T-shirt for every player at their first match',
   ],
   rules: [
     '9–11 games guaranteed per team',
