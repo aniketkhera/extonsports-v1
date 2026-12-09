@@ -734,8 +734,7 @@ html { scroll-behavior: smooth; }
 }
 
 /* ── The home page's EPTCL band (EptclBand.tsx, 2026-12-09) ────────
-   A soft light sweeps across the band every 7 s; "INTRODUCING" breathes with it; the arrow
-   nudges on hover. Transform/opacity only. Still for prefers-reduced-motion. */
+   A soft light sweeps across the band every 7 s; "INTRODUCING" breathes with it. No arrows. Transform/opacity only. Still for prefers-reduced-motion. */
 .eptcl-band-sweep {
   background: linear-gradient(100deg, transparent 0%, rgba(248, 155, 114, 0.16) 45%, rgba(255, 255, 255, 0.18) 50%, rgba(248, 155, 114, 0.16) 55%, transparent 100%);
   transform: translateX(0);
@@ -752,9 +751,6 @@ html { scroll-behavior: smooth; }
   0%, 55%, 100% { opacity: 0.85; }
   75% { opacity: 1; text-shadow: 0 0 12px rgba(248, 155, 114, 0.7); }
 }
-.eptcl-band .eptcl-band-arrow { transition: transform 0.25s ease; }
-.eptcl-band:hover .eptcl-band-arrow,
-.eptcl-band:focus-visible .eptcl-band-arrow { transform: translateX(5px); }
 .eptcl-band:focus-visible { outline: 2px solid #F89B72; outline-offset: -2px; }
 @media (prefers-reduced-motion: reduce) {
   .eptcl-band-sweep, .eptcl-band-kicker { animation: none; }

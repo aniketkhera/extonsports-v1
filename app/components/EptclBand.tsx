@@ -13,7 +13,7 @@ import { EPTCL_PATH, EPTCL_MAX_MATCHES, EPTCL_MIN_MATCHES, EPTCL_TEAMS, registra
    theme, which would turn its white type navy on navy. So colours are inline literals here.
 
    Motion (globals.css, .eptcl-band*): the crest's breathing glow (.eptcl-crest, as on
-   /eptcl), a light sweep across the band every 7 s, and the arrow nudging on hover. All of it
+   /eptcl), and a light sweep across the band every 7 s. No arrows (Aniket, 9 Dec: "dont do any arrow"). All of it
    stops for prefers-reduced-motion.
 
    It shows only while registration is open (registrationOpen: until the end of 31 Dec 2026
@@ -58,7 +58,6 @@ export default function EptclBand() {
         >
           <span className="hidden sm:inline">See the league</span>
           <span className="sm:hidden">See it</span>
-          <span aria-hidden className="eptcl-band-arrow inline-block">→</span>
         </span>
       </span>
     </a>
