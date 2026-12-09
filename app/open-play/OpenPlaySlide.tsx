@@ -16,10 +16,12 @@ import s from "./open-play.module.css";
    9:30 PM on a Friday, and the badminton board calls Tue and Thu 5:30-7:30 "junior
    coaching". He was told, and left the flyer as it is.
 
-   NO QR CODE. The flyer's Zelle code is too small to scan, and the account is Philadelphia
-   Badminton's, not the club's. He chose "Go up now, no QR": the slide went up without the
-   "Scan to pay with Zelle" box or its step ("Scan the QR code below"), so the steps are
-   the flyer's 2 and 3. Do not draw a Zelle code from anything but the one he sends.
+   THE ZELLE CODE. The flyer's own was too small to scan, so the slide first went up
+   without it (Aniket: "Go up now, no QR"). He then sent the link and the code itself. Both
+   pay PHILADELPHIA BADMINTON LLC (philadelphiabadminton@gmail.com), not the club.
+   public/academies/pb-zelle-qr.svg is that link, encoded with qrcode (error correction M,
+   4-module quiet zone) and decoded back to the exact link. His image of the code carries the
+   same name, token and action in another order. Never redraw it from anything else.
 
    The logo is Philadelphia Badminton's own (philadelphiabadminton.com), turned white for
    the dark ground: public/academies/pb-logo-white.png.
@@ -37,6 +39,7 @@ const DAYS = [
 ];
 
 const STEPS: ReactNode[] = [
+  "Scan the QR code below",
   <>
     Text <span className={s.phone}>412-951-3916</span> which day and time you choose for members open play
   </>,
@@ -101,6 +104,7 @@ function Court() {
 }
 
 const PB_LOGO = "/academies/pb-logo-white.png";
+const ZELLE_QR = "/academies/pb-zelle-qr.svg";
 
 export default function OpenPlaySlide() {
   return (
@@ -185,13 +189,21 @@ export default function OpenPlaySlide() {
                   </div>
                 ))}
               </div>
-              <div className={s.notes}>
-                {NOTES.map(([i, t]) => (
-                  <div key={t} className={s.note}>{ICONS[i]}{t}</div>
-                ))}
+            </div>
+            <div className={s.side}>
+              <div className={s.court}><Court /></div>
+              {NOTES.map(([i, t]) => (
+                <div key={t} className={s.note}>{ICONS[i]}{t}</div>
+              ))}
+            </div>
+            <div className={s.qrBox}>
+              <div className={s.qrLbl}>Scan to pay with Zelle</div>
+              <div className={s.qrCard}>
+                {/* eslint-disable-next-line @next/next/no-img-element -- as the logo */}
+                <img className={s.qr} src={ZELLE_QR} alt="Zelle code: pay Philadelphia Badminton LLC" width={65} height={65} />
+                <div className={s.zelle}>Zelle</div>
               </div>
             </div>
-            <div className={s.court}><Court /></div>
           </section>
         </main>
       </div>
