@@ -83,8 +83,9 @@ export default function DrawsGallery() {
           className="group block relative border border-[var(--color-line-2)] hover:border-[var(--color-ember)] transition-colors bg-[#0A1019] shadow-[0_18px_50px_-20px_rgba(10,16,25,0.55)]"
         >
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img key={page.id} src={page.src} width={page.w} height={page.h} alt={page.alt} className="w-full h-auto block" />
-          <span className="absolute right-3 bottom-3 bg-black/70 text-white text-mono text-[0.58rem] px-2.5 py-1.5 opacity-90 group-hover:opacity-100">
+          <img key={page.id} src={page.src} width={page.w} height={page.h} alt={page.alt} loading="lazy" className="w-full h-auto block" />
+          {/* #fff, not text-white: the light theme remaps .text-white to navy. */}
+          <span className="absolute right-3 bottom-3 bg-black/70 text-[#fff] text-mono text-[0.58rem] px-2.5 py-1.5 opacity-90 group-hover:opacity-100">
             Open full size ↗
           </span>
         </a>

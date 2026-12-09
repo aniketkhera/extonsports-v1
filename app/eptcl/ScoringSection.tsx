@@ -4,10 +4,11 @@
    THE SCREENS ARE DESIGN PREVIEWS. They are the cricket scorer mock-ups from 2026-10-26
    (orangish-app memory cricket-scorer-mockups: an umpire scores ball by ball on a tablet;
    the same taps drive the scorecard, the club TV and the stream graphics), rendered at the
-   tablet's own 1180 x 820 in both themes. Nothing here is built yet, the sample match is a
-   T20 between two made-up sides, and the footnote says so. Every line of copy describes
-   something a screen actually shows. Screens that still carry template placeholders
-   ("[LEAGUE NAME]") are left out.
+   tablet's own 1180 x 820 in both themes. Nothing here is built yet, and the sample match is
+   a 20-over game between two made-up sides — so the section says it twice: a line straight
+   under the intro, and the footnote, which also says the format and rules are not EPTCL's
+   (pre-merge review, 9 Dec). Every line of copy describes something a screen shows.
+   Screens that still carry template placeholders ("[LEAGUE NAME]") are left out.
 
    Each screen is a light and a dark image (public/eptcl/scorer/<name>-{light,dark}.webp);
    globals.css shows the one for the visitor's theme. */
@@ -39,7 +40,7 @@ function Tablet({ shot, big = false }: { shot: Shot; big?: boolean }) {
 
 const S = (name: string, alt: string, w = 1600, h = 1113): Shot => ({ name, w, h, alt });
 
-const LIVE = S("live", "The umpire's scoring screen: the score, both batters and the bowler at the top; keys for 0 to 6 runs, Wide, No ball, Bye, Leg bye and a large Out key, each with the umpire's signal.");
+const LIVE = S("live", "The umpire's scoring screen: the score, both batters and the bowler at the top; keys for 0, 1, 2, 3, 4 and 6 runs, Wide, No ball, Bye, Leg bye and a large Out key, each with the umpire's signal.");
 
 const FEATURES = [
   { k: "Signals", t: "Keys carry the umpire's own signals", d: "Wide, No ball, Bye, Leg bye and Out each show the signal the umpire already makes." },
@@ -73,6 +74,9 @@ export default function ScoringSection() {
         <p className="text-white/75 text-[1.08rem] leading-relaxed mt-5 max-w-[640px]">
           The umpire scores each ball on a tablet: one tap for the runs. Every tap updates the
           score, the scorecard and the live stream&rsquo;s graphics.
+        </p>
+        <p className="inline-block text-mono text-[0.6rem] text-white/65 border border-[var(--color-line-2)] px-3 py-1.5 mt-4">
+          Design previews of the scoring app, shown with a sample match
         </p>
 
         <div className="grid gap-10 lg:grid-cols-[1.45fr_1fr] items-center mt-10">
@@ -112,15 +116,12 @@ export default function ScoringSection() {
         <div className="grid gap-8 lg:grid-cols-[1.6fr_1fr_0.55fr] items-end mt-6">
           <figure>
             <div className="relative border border-[var(--color-line-2)] bg-black shadow-[0_30px_60px_-25px_rgba(10,16,25,0.6)]">
-              <span className="live-sub inline-flex items-center gap-2 absolute top-3 right-3 z-10">
-                <span className="live-dot" aria-hidden /> Live
-              </span>
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src="/eptcl/scorer/stream-frame.webp" width={1600} height={897} alt="The live stream: a scorebug along the bottom with the score, both batters and the bowler, and a FREE HIT graphic." loading="lazy" className="w-full h-auto block" />
             </div>
             <figcaption className="mt-3">
               <span className="block text-cond-md text-white text-[1.05rem]">On the stream</span>
-              <span className="block text-white/70 text-[0.93rem] leading-snug mt-1">A live scorebug, and FOUR, SIX, WICKET, FIFTY and end-of-over graphics from the same taps.</span>
+              <span className="block text-white/70 text-[0.93rem] leading-snug mt-1">A live scorebug and match graphics, like this FREE HIT, all from the same taps.</span>
             </figcaption>
           </figure>
           <figure>
@@ -147,7 +148,8 @@ export default function ScoringSection() {
         </div>
 
         <p className="text-white/55 text-[0.82rem] mt-10">
-          Screens shown are design previews, with sample teams and players.
+          Screens shown are design previews: a sample 20-over match between made-up sides, not
+          EPTCL&rsquo;s 10-over format or rules.
         </p>
       </div>
     </section>
