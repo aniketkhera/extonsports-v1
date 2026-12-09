@@ -133,6 +133,12 @@ export const TV_CONTENT = {
 
 export type TvContent = keyof typeof TV_CONTENT;
 
+/** A slide a TV lays over its own screen for the last 10 s of every minute
+ *  (2026-12-08, app/components/Interlude.tsx). TvScreen.tsx renders each. */
+export type TvInterlude =
+  /** Philadelphia Badminton's open play: app/open-play/OpenPlaySlide.tsx. */
+  "badminton-open-play";
+
 export type Tv = {
   /** The name the set is paired under in tv-keeper (tvs.json `name`). */
   id: string;
@@ -159,6 +165,9 @@ export type Tv = {
    *  next (app/board/chime-pure.ts SPOKEN ANNOUNCEMENTS). Only a sport with recorded clips
    *  (ANNOUNCE_LANES), on its own sport board — tv-screens.test.mjs holds both. */
   announce?: readonly string[];
+  /** A slide that takes the whole screen for 10 s of every minute, over what the set
+   *  shows (2026-12-08, app/components/Interlude.tsx). Absent = none. */
+  interlude?: TvInterlude;
 };
 
 export const TV_SCREENS = [
@@ -194,6 +203,9 @@ export const TV_SCREENS = [
        message", then "push it to the outside TV"), in place of the promotions.
        "starter-pack" puts the promotions back (Phoenix and CCCA, promos.ts's exit list). */
     shows: "our-club",
+    /* 2026-12-08, Aniket: "put them up on the badminton and outside TVs as new slides -
+       10 seconds per slide". Delete the line to take it down. */
+    interlude: "badminton-open-play",
   },
   {
     /* Added 2026-10-28 (10.1.10.15 on that day; DHCP, so not a fact). Aniket: "show
@@ -209,6 +221,9 @@ export const TV_SCREENS = [
        <audio> (this VIZIO is silent through Web Audio — the sound check, same day). */
     chime: ["Badminton"],
     announce: ["Badminton"],
+    /* 2026-12-08, as on the exit-door TV. Held off while a countdown or the extend codes
+       show (SportBoard.tsx). */
+    interlude: "badminton-open-play",
   },
   {
     /* Added 2026-10-28 (10.1.10.65 on that day). A Fire TV, NOT a VIZIO, so tv-keeper

@@ -9,6 +9,12 @@ import { useCourtPanels, PANEL_BOX, PanelTitle, NowArea, ComingUp } from "./Rece
 import { ExtendCell, ExtendBand } from "./ExtendPanel";
 import BirthdayLine, { useBirthday } from "./BirthdayLine";
 import { useCourtAnnouncements } from "../components/TimeUpChime";
+import { useHoldInterlude } from "../components/Interlude";
+import { useTick } from "../components/ticker";
+import { secondTicker } from "../components/ScreenChrome";
+import { nudgeFace } from "../board/board-lib";
+import { drawnOffers } from "../board/extend-feed";
+import type { Panel } from "./ReceptionBoard";
 
 /* ONE SPORT'S SCREEN — the badminton and cricket TVs (2026-10-28).
    ──────────────────────────────────────────────────────────────────────────
@@ -91,6 +97,7 @@ export default function SportBoard({ sport, extend = false, music = false, birth
       }}
     >
       <ScreenHeader stale={stale} />
+      <HoldInterlude p={p} stale={stale} />
 
       <div style={{ flex: 1, minHeight: 0, display: "flex" }}>
         {p && (
@@ -128,4 +135,17 @@ export default function SportBoard({ sport, extend = false, music = false, birth
     </div>
     </div>
   );
+}
+
+/* The TV's interlude slide (Interlude.tsx, 2026-12-08) stays off this board while a player
+   must read it: an OFF COURT countdown or TIME UP on any booking, or the codes to extend
+   one. Decided on the header clock's second, as ExtendBand and the countdown are, in a
+   component of its own that draws nothing, so the board itself is not re-rendered every
+   second. On a TV without a slide it does nothing. */
+function HoldInterlude({ p, stale }: { p: Panel | undefined; stale: boolean }) {
+  const ms = useTick(secondTicker);
+  const counting = !!p && !!ms && [...p.now, ...p.upNext].some((e) => e.nudge && nudgeFace(e.nudge.kind, e.nudge.endMs - ms).kind !== "none");
+  const offering = !!(p?.extend && ms && drawnOffers(p.extend.view, ms, stale).length);
+  useHoldInterlude(counting || offering);
+  return null;
 }

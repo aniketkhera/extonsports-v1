@@ -1,0 +1,28 @@
+/* A TV's interlude slide (Interlude.tsx, 2026-12-08): the whole screen for the last 10 s
+   of every minute. Opacity only, and no var() inside @keyframes, for the VIZIO browsers. */
+
+.frame {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  pointer-events: none;
+}
+/* Held by the screen under it: hidden, while .turn's clock keeps running. */
+.held {
+  visibility: hidden;
+}
+
+/* 60 s: hidden for 50, in over 0.6 s, held, out over 0.6 s at the minute. */
+.turn {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  animation: interlude 60s linear infinite;
+}
+@keyframes interlude {
+  0% { opacity: 0; }
+  83.33% { opacity: 0; }
+  84.33% { opacity: 1; }
+  99% { opacity: 1; }
+  100% { opacity: 0; }
+}
