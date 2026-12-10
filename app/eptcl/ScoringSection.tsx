@@ -1,155 +1,159 @@
-/* "Every ball, scored live on a tablet" — the EPTCL page's live-scoring section (Aniket,
-   2026-12-09: "also the scoring app details - make it pretty").
+/* "Scored live on CricClubs" — the EPTCL page's live-scoring section.
 
-   THE SCREENS ARE DESIGN PREVIEWS. They are the cricket scorer mock-ups from 2026-10-26
-   (orangish-app memory cricket-scorer-mockups: an umpire scores ball by ball on a tablet;
-   the same taps drive the scorecard, the club TV and the stream graphics), rendered at the
-   tablet's own 1180 x 820 in both themes. Nothing here is built yet, and the sample match is
-   a 20-over game between two made-up sides — so the section says it twice: a line straight
-   under the intro, and the footnote, which also says the format and rules are not EPTCL's
-   (pre-merge review, 9 Dec). Every line of copy describes something a screen shows.
-   Screens that still carry template placeholders ("[LEAGUE NAME]") are left out.
+   Aniket, 9 Dec 2026: EPTCL 2027 is scored on CricClubs, with the live score overlaid on the
+   league's livestream. This replaced the section built earlier the same day around our own
+   scoring-app mock-ups, which went with that decision.
 
-   Each screen is a light and a dark image (public/eptcl/scorer/<name>-{light,dark}.webp);
-   globals.css shows the one for the visitor's theme. */
+   CricClubs is named in text only: no logo, no screenshots of its app or site, nothing in
+   its look. The league's CricClubs page is not set up yet, so nothing links to it; the
+   footnote says the link will follow.
 
-type Shot = { name: string; w: number; h: number; alt: string };
+   The picture is OUR stream with its score overlay (public/eptcl/scorer/stream-frame.webp),
+   a design preview drawn with a sample 20-over match between made-up sides, and it says so
+   twice: the tag on the frame and the footnote. Replays of the key moments come from our
+   stream, as the "Every match streamed live" band above says. */
 
-function Themed({ shot, className = "" }: { shot: Shot; className?: string }) {
+import FeatureIconSvg from "./FeatureIcons";
+
+/** The two drawings this section adds, in FeatureIcons' hand: one stroke weight, round
+ *  ends, currentColor. Decorative, as the step text says the same thing. */
+function StepIcon({ kind, className = "" }: { kind: "ball" | "stream" | "stats"; className?: string }) {
+  if (kind === "stats") return <FeatureIconSvg kind="stats" className={className} />;
   return (
-    <>
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src={`/eptcl/scorer/${shot.name}-light.webp`} width={shot.w} height={shot.h} alt={shot.alt} loading="lazy" className={`theme-light-only w-full h-auto block ${className}`} />
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src={`/eptcl/scorer/${shot.name}-dark.webp`} width={shot.w} height={shot.h} alt={shot.alt} loading="lazy" className={`theme-dark-only w-full h-auto block ${className}`} />
-    </>
+    <svg
+      aria-hidden
+      viewBox="0 0 48 48"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2.4"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className={className}
+    >
+      {kind === "ball" ? (
+        // A tennis ball, seams and all: ball by ball.
+        <>
+          <circle cx="24" cy="24" r="18" fill="currentColor" fillOpacity="0.12" />
+          <path d="M10.5 12.5c6.5 6 6.5 17 0 23M37.5 12.5c-6.5 6-6.5 17 0 23" />
+        </>
+      ) : (
+        // A screen with the score along the bottom of the picture: the overlay.
+        <>
+          <rect x="4" y="7" width="40" height="29" rx="3" fill="currentColor" fillOpacity="0.12" />
+          <path d="M20.5 14.5 28.5 19.5l-8 5z" fill="currentColor" />
+          <rect x="8.5" y="28" width="31" height="4.5" rx="1" fill="currentColor" stroke="none" />
+          <path d="M17 42h14M24 36v6" />
+        </>
+      )}
+    </svg>
   );
 }
 
-/** A tablet: a dark bezel with a camera dot, the same in both themes, as the device is. */
-function Tablet({ shot, big = false }: { shot: Shot; big?: boolean }) {
-  return (
-    <div className={`relative bg-[#0E1825] ring-1 ring-black/40 shadow-[0_30px_60px_-25px_rgba(10,16,25,0.6)] ${big ? "rounded-[26px] p-[14px] sm:p-[18px]" : "rounded-[18px] p-[9px]"}`}>
-      <span aria-hidden className={`absolute left-1/2 -translate-x-1/2 rounded-full bg-[#2B3B4D] ${big ? "top-[6px] w-[6px] h-[6px]" : "top-[3px] w-1 h-1"}`} />
-      <div className={`overflow-hidden ${big ? "rounded-[10px]" : "rounded-[7px]"}`}>
-        <Themed shot={shot} />
-      </div>
-    </div>
-  );
-}
-
-const S = (name: string, alt: string, w = 1600, h = 1113): Shot => ({ name, w, h, alt });
-
-const LIVE = S("live", "The umpire's scoring screen: the score, both batters and the bowler at the top; keys for 0, 1, 2, 3, 4 and 6 runs, Wide, No ball, Bye, Leg bye and a large Out key, each with the umpire's signal.");
-
-const FEATURES = [
-  { k: "Signals", t: "Keys carry the umpire's own signals", d: "Wide, No ball, Bye, Leg bye and Out each show the signal the umpire already makes." },
-  { k: "Auto", t: "Strike, overs and free hits look after themselves", d: "Batters swap ends, the over counts down, and a free hit is flagged on the next ball." },
-  { k: "Undo", t: "Undo, or fix any ball in the over", d: "One tap undoes the last ball; any earlier ball in the over can be corrected." },
-  { k: "Out", t: "A wicket opens its own sheet", d: "How out, who took the catch, and who comes in next, then confirm." },
-];
-
-const FLOW: { shot: Shot; step: string; title: string; text: string }[] = [
-  { shot: S("teams", "Choosing who plays: both sides' squads, tapped into batting order."), step: "1", title: "Who is playing", text: "Tap each side's players into batting order before the first ball." },
-  { shot: S("wide", "Scoring a wide: the keys change to wide plus the runs taken."), step: "2", title: "Extras in two taps", text: "Tap Wide or No ball, then the runs they ran. Free hits follow on their own." },
-  { shot: S("wicket", "Recording a wicket: how out, the fielder who took the catch, and the new batter."), step: "3", title: "Wickets", text: "How out, who took it, who comes in. The bowler is credited only when it counts." },
-  { shot: S("overend", "End of the over: the over's balls and runs, and a list of bowlers to pick for the next over."), step: "4", title: "End of each over", text: "The over is summed up and the umpire picks the next bowler." },
-  { shot: S("result", "The result screen: Strikers win by 6 wickets, with 14 balls to spare."), step: "5", title: "The result", text: "The winning margin, worked out the moment the last run is scored." },
-  { shot: S("scorecard", "The full scorecard: batting, bowling, extras, fall of wickets and runs per over."), step: "6", title: "Full scorecard", text: "Batting, bowling, fall of wickets and runs per over, live all match." },
+const STEPS: { n: string; icon: "ball" | "stream" | "stats"; title: string; text: string }[] = [
+  {
+    n: "1",
+    icon: "ball",
+    title: "Scored ball by ball on CricClubs",
+    text: "Every ball of every match is scored live on CricClubs.",
+  },
+  {
+    n: "2",
+    icon: "stream",
+    title: "The live score on the stream",
+    text: "The live score is overlaid on the livestream, so you can follow it as you watch.",
+  },
+  {
+    n: "3",
+    icon: "stats",
+    title: "Scorecards, points tables and player stats on CricClubs",
+    text: "Full scorecards, points tables and player stats for the whole league.",
+  },
 ];
 
 export default function ScoringSection() {
   return (
     <section id="scoring" className="scroll-mt-24 relative overflow-hidden" aria-labelledby="eptcl-scoring">
-      {/* A soft ember glow behind the hero tablet, like the home page's hero. */}
+      {/* A soft ember glow behind the steps, like the home page's hero. */}
       <div aria-hidden className="pointer-events-none absolute -top-24 right-[-10%] w-[620px] h-[620px] rounded-full opacity-[0.16] blur-3xl bg-[var(--color-ember)]" />
 
       <div className="relative mx-auto max-w-[1180px] px-5 sm:px-8 pb-16">
         <p className="text-mono text-[0.66rem] text-[var(--ember-ink)]">Live scoring</p>
         <h2 id="eptcl-scoring" className="text-cond text-white uppercase mt-2" style={{ fontSize: "clamp(2.2rem,6vw,3.8rem)", lineHeight: 0.92 }}>
-          Every ball,
+          Scored live
           <br />
-          <span className="text-[var(--ember-ink)]">scored live on a tablet</span>
+          <span className="text-[var(--ember-ink)]">on CricClubs</span>
         </h2>
-        <p className="text-white/75 text-[1.08rem] leading-relaxed mt-5 max-w-[640px]">
-          The umpire scores each ball on a tablet: one tap for the runs. Every tap updates the
-          score, the scorecard and the live stream&rsquo;s graphics.
-        </p>
-        <p className="inline-block text-mono text-[0.6rem] text-white/65 border border-[var(--color-line-2)] px-3 py-1.5 mt-4">
-          Design previews of the scoring app, shown with a sample match
+        <p className="text-white/75 text-[1.08rem] leading-relaxed mt-5 max-w-[660px]">
+          Every ball is scored live on CricClubs. The live score is overlaid on the livestream, and
+          full scorecards, points tables and player stats are on CricClubs.
         </p>
 
-        <div className="grid gap-10 lg:grid-cols-[1.45fr_1fr] items-center mt-10">
-          <Tablet shot={LIVE} big />
-          <ul className="space-y-5">
-            {FEATURES.map((f) => (
-              <li key={f.k} className="flex gap-4">
-                <span className="shrink-0 w-12 h-12 grid place-items-center border border-[var(--color-ember)]/60 text-cond-md text-[var(--ember-ink)] text-[0.72rem]">
-                  {f.k}
-                </span>
-                <span>
-                  <span className="block text-cond-md text-white text-[1.12rem] leading-tight">{f.t}</span>
-                  <span className="block text-white/70 text-[0.95rem] leading-snug mt-1">{f.d}</span>
-                </span>
-              </li>
-            ))}
-          </ul>
-        </div>
-
-        <h3 className="text-cond-md text-white text-[1.35rem] mt-16">From the first ball to the final scorecard</h3>
-        <ol className="grid gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-3 mt-6">
-          {FLOW.map((s) => (
-            <li key={s.step}>
-              <a href={`/eptcl/scorer/${s.shot.name}-light.webp`} target="_blank" rel="noreferrer" className="block transition-transform hover:-translate-y-1" aria-label={`${s.title}: open the screen full size`}>
-                <Tablet shot={s.shot} />
-              </a>
-              <p className="flex items-baseline gap-3 mt-4">
-                <span className="text-cond text-[var(--ember-ink)] text-[1.6rem] leading-none">{s.step}</span>
-                <span className="text-cond-md text-white text-[1.08rem]">{s.title}</span>
-              </p>
-              <p className="text-white/70 text-[0.95rem] leading-snug mt-1.5">{s.text}</p>
-            </li>
-          ))}
-        </ol>
-
-        <h3 className="text-cond-md text-white text-[1.35rem] mt-16">Follow it live, wherever you are</h3>
-        <div className="grid gap-8 lg:grid-cols-[1.6fr_1fr_0.55fr] items-end mt-6">
-          <figure>
+        <div className="grid gap-12 lg:gap-14 lg:grid-cols-[1.35fr_1fr] items-center mt-12">
+          <figure className="min-w-0">
             <div className="relative border border-[var(--color-line-2)] bg-black shadow-[0_30px_60px_-25px_rgba(10,16,25,0.6)]">
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src="/eptcl/scorer/stream-frame.webp" width={1600} height={897} alt="The live stream: a scorebug along the bottom with the score, both batters and the bowler, and a FREE HIT graphic." loading="lazy" className="w-full h-auto block" />
+              <img
+                src="/eptcl/scorer/stream-frame.webp"
+                width={1600}
+                height={897}
+                alt="Design preview of the livestream: the live score overlaid along the bottom of the picture, with both batters, the bowler and a FREE HIT graphic."
+                loading="lazy"
+                className="w-full h-auto block"
+              />
+              {/* The tag sits on the frame's top edge, so it labels the picture without
+                 covering any of it. */}
+              <span className="absolute -top-3 left-4 bg-[var(--color-void)] border border-[var(--color-line-2)] text-mono text-[0.58rem] text-white/70 px-2.5 py-1">
+                Design preview
+              </span>
             </div>
-            <figcaption className="mt-3">
-              <span className="block text-cond-md text-white text-[1.05rem]">On the stream</span>
-              <span className="block text-white/70 text-[0.93rem] leading-snug mt-1">A live scorebug and match graphics, like this FREE HIT, all from the same taps.</span>
+            <figcaption className="mt-4 grid gap-2.5 sm:grid-cols-2 sm:gap-6">
+              <span className="flex gap-3 items-start">
+                <StepIcon kind="stream" className="w-7 h-7 shrink-0 text-[var(--ember-ink)]" />
+                <span>
+                  <span className="block text-cond-md text-white text-[1.02rem]">On the stream</span>
+                  <span className="block text-white/70 text-[0.92rem] leading-snug mt-0.5">The live score, overlaid on the picture.</span>
+                </span>
+              </span>
+              <span className="flex gap-3 items-start">
+                <FeatureIconSvg kind="replay" className="w-7 h-7 shrink-0 text-[var(--ember-ink)]" />
+                <span>
+                  <span className="block text-cond-md text-white text-[1.02rem]">Replays</span>
+                  <span className="block text-white/70 text-[0.92rem] leading-snug mt-0.5">Replays of the key moments, from the stream.</span>
+                </span>
+              </span>
             </figcaption>
           </figure>
-          <figure>
-            <div className="bg-[#0E1825] p-[7px] rounded-[6px] shadow-[0_24px_50px_-22px_rgba(10,16,25,0.6)]">
-              <Themed shot={S("tv", "The club TV: the live score, the batters, the bowler and this over.", 1600, 902)} />
-            </div>
-            <div aria-hidden className="mx-auto w-16 h-2 bg-[#1F2E3E]" />
-            <figcaption className="mt-3">
-              <span className="block text-cond-md text-white text-[1.05rem]">On the club TV</span>
-              <span className="block text-white/70 text-[0.93rem] leading-snug mt-1">The score, the batters and this over, by the lanes.</span>
-            </figcaption>
-          </figure>
-          <figure className="max-w-[220px] mx-auto lg:mx-0 w-full">
-            <div className="bg-[#0E1825] p-[6px] rounded-[26px] shadow-[0_24px_50px_-22px_rgba(10,16,25,0.6)]">
-              <div className="overflow-hidden rounded-[20px]">
-                <Themed shot={S("phone", "On a phone: the score and every ball, newest first.", 640, 1387)} />
-              </div>
-            </div>
-            <figcaption className="mt-3">
-              <span className="block text-cond-md text-white text-[1.05rem]">On your phone</span>
-              <span className="block text-white/70 text-[0.93rem] leading-snug mt-1">Ball by ball, newest first.</span>
-            </figcaption>
-          </figure>
+
+          <div className="min-w-0">
+            <h3 className="text-mono text-[0.62rem] text-white/60">How it works</h3>
+            <ol className="mt-5 space-y-8">
+              {STEPS.map((s, i) => (
+                <li key={s.n} className="relative flex gap-5">
+                  {/* The thread from one step to the next. */}
+                  {i < STEPS.length - 1 && (
+                    <span aria-hidden className="absolute left-[27px] top-[64px] -bottom-8 w-px bg-[var(--color-ember)]/45" />
+                  )}
+                  <span className="relative shrink-0 w-14 h-14 grid place-items-center border border-[var(--color-ember)]/60 bg-[var(--color-ink)] text-[var(--ember-ink)]">
+                    <StepIcon kind={s.icon} className="w-8 h-8" />
+                    <span aria-hidden className="absolute -top-2.5 -left-2.5 w-6 h-6 grid place-items-center bg-[var(--color-ember)] text-black text-cond text-[1rem] leading-none">
+                      {s.n}
+                    </span>
+                  </span>
+                  <span className="min-w-0 pt-1">
+                    <span className="sr-only">Step {s.n}: </span>
+                    <span className="block text-cond-md text-white text-[1.14rem] leading-tight">{s.title}</span>
+                    <span className="block text-white/70 text-[0.95rem] leading-snug mt-1.5">{s.text}</span>
+                  </span>
+                </li>
+              ))}
+            </ol>
+          </div>
         </div>
 
-        <p className="text-white/55 text-[0.82rem] mt-10">
-          Screens shown are design previews: a sample 20-over match between made-up sides, not
-          EPTCL&rsquo;s 10-over format or rules.
+        <p className="text-white/55 text-[0.82rem] mt-12 max-w-[760px]">
+          The picture is a design preview of the stream, drawn with a sample 20-over match between
+          made-up sides, not EPTCL&rsquo;s 10-over format. The link to the league&rsquo;s page on
+          CricClubs will follow.
         </p>
       </div>
     </section>
