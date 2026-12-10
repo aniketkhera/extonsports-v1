@@ -137,7 +137,9 @@ export type TvContent = keyof typeof TV_CONTENT;
  *  round (2026-12-08, app/components/Interlude.tsx). TvScreen.tsx renders each. */
 export type TvInterlude =
   /** Philadelphia Badminton's open play: app/open-play/OpenPlaySlide.tsx. */
-  "badminton-open-play";
+  | "badminton-open-play"
+  /** The 2027 cricket league (2026-12-09): app/eptcl/EptclSlide.tsx. */
+  | "eptcl";
 
 export type Tv = {
   /** The name the set is paired under in tv-keeper (tvs.json `name`). */
@@ -166,8 +168,9 @@ export type Tv = {
    *  (ANNOUNCE_LANES), on its own sport board — tv-screens.test.mjs holds both. */
   announce?: readonly string[];
   /** A slide that takes the whole screen in turns with what the set shows, 10 s each
-   *  (2026-12-08, app/components/Interlude.tsx). Absent = none. */
-  interlude?: TvInterlude;
+   *  (2026-12-08, app/components/Interlude.tsx). Absent = none. Two slides take turns
+   *  (2026-12-09): screen, first, screen, second — 10 s each, a 40 s round. */
+  interlude?: TvInterlude | readonly [TvInterlude, TvInterlude];
 };
 
 export const TV_SCREENS = [
@@ -191,8 +194,10 @@ export const TV_SCREENS = [
     shows: "board-and-promos",
     /* 2026-12-08, Aniket: "Put it up as a rotation 10sec on the vestibule TV also". Over
        the whole screen as on the badminton and exit-door TVs; the promotions on the right
-       keep their own turns underneath. */
-    interlude: "badminton-open-play",
+       keep their own turns underneath.
+       2026-12-09: the 2027 cricket league takes turns with it (Aniket, on the EPTCL slide's
+       mock-ups for this TV, then "same 10 sec rotation"). */
+    interlude: ["badminton-open-play", "eptcl"],
   },
   {
     /* Still named "outside" in tv-keeper. The set faced the street until
@@ -208,8 +213,10 @@ export const TV_SCREENS = [
        "starter-pack" puts the promotions back (Phoenix and CCCA, promos.ts's exit list). */
     shows: "our-club",
     /* 2026-12-08, Aniket: "put them up on the badminton and outside TVs as new slides -
-       10 seconds per slide". Delete the line to take it down. */
-    interlude: "badminton-open-play",
+       10 seconds per slide". Delete the line to take it down.
+       2026-12-09, Aniket: "put that on the outside tv too as a page, sale [same] 10 sec
+       rotation": the cricket league's slide takes turns with open play. */
+    interlude: ["badminton-open-play", "eptcl"],
   },
   {
     /* Added 2026-10-28 (10.1.10.15 on that day; DHCP, so not a fact). Aniket: "show
@@ -244,6 +251,11 @@ export const TV_SCREENS = [
        full-screen key press after each load. */
     chime: ["Cricket"],
     announce: ["Cricket"],
+    /* 2026-12-09, Aniket: "and put that on the cricket tv too, same 10 sec rotation". The
+       league's slide alone here (no open play on the cricket TV). Held off while a countdown
+       or the extend codes show (SportBoard.tsx), as on the badminton TV; during CCCA juniors
+       the set is on the N95's replay screen instead (ReplayHandoff.tsx), so no slide then. */
+    interlude: "eptcl",
   },
 ] as const satisfies readonly Tv[];
 
