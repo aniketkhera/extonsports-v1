@@ -169,7 +169,7 @@ export type Tv = {
   announce?: readonly string[];
   /** A slide that takes the whole screen in turns with what the set shows, 10 s each
    *  (2026-12-08, app/components/Interlude.tsx). Absent = none. Two slides take turns
-   *  (2026-12-09): screen, first, screen, second — 10 s each, a 40 s round. */
+   *  (2026-12-09): screen, first, second — 10 s each, a 30 s round (Aniket: "1, 2, 3, 1, 2, 3"). */
   interlude?: TvInterlude | readonly [TvInterlude, TvInterlude];
 };
 
