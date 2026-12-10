@@ -203,9 +203,11 @@ export const EPTCL_FACTS = {
     { value: 'Full', unit: 'run-up', label: 'Bowler’s run-up', icon: 'runup' },
     { value: '18', unit: 'ft', label: 'Net ceiling height', icon: 'height' },
   ],
+  // Scoring is on CricClubs (Aniket, 9 Dec): every ball is scored there, the live score is
+  // overlaid on our stream, and scorecards and stats live on CricClubs. Replays are ours.
   stream: [
-    { title: 'Live score', text: 'The score, live on the stream', icon: 'score' },
+    { title: 'Live score', text: 'Scored on CricClubs, live on the stream', icon: 'score' },
     { title: 'Replays', text: 'Replays of the key moments', icon: 'replay' },
-    { title: 'Match stats', text: 'Statistics for every match', icon: 'stats' },
+    { title: 'Match stats', text: 'Scorecards and player stats on CricClubs', icon: 'stats' },
   ],
 } as const
