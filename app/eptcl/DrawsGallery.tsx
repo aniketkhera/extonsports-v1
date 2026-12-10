@@ -37,7 +37,7 @@ export default function DrawsGallery() {
     <div className="mt-6">
       <div
         role="tablist"
-        aria-label="EPTCL 2027 draws"
+        aria-label="Tennis Cricket League 2027 draws"
         className="flex gap-1.5 overflow-x-auto pb-2 -mx-1 px-1"
         onKeyDown={(e) => {
           if (e.key === "ArrowRight") { e.preventDefault(); go(active + 1); }

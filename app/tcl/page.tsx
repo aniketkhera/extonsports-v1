@@ -31,6 +31,19 @@ import { CONTACT_PHONE, CONTACT_PHONE_E164 } from "@/lib/legal";
 
 export const revalidate = 3600;
 
+/** The link preview (WhatsApp, iMessage, Facebook, X) for extonsports.com/tcl: a 1200x630
+ *  card made for it on 2026-12-10, the TCL crest beside the new name, the dates, the venue,
+ *  20 teams, 9–11 matches, $800 and the address. It was the draw poster (alt "EPTCL 2027
+ *  draw"), whose detail a preview shrinks past reading. Everything that matters sits clear
+ *  of the edges, so X's 2:1 crop loses nothing. One object for both blocks below, so the two
+ *  previews cannot drift apart; lib/tcl-share-card.test.mjs checks the file and the wiring. */
+const SHARE_IMAGE = {
+  url: "/eptcl/tcl-2027-share.png",
+  width: 1200,
+  height: 630,
+  alt: "Tennis Cricket League 2027 at Exton Sports Center",
+};
+
 export const metadata: Metadata = {
   title: { absolute: `${EPTCL_NAME} · Exton Sports Center` },
   description:
@@ -46,13 +59,13 @@ export const metadata: Metadata = {
     siteName: "Exton Sports Center",
     type: "website",
     locale: "en_US",
-    images: [{ url: "/eptcl/eptcl-2027-draw.webp", width: 2400, height: 1553, alt: "EPTCL 2027 draw" }],
+    images: [SHARE_IMAGE],
   },
   twitter: {
     card: "summary_large_image",
     title: EPTCL_NAME,
     description: "20 teams · 97 matches · every match streamed live · $800 per team · register by December 31, 2026.",
-    images: ["/eptcl/eptcl-2027-draw.webp"],
+    images: [SHARE_IMAGE],
   },
 };
 
