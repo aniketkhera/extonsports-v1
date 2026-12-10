@@ -8,7 +8,8 @@ import {
 import { CONTACT_EMAIL, CONTACT_PHONE } from '@/lib/legal'
 
 // POST /api/eptcl/register — a team signs up for the Exton Premier Tennis Cricket League
-// 2027 from extonsports.com/eptcl. 2026-12-09.
+// 2027 from extonsports.com/tcl (/eptcl until 2026-12-10, which now redirects there; this
+// route stayed where it was). 2026-12-09.
 //
 // WHAT HAPPENS, AND WHY IN THIS SHAPE:
 //

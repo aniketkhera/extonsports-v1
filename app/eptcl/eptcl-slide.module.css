@@ -77,10 +77,14 @@
   margin-top: calc(18 * var(--px));
 }
 .a {
+  /* Exton Premier, a smaller line over the name (2026-12-10, Aniket: "reduce the size of
+     exton premier"; the name is TENNIS CRICKET / LEAGUE 2027, as on the /tcl page). */
   display: block;
-  font-size: calc(81 * var(--px));
+  font-size: calc(54 * var(--px));
   color: #ffffff;
-  letter-spacing: 0.01em;
+  letter-spacing: 0.06em;
+  line-height: 1;
+  margin-bottom: calc(10 * var(--px));
 }
 .b {
   display: block;
@@ -227,9 +231,11 @@
   white-space: nowrap;
 }
 .qr {
+  /* No padding of its own since qr-tcl.svg (2026-12-10): the SVG carries the full 4-module
+     white quiet zone, so the code itself is nearly the size it was (qr-eptcl.svg had 2
+     modules, and this box added 12 px of white). */
   width: calc(333 * var(--px));
   background: #ffffff;
-  padding: calc(12 * var(--px));
   border: calc(4.5 * var(--px)) solid #f89b72;
   border-top: 0;
 }

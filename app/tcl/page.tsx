@@ -1,20 +1,26 @@
 import type { Metadata } from "next";
 import Nav from "../components/Nav";
 import Footer from "../components/Footer";
-import RegisterForm from "./RegisterForm";
-import PayWithTeam from "./PayWithTeam";
-import DrawsGallery from "./DrawsGallery";
-import ScoringSection from "./ScoringSection";
-import FeatureIconSvg from "./FeatureIcons";
+import RegisterForm from "../eptcl/RegisterForm";
+import PayWithTeam from "../eptcl/PayWithTeam";
+import DrawsGallery from "../eptcl/DrawsGallery";
+import ScoringSection from "../eptcl/ScoringSection";
+import FeatureIconSvg from "../eptcl/FeatureIcons";
 import {
   EPTCL_DEADLINE_LABEL, EPTCL_FACTS, EPTCL_FEE_DOLLARS, EPTCL_MAX_MATCHES, EPTCL_MIN_MATCHES, EPTCL_NAME, EPTCL_PATH, EPTCL_TEAMS,
   registrationOpen,
 } from "@/lib/eptcl";
 import { CONTACT_PHONE, CONTACT_PHONE_E164 } from "@/lib/legal";
 
-// www.extonsports.com/eptcl — the Exton Premier Tennis Cricket League 2027: the details, a
+// www.extonsports.com/tcl — the Exton Premier Tennis Cricket League 2027: the details, a
 // sign-up form and the pay link. 2026-12-09 (Aniket). Every fact is lib/eptcl.ts's, which
 // carries the 2027 flyer's (v7); the form posts to /api/eptcl/register.
+//
+// /tcl since 2026-12-10 (Aniket: "change the url to extonsports.com/tcl"). It was /eptcl,
+// and the flyers, the QR codes, the intro video and the emails already sent all print that,
+// so /eptcl stays a permanent redirect here (next.config.ts; lib/tcl-redirect.test.mjs).
+// Only the page moved: the sections it is built from are still in app/eptcl/ beside the TV
+// slide, and the images and PDFs stay in public/eptcl/, which the redirect never touches.
 //
 // Contact is Exton Sports only (Aniket, 9 Dec: "just Exton Sports"). Payment is the club's
 // own pay page, prefilled; the draw is the image generated from the schedule spreadsheet
@@ -96,11 +102,12 @@ export default function EptclPage() {
              the fee card's bottom meets the buttons'. */}
           <div className="grid gap-10 lg:grid-cols-[1fr_320px] items-end lg:items-stretch">
             <div>
-              {/* The EPTCL crest (2026-12-09; public/eptcl/eptcl-logo.svg, text outlined, so it
-                 needs no font). On a phone it heads the page; on a desktop it sits above the
-                 fee card instead (below). */}
+              {/* The TCL 2027 crest (v4, 2026-12-10: "just TCL (not EPTCL)" in the bold centre,
+                 EXTON PREMIER smaller above it). Still public/eptcl/eptcl-logo.svg, so the home-page
+                 band and the TV slide pick it up too; text outlined, so it needs no font. On a
+                 phone it heads the page; on a desktop it sits above the fee card instead (below). */}
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src="/eptcl/eptcl-logo.svg" width={400} height={500} alt="EPTCL 2027 crest: Exton Premier Tennis Cricket League" className="eptcl-crest lg:hidden w-[124px] h-auto mb-7" />
+              <img src="/eptcl/eptcl-logo.svg" width={400} height={500} alt="TCL 2027 crest: Exton Premier Tennis Cricket League" className="eptcl-crest lg:hidden w-[124px] h-auto mb-7" />
               <div className="flex flex-wrap gap-2">
                 <span className="inline-block bg-[var(--color-ember)] text-black text-mono text-[0.66rem] px-3 py-1.5">
                   {EPTCL_TEAMS}-team indoor championship · 2027
@@ -113,12 +120,23 @@ export default function EptclPage() {
                   {EPTCL_MIN_MATCHES}–{EPTCL_MAX_MATCHES} matches guaranteed per team
                 </span>
               </div>
-              <h1 className="text-cond text-white uppercase mt-5" style={{ fontSize: "clamp(2.8rem,8.5vw,5.6rem)", lineHeight: 0.9 }}>
-                Exton Premier
-                <br />
-                Tennis Cricket
-                <br />
-                <span className="text-[var(--ember-ink)]">League 2027</span>
+              {/* The name is TENNIS CRICKET LEAGUE 2027, with Exton Premier a smaller line above it
+                 (Aniket, 10 Dec: "name it Tennis Cricket League", "reduce the size of exton
+                 premier"). The two big lines are larger than the old three equal ones, so the
+                 heading keeps its height and the column still ends level with the fee card.
+                 Below lg the size follows the screen (13.5vw: "TENNIS CRICKET" fills a phone
+                 without wrapping, down to 320 px); from lg it follows the column (9.6vw, which
+                 still fits the 600 px column at 1024 px). The spaces between the lines keep the
+                 heading's text "Exton Premier Tennis Cricket League 2027". */}
+              <h1 className="text-cond text-white uppercase mt-5">
+                <span className="block text-[clamp(1.55rem,6.2vw,2.6rem)]" style={{ fontWeight: 500, letterSpacing: "0.05em", lineHeight: 1 }}>
+                  Exton Premier
+                </span>{" "}
+                <span className="block mt-2.5 text-[clamp(2.6rem,13.5vw,6.6rem)] lg:text-[min(6.6rem,9.6vw)]" style={{ lineHeight: 0.9 }}>
+                  Tennis Cricket{" "}
+                  <br />
+                  <span className="text-[var(--ember-ink)]">League 2027</span>
+                </span>
               </h1>
               <p className="text-white/75 text-[1.1rem] leading-relaxed mt-6 max-w-[600px]">
                 Tennis-ball cricket on our <b className="text-white">3 indoor cricket lanes</b>. Weekends from{" "}
@@ -154,7 +172,7 @@ export default function EptclPage() {
             </div>
             <div className="flex flex-col items-center justify-between gap-5">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/eptcl/eptcl-logo.svg" width={400} height={500} alt="EPTCL 2027 crest: Exton Premier Tennis Cricket League" className="eptcl-crest hidden lg:block w-[160px] h-auto" />
+            <img src="/eptcl/eptcl-logo.svg" width={400} height={500} alt="TCL 2027 crest: Exton Premier Tennis Cricket League" className="eptcl-crest hidden lg:block w-[160px] h-auto" />
             <div className="w-full border-2 border-[var(--color-ember)] bg-[var(--color-ink)] p-6 text-center">
               <p className="text-mono text-[0.62rem] text-[var(--ember-ink)]">Entry fee</p>
               <p className="text-cond text-white" style={{ fontSize: "4.2rem", lineHeight: 1 }}>${EPTCL_FEE_DOLLARS}</p>
