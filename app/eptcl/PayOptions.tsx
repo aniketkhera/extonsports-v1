@@ -67,12 +67,15 @@ export default function PayOptions({
           alt={`Zelle QR code: pay ${EPTCL_ZELLE.name}`}
           className="bg-white p-1 shrink-0"
         />
-        <div>
+        {/* min-w-0 + break-words: the memo carries a team name of up to 60 characters, and the
+            column beside the QR is ~115 px on a phone; it must wrap, never push the card out
+            (pre-merge review, 9 Dec). */}
+        <div className="min-w-0 break-words">
           <p className="text-mono text-[0.62rem] text-[var(--ember-ink)]">Pay by Zelle</p>
           <p className="text-white/75 text-[0.95rem] leading-relaxed mt-2">
             Scan in your banking app to pay <b className="text-white">{EPTCL_ZELLE.name}</b> ({fee}). In the memo, put{" "}
             {team ? (
-              <b className="text-white whitespace-nowrap">{payNote(team)}</b>
+              <b className="text-white">{payNote(team)}</b>
             ) : (
               <>
                 <b className="text-white whitespace-nowrap">{EPTCL_SHORT}</b> and your <b className="text-white">team name</b>
