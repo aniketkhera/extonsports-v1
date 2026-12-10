@@ -102,9 +102,10 @@ export default function EptclPage() {
              the fee card's bottom meets the buttons'. */}
           <div className="grid gap-10 lg:grid-cols-[1fr_320px] items-end lg:items-stretch">
             <div>
-              {/* The EPTCL crest (2026-12-09; public/eptcl/eptcl-logo.svg, text outlined, so it
-                 needs no font). On a phone it heads the page; on a desktop it sits above the
-                 fee card instead (below). */}
+              {/* The TCL 2027 crest (v4, 2026-12-10: "just TCL (not EPTCL)" in the bold centre,
+                 EXTON PREMIER smaller above it). Still public/eptcl/eptcl-logo.svg, so the home-page
+                 band and the TV slide pick it up too; text outlined, so it needs no font. On a
+                 phone it heads the page; on a desktop it sits above the fee card instead (below). */}
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src="/eptcl/eptcl-logo.svg" width={400} height={500} alt="TCL 2027 crest: Exton Premier Tennis Cricket League" className="eptcl-crest lg:hidden w-[124px] h-auto mb-7" />
               <div className="flex flex-wrap gap-2">
