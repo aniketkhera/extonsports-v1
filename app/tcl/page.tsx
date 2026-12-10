@@ -35,7 +35,7 @@ export const revalidate = 3600;
  *  card made for it on 2026-12-10, the TCL crest beside the new name, the dates, the venue,
  *  20 teams, 9–11 matches, the fee and the address. It was the draw poster (alt "EPTCL 2027
  *  draw"), whose detail a preview shrinks past reading. Everything that matters sits clear
- *  of the edges, so X's 2:1 crop loses nothing. A JPEG (~135 KB), well under the ~300 KB
+ *  of the edges, so X's 2:1 crop loses nothing. A JPEG (~150 KB), well under the ~300 KB
  *  WhatsApp is reported to allow for a preview image. One object for both blocks below, so
  *  the two previews cannot drift apart; lib/tcl-share-card.test.mjs checks the file and the
  *  wiring. */
