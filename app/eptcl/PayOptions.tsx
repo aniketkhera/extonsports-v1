@@ -1,5 +1,5 @@
 import type { MouseEvent } from "react";
-import { EPTCL_FEE_DOLLARS, EPTCL_ZELLE } from "@/lib/eptcl";
+import { EPTCL_FEE_DOLLARS, EPTCL_SHORT, EPTCL_ZELLE, payNote } from "@/lib/eptcl";
 
 /* The two ways to pay the EPTCL 2027 entry fee, side by side (Aniket, 2026-12-09: "have a
    link to pay via stripe, for zelle, show the zelle QR code"). Used twice: the page's
@@ -10,7 +10,10 @@ import { EPTCL_FEE_DOLLARS, EPTCL_ZELLE } from "@/lib/eptcl";
    CARD → the club's pay page with card chosen, which goes on to Stripe Checkout; the
    payment is recorded there against Exton. ZELLE → Exton Sports Center's own Zelle QR
    (lib/eptcl.ts EPTCL_ZELLE, the same one the pay page shows). A Zelle payment is matched by
-   its memo, so the memo line is the one instruction that matters.
+   its memo, so the memo line is the one instruction that matters. It asks for the same text
+   the card payment carries, "EPTCL 2027 · <team>" (payNote), so both read alike when they
+   arrive (Aniket, 9 Dec: "when the $800 comes, do make a note of the team and that the
+   payment is for EPTCL").
 
    No state of its own: PayWithTeam passes onCardClick (and cardBlocked) to stop the card
    link until a team name is in. */
@@ -67,8 +70,15 @@ export default function PayOptions({
         <div>
           <p className="text-mono text-[0.62rem] text-[var(--ember-ink)]">Pay by Zelle</p>
           <p className="text-white/75 text-[0.95rem] leading-relaxed mt-2">
-            Scan in your banking app to pay <b className="text-white">{EPTCL_ZELLE.name}</b> ({fee}). Put{" "}
-            {team ? <b className="text-white">{team}</b> : <>your <b className="text-white">team name</b></>} in the memo.
+            Scan in your banking app to pay <b className="text-white">{EPTCL_ZELLE.name}</b> ({fee}). In the memo, put{" "}
+            {team ? (
+              <b className="text-white whitespace-nowrap">{payNote(team)}</b>
+            ) : (
+              <>
+                <b className="text-white whitespace-nowrap">{EPTCL_SHORT}</b> and your <b className="text-white">team name</b>
+              </>
+            )}
+            .
           </p>
           <p className="text-white/50 text-[0.82rem] mt-2">
             No camera? In Zelle, search for <span className="text-white/80 whitespace-nowrap">{EPTCL_ZELLE.tag}</span>.
