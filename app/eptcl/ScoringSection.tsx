@@ -9,7 +9,7 @@
    footnote says the link will follow.
 
    The picture is OUR stream with its score overlay (public/eptcl/scorer/stream-frame.webp),
-   a design preview drawn with a sample 20-over match between made-up sides, and it says so
+   a design preview drawn with a sample 10-over match between made-up sides, and it says so
    twice: the tag on the frame and the footnote. Replays of the key moments come from our
    stream, as the "Every match streamed live" band above says. */
 
@@ -96,7 +96,7 @@ export default function ScoringSection() {
                 src="/eptcl/scorer/stream-frame.webp"
                 width={1600}
                 height={897}
-                alt="Design preview of the livestream: the live score overlaid along the bottom of the picture, with both batters, the bowler and a FREE HIT graphic."
+                alt="Design preview of the livestream: the live score overlaid along the bottom of the picture, with both batters, the bowler, the over so far and the runs needed."
                 loading="lazy"
                 className="w-full h-auto block"
               />
@@ -151,9 +151,8 @@ export default function ScoringSection() {
         </div>
 
         <p className="text-white/55 text-[0.82rem] mt-12 max-w-[760px]">
-          The picture is a design preview of the stream, drawn with a sample 20-over match between
-          made-up sides, not EPTCL&rsquo;s 10-over format. The link to the league&rsquo;s page on
-          CricClubs will follow.
+          The picture is a design preview of the stream, drawn with a sample match between made-up
+          sides. The link to the league&rsquo;s page on CricClubs will follow.
         </p>
       </div>
     </section>
