@@ -30,7 +30,9 @@ export default function EptclBand() {
       href={EPTCL_PATH}
       className="eptcl-band group relative block overflow-hidden"
       style={{ marginTop: 64, background: "#0A1019", borderBottom: "1px solid rgba(248,155,114,0.45)" }}
-      aria-label={`Introducing the Exton Premier Tennis Cricket League 2027: ${EPTCL_TEAMS} teams, ${EPTCL_MIN_MATCHES} to ${EPTCL_MAX_MATCHES} matches guaranteed per team. See the league.`}
+      /* No aria-label: the visible words are the link's name, so voice control finds it by
+         whatever is on screen ("See it" on a phone, "See the league" wider). Pre-merge
+         review, 9 Dec (WCAG 2.5.3, label in name). */
     >
       {/* Ember glow behind the crest, and the light sweep. */}
       <span aria-hidden className="pointer-events-none absolute -left-24 top-1/2 -translate-y-1/2 w-[420px] h-[420px] rounded-full blur-3xl" style={{ background: "rgba(248,155,114,0.22)" }} />
