@@ -106,8 +106,10 @@ export default function EptclPage() {
                   {EPTCL_TEAMS}-team indoor championship · 2027
                 </span>
                 {/* From the draw (Aniket, 9 Dec: "how many matches (min) each team plays (use the
-                   draw)", then "make it matches (and not games)"): 8 group matches for every seed + 1-3 knockout. */}
-                <span className="inline-block border border-[var(--color-ember)] text-[var(--ember-ink)] text-mono text-[0.66rem] px-3 py-1.5">
+                   draw)", then "make it matches (and not games)"): 8 group matches for every seed + 1-3 knockout.
+                   Then "glow this too on the website, or make it a differnt color": a navy badge
+                   in ember, glowing in time with the crest (globals.css .eptcl-chip-glow). */}
+                <span className="eptcl-chip-glow inline-block text-mono text-[0.66rem] px-3 py-1.5">
                   {EPTCL_MIN_MATCHES}–{EPTCL_MAX_MATCHES} matches guaranteed per team
                 </span>
               </div>
