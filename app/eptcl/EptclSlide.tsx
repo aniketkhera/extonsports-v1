@@ -1,6 +1,7 @@
 import { ScreenHeader } from "../components/ScreenChrome";
 import { BG, INK, BOX } from "../components/tv-palette";
-import { EPTCL_MAX_MATCHES, EPTCL_MIN_MATCHES, EPTCL_TEAMS } from "@/lib/eptcl";
+import { EPTCL_DEADLINE_MS, EPTCL_MAX_MATCHES, EPTCL_MIN_MATCHES, EPTCL_TEAMS } from "@/lib/eptcl";
+import UntilDeadline from "./UntilDeadline";
 import s from "./eptcl-slide.module.css";
 
 /* THE 2027 CRICKET LEAGUE, as a TV slide (2026-12-09).
@@ -15,13 +16,19 @@ import s from "./eptcl-slide.module.css";
    Drawn as OpenPlaySlide.tsx is: the same 16:9 box and header, literal colours (the site
    defaults to light; tv-palette.ts), every size in --px, one 1080p pixel of the box
    (eptcl-slide.module.css). Nothing animates: the VIZIO browsers animate only opacity, and
-   the slide's turn is Interlude.tsx. Which TVs show it is tv-screens.ts. */
+   the slide's turn is Interlude.tsx. Which TVs show it is tv-screens.ts.
+
+   IT COMES DOWN BY ITSELF when registration closes (Aniket: "yes, hide it after Dec 31"):
+   UntilDeadline hides it on the screen's own clock at the deadline, and TvScreen.tsx leaves
+   it out of a build made after the deadline or with EPTCL_REGISTRATION=closed (the TVs
+   reload on every deploy). */
 
 const CREST = "/eptcl/eptcl-logo.svg";
 const QR = "/eptcl/qr-eptcl.svg";
 
 export default function EptclSlide() {
   return (
+    <UntilDeadline until={EPTCL_DEADLINE_MS}>
     <div style={{ position: "absolute", inset: 0, background: BG }}>
       <div
         style={{
@@ -113,5 +120,6 @@ export default function EptclSlide() {
         </main>
       </div>
     </div>
+    </UntilDeadline>
   );
 }

@@ -6,6 +6,7 @@ import OurClubScreen from "../our-club/OurClubScreen";
 import SportBoard from "../reception/SportBoard";
 import OpenPlaySlide from "../open-play/OpenPlaySlide";
 import EptclSlide from "../eptcl/EptclSlide";
+import { registrationOpen } from "@/lib/eptcl";
 import { InterludeProvider, InterludeSlide } from "./Interlude";
 import ScreenHeartbeat from "./ScreenHeartbeat";
 import SilkFullscreen from "./SilkFullscreen";
@@ -65,10 +66,14 @@ function announceOf(tv: TvEntry): readonly string[] {
 }
 
 /** A TV's interlude slides (tv-screens.ts `interlude`, 2026-12-08): one, two (they take
- *  turns, 2026-12-09) or none. */
+ *  turns, 2026-12-09) or none. The league's slide only while its registration is open
+ *  (2026-12-09, Aniket: "yes, hide it after Dec 31"): decided when the page is built, so
+ *  EPTCL_REGISTRATION=closed and a deploy take it off every TV (they reload on a deploy);
+ *  EptclSlide hides itself on the screen's clock at the deadline in between. */
 function interludesOf(tv: TvEntry): readonly TvInterlude[] {
   if (!("interlude" in tv) || !tv.interlude) return [];
-  return typeof tv.interlude === "string" ? [tv.interlude] : tv.interlude;
+  const all: readonly TvInterlude[] = typeof tv.interlude === "string" ? [tv.interlude] : tv.interlude;
+  return all.filter((k) => k !== "eptcl" || registrationOpen());
 }
 
 const INTERLUDE: Record<TvInterlude, () => ReactNode> = {
