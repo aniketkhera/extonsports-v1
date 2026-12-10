@@ -33,7 +33,7 @@ export const revalidate = 3600;
 
 /** The link preview (WhatsApp, iMessage, Facebook, X) for extonsports.com/tcl: a 1200x630
  *  card made for it on 2026-12-10, the TCL crest beside the new name, the dates, the venue,
- *  20 teams, 9–11 matches, $800 and the address. It was the draw poster (alt "EPTCL 2027
+ *  20 teams, 9–11 matches, the fee and the address. It was the draw poster (alt "EPTCL 2027
  *  draw"), whose detail a preview shrinks past reading. Everything that matters sits clear
  *  of the edges, so X's 2:1 crop loses nothing. A JPEG (~135 KB), well under the ~300 KB
  *  WhatsApp is reported to allow for a preview image. One object for both blocks below, so
@@ -49,14 +49,14 @@ const SHARE_IMAGE = {
 export const metadata: Metadata = {
   title: { absolute: `${EPTCL_NAME} · Exton Sports Center` },
   description:
-    "20-team indoor tennis-ball cricket league in Exton, PA. $800 per team, register by Dec 31, 2026. Weekends Jan 16–Mar 21, every match streamed live.",
+    `20-team indoor tennis-ball cricket league in Exton, PA. $${EPTCL_FEE_DOLLARS} per team, register by Dec 31, 2026. Weekends Jan 16–Mar 21, every match streamed live.`,
   alternates: { canonical: EPTCL_PATH },
   // openGraph and twitter are set IN FULL here: Next merges metadata shallowly, so a page's
   // openGraph replaces the layout's whole block (site name, type, locale), and without a
   // twitter block X shows the home page's card.
   openGraph: {
     title: EPTCL_NAME,
-    description: "20 teams · 97 matches · every match streamed live · $800 per team · register by December 31, 2026.",
+    description: `20 teams · 97 matches · every match streamed live · $${EPTCL_FEE_DOLLARS} per team · register by December 31, 2026.`,
     url: `https://www.extonsports.com${EPTCL_PATH}`,
     siteName: "Exton Sports Center",
     type: "website",
@@ -66,7 +66,7 @@ export const metadata: Metadata = {
   twitter: {
     card: "summary_large_image",
     title: EPTCL_NAME,
-    description: "20 teams · 97 matches · every match streamed live · $800 per team · register by December 31, 2026.",
+    description: `20 teams · 97 matches · every match streamed live · $${EPTCL_FEE_DOLLARS} per team · register by December 31, 2026.`,
     images: [SHARE_IMAGE],
   },
 };
