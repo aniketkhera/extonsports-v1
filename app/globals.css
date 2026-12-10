@@ -733,6 +733,29 @@ html { scroll-behavior: smooth; }
   .eptcl-tee-flip { animation: none; }
 }
 
+/* /eptcl's "9–11 matches guaranteed per team" chip (2026-12-09, Aniket: "glow this too on
+   the website, or make it a differnt color"): both — a navy badge with ember type, as the
+   home-page band and the TV slide, and an ember glow that breathes in time with the crest
+   (3.6 s, .eptcl-crest). Literal colours, so it reads the same in both themes. Still for
+   prefers-reduced-motion, with the glow left on. */
+@keyframes eptcl-chip-glow {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(248, 155, 114, 0), 0 0 8px rgba(248, 155, 114, 0.3); }
+  50% { box-shadow: 0 0 0 3px rgba(248, 155, 114, 0.16), 0 0 22px rgba(248, 155, 114, 0.7); }
+}
+.eptcl-chip-glow {
+  background: #0a1019;
+  color: #f89b72;
+  border: 1px solid #f89b72;
+  text-shadow: 0 0 10px rgba(248, 155, 114, 0.5);
+  animation: eptcl-chip-glow 3.6s ease-in-out infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .eptcl-chip-glow {
+    animation: none;
+    box-shadow: 0 0 14px rgba(248, 155, 114, 0.5);
+  }
+}
+
 /* ── The home page's EPTCL band (EptclBand.tsx, 2026-12-09) ────────
    A soft light sweeps across the band every 7 s; "INTRODUCING" breathes with it. No arrows. Transform/opacity only. Still for prefers-reduced-motion. */
 .eptcl-band-sweep {
