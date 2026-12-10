@@ -74,6 +74,25 @@ const nextConfig: NextConfig = {
       { source: '/5-pack', destination: '/court-packs', permanent: true },
       { source: '/5-pack/terms', destination: '/court-packs/terms', permanent: true },
 
+      // ── /eptcl → /tcl (2026-12-10) ─────────────────────────────────────────
+      // The 2027 cricket league's page moved (lib/eptcl.ts EPTCL_PATH). Aniket, 10 Dec:
+      // "name it Tennis Cricket League", "change the url to extonsports.com/tcl". The old
+      // address is printed on the flyers and under their QR codes (which encode
+      // https://www.extonsports.com/eptcl), said in the intro video and written in emails
+      // already sent, so it must keep working for good. Permanent (308): unlike /packs and
+      // /pay below, the target is this site's own page, so a browser that caches the 308
+      // still asks /tcl itself where to go if /tcl ever moves. Next keeps the query, and a
+      // browser keeps the fragment, so /eptcl#register lands on /tcl#register.
+      //
+      // ⚠️ EXACTLY /eptcl, NEVER /eptcl/:path*. public/eptcl/ holds the crest, the QR codes,
+      // the Zelle QR the confirmation email shows, the draw images and the draw PDFs, all
+      // served at /eptcl/<file>; redirects run before the filesystem, so a wildcard here would
+      // send every one of them to a 404 under /tcl/. /eptcl/ needs no rule: Next's own
+      // trailing-slash 308 (/eptcl/ -> /eptcl) runs before this list. The QR's www address is
+      // one hop; a typed apex address is two (apex /eptcl -> apex /tcl -> www), like /packs.
+      // lib/tcl-redirect.test.mjs walks every one of these.
+      { source: '/eptcl', destination: '/tcl', permanent: true },
+
       // ── /packs → /court-packs (2026-10-26) ─────────────────────────────────
       // The short address printed under the court-packs flyer's QR. Aniket, 2026-10-26: the
       // flyer is too busy, "make a 'marketing' one, and then the QR code takes to the details

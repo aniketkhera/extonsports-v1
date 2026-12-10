@@ -3,12 +3,12 @@
 // and a sign up form and payment link. Ask details of the team names, primary contact
 // person name, email and phone.").
 //
-// ONE SOURCE. The page (app/eptcl/page.tsx), its form, the sign-up route
-// (app/api/eptcl/register/route.ts) and the confirmation email all read from here, so the
-// fee, the deadline and the pay link cannot disagree with each other. The league facts are
-// the 2027 flyer's (v7, 9 Dec): the schedule spreadsheet's 97 matches, with the 15-minute
-// warm-up break Aniket added the same day — so a team's longest wait is 1 hr 30 min, not the
-// spreadsheet's 1 hr 20 min.
+// ONE SOURCE. The page (app/tcl/page.tsx since 2026-12-10; see EPTCL_PATH), its form, the
+// sign-up route (app/api/eptcl/register/route.ts) and the confirmation email all read from
+// here, so the fee, the deadline and the pay link cannot disagree with each other. The
+// league facts are the 2027 flyer's (v7, 9 Dec): the schedule spreadsheet's 97 matches, with
+// the 15-minute warm-up break Aniket added the same day — so a team's longest wait is 1 hr
+// 30 min, not the spreadsheet's 1 hr 20 min.
 //
 // PAYMENT goes through the club's own pay page (PAY_URL, app.orangish.io/pay/exton-sports):
 // Zelle or card, no fee, and every payment is RECORDED there against Exton. The link is
@@ -22,7 +22,11 @@
 
 import { PAY_URL } from './booking'
 
-export const EPTCL_PATH = '/eptcl'
+/** The league's page. /tcl since 2026-12-10 (Aniket: "change the url to extonsports.com/tcl");
+ *  it was /eptcl, which flyers, QR codes, the intro video and sent emails still print, so
+ *  next.config.ts keeps /eptcl as a permanent redirect to this (exactly /eptcl, never the
+ *  images and PDFs under public/eptcl/). The EPTCL_ names stay: they are code, not the URL. */
+export const EPTCL_PATH = '/tcl'
 export const EPTCL_NAME = 'Exton Premier Tennis Cricket League 2027'
 export const EPTCL_SHORT = 'EPTCL 2027'
 
