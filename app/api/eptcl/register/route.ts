@@ -3,6 +3,7 @@ import { Resend } from 'resend'
 import {
   EPTCL_DEADLINE_LABEL, EPTCL_FEE_DOLLARS, EPTCL_NAME, EPTCL_SHORT, EPTCL_ZELLE,
   eptclPayUrl, formatUsPhone, parseRegistration, registrationOpen, type Registration,
+  payNote,
 } from '@/lib/eptcl'
 import { CONTACT_EMAIL, CONTACT_PHONE } from '@/lib/legal'
 
@@ -144,7 +145,7 @@ function confirmation(r: Registration, payUrl: string) {
     <p style="font:600 12px system-ui;letter-spacing:.1em;text-transform:uppercase;color:#5A6674;margin:0 0 8px">By Zelle</p>
     <table style="border-collapse:collapse;margin:0 0 22px"><tr>
       <td style="padding:0 16px 0 0;vertical-align:top"><img src="${SITE}${EPTCL_ZELLE.qrPng}" width="120" height="120" alt="Zelle QR code" style="display:block;border:1px solid #E2E8EE"></td>
-      <td style="vertical-align:top;font:15px/1.55 system-ui">Scan in your banking app to pay <b>${esc(EPTCL_ZELLE.name)}</b> ($${EPTCL_FEE_DOLLARS}), or search Zelle for <b>${esc(EPTCL_ZELLE.tag)}</b>. Put <b>${esc(r.team)}</b> in the memo so we can match your payment.</td>
+      <td style="vertical-align:top;font:15px/1.55 system-ui">Scan in your banking app to pay <b>${esc(EPTCL_ZELLE.name)}</b> ($${EPTCL_FEE_DOLLARS}), or search Zelle for <b>${esc(EPTCL_ZELLE.tag)}</b>. In the memo, put <b>${esc(payNote(r.team))}</b> so we can match your payment.</td>
     </tr></table>
     <p style="font:14px/1.55 system-ui;color:#3E4A58;margin:0 0 6px">The league starts Saturday, January 16, 2027, with finals on March 20–21. Every match is streamed live, and every player gets a free T-shirt at their first match.</p>
     <p style="font:14px/1.55 system-ui;color:#3E4A58;margin:0">Questions? Call or text ${esc(CONTACT_PHONE)}, or reply to this email.</p>
@@ -157,7 +158,7 @@ function confirmation(r: Registration, payUrl: string) {
       '',
       `Next, pay the $${EPTCL_FEE_DOLLARS} entry fee by ${EPTCL_DEADLINE_LABEL}, by card or Zelle, with no fee.`,
       `By card: ${payUrl}`,
-      `By Zelle: pay ${EPTCL_ZELLE.name} (search Zelle for ${EPTCL_ZELLE.tag}) and put ${r.team} in the memo.`,
+      `By Zelle: pay ${EPTCL_ZELLE.name} (search Zelle for ${EPTCL_ZELLE.tag}) and put "${payNote(r.team)}" in the memo.`,
       '',
       'Every player gets a free T-shirt at their first match.',
       '',
