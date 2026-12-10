@@ -30,21 +30,36 @@
   100% { opacity: 0; }
 }
 
-/* TWO slides (2026-12-09): a 40 s round — the screen 10 s, the first slide 10 s, the screen
-   10 s, the second slide 10 s. Each slide is up for a quarter of the round, with the same
-   0.6 s fades (1.5% of 40 s); the second runs the same keyframe 20 s later (Interlude.tsx
-   sets animation-delay: -20s on it). Opacity only, no var() in @keyframes. */
-.turn2 {
+/* TWO slides (2026-12-09): a 30 s round, one after the other — the screen 10 s, the first
+   slide 10 s, the second 10 s (Aniket: "1, 2, 3, 1, 2, 3"). Same 0.6 s fades (2% of 30 s).
+   The first fades in over the screen at 9.4 s and holds until 20 s; the second, later in the
+   DOM and so on top, fades in over it from 19.4 s, so the first can drop out at 20.1 s unseen
+   and the screen never shows between them; the second fades out to the screen at 29.4 s.
+   Opacity only, no var() in @keyframes. */
+.first,
+.second {
   position: absolute;
   inset: 0;
   opacity: 0;
-  animation: interlude2 40s linear infinite;
 }
-@keyframes interlude2 {
+.first {
+  animation: interlude-first 30s linear infinite;
+}
+.second {
+  animation: interlude-second 30s linear infinite;
+}
+@keyframes interlude-first {
   0% { opacity: 0; }
-  23.5% { opacity: 0; }
-  25% { opacity: 1; }
-  48.5% { opacity: 1; }
-  50% { opacity: 0; }
+  31.33% { opacity: 0; }
+  33.33% { opacity: 1; }
+  66.67% { opacity: 1; }
+  67% { opacity: 0; }
+  100% { opacity: 0; }
+}
+@keyframes interlude-second {
+  0% { opacity: 0; }
+  64.67% { opacity: 0; }
+  66.67% { opacity: 1; }
+  98% { opacity: 1; }
   100% { opacity: 0; }
 }
