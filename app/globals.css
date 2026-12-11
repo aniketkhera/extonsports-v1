@@ -45,7 +45,18 @@ html, body {
 html { scroll-behavior: smooth; }
 
 /* overflow-x:hidden lives on a wrapper div inside body (see layout.tsx)
-   so it never traps fixed-positioned elements. */
+   so it never traps fixed-positioned elements.
+
+   clip, where the browser has it (Chrome 90, Safari 16), since 2026-12-10: `hidden` made
+   the wrapper a scroll container of its own, one that never scrolls, so position:sticky
+   inside it (the home page's EPTCL band on phones, .eptcl-band-dock) never stuck. clip cuts
+   the sideways overflow the same way without being a scroll container. flow-root keeps the
+   block formatting context `hidden` used to give, so margins collapse exactly as before.
+   Older browsers keep `hidden`, and the band there simply scrolls away. */
+.page-clip-x { overflow-x: hidden; }
+@supports (overflow-x: clip) {
+  .page-clip-x { overflow-x: clip; display: flow-root; }
+}
 
 ::selection {
   background: var(--color-ember);
@@ -806,4 +817,27 @@ html { scroll-behavior: smooth; }
 @media (prefers-reduced-motion: reduce) {
   .eptcl-band-sweep, .eptcl-band-kicker { animation: none; }
   .eptcl-band-sweep { opacity: 0; }
+}
+
+/* PINNED UNDER THE NAV ON PHONES (2026-12-10, Aniket on his Android: "keep that pinned to
+   the top on the mobile"). Below md (Tailwind's 48rem, the breakpoint the nav and the
+   booking bubble already switch at) the band's wrapper, .eptcl-band-dock (EptclBandDock.tsx),
+   is position:sticky at top:64px, the nav's height (Nav.tsx sets it to 64px at every width,
+   and the phone's two-line title fits inside it; measured 320 to 767). Sticky and not fixed:
+   the band keeps its place in the flow, so nothing has to reserve its height, the hero
+   stays where it was, and at scroll 0 the page is pixel-for-pixel what it was. It sits
+   between the waitlist bar (z-40) and the nav (z-50), the nav has no menu or drawer below lg,
+   and the top-of-screen band never meets the bottom-of-screen bar and bubble.
+   Sticky needs a scroll container that actually scrolls: the page's overflow-x wrapper is
+   .page-clip-x (clip, not hidden) for this reason; see below.
+
+   Anchor jumps (#sports, #about, #top, #careers, from the footer's links or a shared link)
+   land below nav + band: while the band is on the page, phones get scroll-padding of the
+   nav plus the band's measured height (--eptcl-band-h, set by EptclBandDock; 104px, a little
+   over its tallest phone height, until that has run). Desktop: unchanged, the band scrolls
+   away with the page as before. */
+.eptcl-band-dock { margin-top: 64px; }
+@media (width < 48rem) {
+  .eptcl-band-dock { position: sticky; top: 64px; z-index: 45; }
+  html:has(.eptcl-band-dock) { scroll-padding-top: calc(64px + var(--eptcl-band-h, 104px)); }
 }
