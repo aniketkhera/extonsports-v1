@@ -140,7 +140,7 @@ function confirmation(r: Registration, payUrl: string) {
     <h1 style="font:700 22px system-ui;margin:0 0 14px">${esc(EPTCL_NAME)}: registration received</h1>
     <p style="font:15px/1.55 system-ui;margin:0 0 16px">Thanks, ${esc(r.name)}. We have your registration for <b>${esc(r.team)}</b>:</p>
     <table style="border-collapse:collapse;margin:0 0 20px">${table(rows)}</table>
-    <p style="font:15px/1.55 system-ui;margin:0 0 16px">Next, pay the <b>$${EPTCL_FEE_DOLLARS} entry fee</b> by <b>${esc(EPTCL_DEADLINE_LABEL)}</b>, by card or Zelle, with no fee.</p>
+    <p style="font:15px/1.55 system-ui;margin:0 0 16px">Next, pay the <b>$${EPTCL_FEE_DOLLARS} entry fee</b> by <b>${esc(EPTCL_DEADLINE_LABEL)}</b>, by card or Zelle.</p>
     <p style="font:600 12px system-ui;letter-spacing:.1em;text-transform:uppercase;color:#5A6674;margin:0 0 8px">By card</p>
     <p style="margin:0 0 22px"><a href="${esc(payUrl)}" style="display:inline-block;background:#F89B72;color:#0A1019;text-decoration:none;font:700 14px system-ui;letter-spacing:.08em;text-transform:uppercase;padding:12px 22px">Pay $${EPTCL_FEE_DOLLARS} by card</a></p>
     <p style="font:600 12px system-ui;letter-spacing:.1em;text-transform:uppercase;color:#5A6674;margin:0 0 8px">By Zelle</p>
@@ -157,7 +157,7 @@ function confirmation(r: Registration, payUrl: string) {
       `Thanks, ${r.name}. We have your registration for ${r.team}.`,
       ...rows.map(([k, v]) => `${k}: ${v}`),
       '',
-      `Next, pay the $${EPTCL_FEE_DOLLARS} entry fee by ${EPTCL_DEADLINE_LABEL}, by card or Zelle, with no fee.`,
+      `Next, pay the $${EPTCL_FEE_DOLLARS} entry fee by ${EPTCL_DEADLINE_LABEL}, by card or Zelle.`,
       `By card: ${payUrl}`,
       `By Zelle: pay ${EPTCL_ZELLE.name} (search Zelle for ${EPTCL_ZELLE.tag}) and put "${payNote(r.team)}" in the memo.`,
       '',
