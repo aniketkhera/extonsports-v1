@@ -5,7 +5,9 @@
    slide's turn is Interlude.tsx.
    Between the TV's bands since 2026-12-10 (BetweenBands, ScreenChrome.tsx): .body has 816 of
    these pixels of height, not 948. Only the fee column needed less: the fee 102 (was 114),
-   the QR 316 (was 333), its gaps a little tighter. */
+   the QR 316 (was 333), its gaps a little tighter.
+   The WINTER tile under LEAGUE 2027 (2026-12-10, .winter) took its room from the two pills
+   above the title, which now share one row (.pill). */
 
 .glow {
   position: absolute;
@@ -57,16 +59,21 @@
   gap: calc(15 * var(--px));
 }
 .pill {
+  /* 25 px, 0.12em tracking, 16 px sides (were 28, 0.14em, 18) since the WINTER tile
+     (2026-12-10): so the two pills share one row (about 835 of the column's 884) and the
+     title column has room for the tile; on two rows they took 129 of its 550. */
   display: inline-block;
   font-family: var(--font-cond), sans-serif;
   font-weight: 600;
   text-transform: uppercase;
-  letter-spacing: 0.14em;
-  font-size: calc(28 * var(--px));
-  padding: calc(6 * var(--px)) calc(18 * var(--px));
+  letter-spacing: 0.12em;
+  font-size: calc(25 * var(--px));
+  padding: calc(6 * var(--px)) calc(16 * var(--px));
 }
 .solid {
   background: #f89b72;
+  /* A border in its own fill, so it is exactly as tall as the outlined pill beside it. */
+  border: calc(3 * var(--px)) solid #f89b72;
   color: #0b1623;
 }
 .line {
@@ -94,6 +101,23 @@
   display: block;
   font-size: calc(117 * var(--px));
   color: #f89b72;
+}
+.winter {
+  /* WINTER (2026-12-10): the season tile Aniket chose for the flyer (C_tile_after_2027), as
+     on the /tcl page (globals.css .tcl-winter-tile): icy blue, navy type, wide tracking, on
+     its own line under LEAGUE 2027 and left-aligned with it, its caps a third of that
+     line's (39 of 117). Still, like everything here but the T-shirt box. The right padding
+     is the left less the tracking after the last letter; the top a little less than the
+     bottom, as Oswald's caps sit low in a line-height-1 box. */
+  display: block;
+  width: fit-content;
+  margin-top: calc(26 * var(--px));
+  background: #bfe3ff;
+  color: #0b1623;
+  font-size: calc(39 * var(--px));
+  letter-spacing: 0.16em;
+  line-height: 1;
+  padding: calc(8 * var(--px)) calc(15 * var(--px)) calc(10 * var(--px)) calc(21 * var(--px));
 }
 .lede {
   font-size: calc(40 * var(--px));
