@@ -2,7 +2,10 @@
    Literal colours only (the site defaults to light; see tv-palette.ts). Every size is the
    1920x1080 design's pixels times --px, one 1080p pixel of the 16:9 box, so the slide
    scales with BOX on any set. Only the free T-shirt box animates (.tee, at the end); the
-   slide's turn is Interlude.tsx. */
+   slide's turn is Interlude.tsx.
+   Between the TV's bands since 2026-12-10 (BetweenBands, ScreenChrome.tsx): .body has 816 of
+   these pixels of height, not 948. Only the fee column needed less: the fee 102 (was 114),
+   the QR 316 (was 333), its gaps a little tighter. */
 
 .glow {
   position: absolute;
@@ -176,7 +179,7 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  padding: calc(24 * var(--px)) calc(27 * var(--px)) calc(21 * var(--px));
+  padding: calc(18 * var(--px)) calc(27 * var(--px)) calc(16 * var(--px));
   text-align: center;
   min-height: 0;
 }
@@ -191,7 +194,7 @@
 .amt {
   font-family: var(--font-cond), sans-serif;
   font-weight: 600;
-  font-size: calc(114 * var(--px));
+  font-size: calc(102 * var(--px));
   line-height: 0.95;
 }
 .per {
@@ -202,7 +205,7 @@
 .rule {
   width: 100%;
   border-top: calc(3 * var(--px)) solid rgba(248, 155, 114, 0.5);
-  margin: calc(18 * var(--px)) 0 calc(15 * var(--px));
+  margin: calc(13 * var(--px)) 0 calc(11 * var(--px));
 }
 .dl {
   font-family: var(--font-cond), sans-serif;
@@ -219,8 +222,8 @@
   margin-bottom: calc(6 * var(--px));
 }
 .scan {
-  margin-top: calc(24 * var(--px));
-  width: calc(333 * var(--px));
+  margin-top: calc(16 * var(--px));
+  width: calc(316 * var(--px));
   background: #f89b72;
   color: #0b1623;
   font-family: var(--font-cond), sans-serif;
@@ -235,7 +238,7 @@
   /* No padding of its own since qr-tcl.svg (2026-12-10): the SVG carries the full 4-module
      white quiet zone, so the code itself is nearly the size it was (qr-eptcl.svg had 2
      modules, and this box added 12 px of white). */
-  width: calc(333 * var(--px));
+  width: calc(316 * var(--px));
   background: #ffffff;
   border: calc(4.5 * var(--px)) solid #f89b72;
   border-top: 0;
@@ -246,7 +249,7 @@
   height: auto;
 }
 .url {
-  margin-top: calc(15 * var(--px));
+  margin-top: calc(10 * var(--px));
   font-weight: 700;
   font-size: calc(34.5 * var(--px));
 }

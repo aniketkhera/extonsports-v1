@@ -6,7 +6,7 @@ import OrangishPill from "./OrangishPill";
 import { PhoneNumber } from "./PhoneIcon";
 import LogoGlobe from "./LogoGlobe";
 import { CONTACT_PHONE } from "../../lib/legal";
-import { EMBER, INK, LABEL, ORANGE, RULE, RULE_SOFT } from "./tv-palette";
+import { BG, BOX, EMBER, INK, LABEL, ORANGE, RULE, RULE_SOFT } from "./tv-palette";
 import type { BandFace } from "../board/band-face";
 
 /* The top strip and the bottom band of the in-club React screens.
@@ -173,22 +173,28 @@ function DateLine() {
 /** The top strip: the club's mark and name, the date on the centre line, the clock.
  *  `stale` adds the faint dot by the title that says a screen's feed has failed —
  *  /reception's; a screen with no feed (/exit) never sets it.
- *  `partner` (2026-12-08): a partner's logo after the club's name, past a thin rule —
- *  Philadelphia Badminton's on their open-play slide (app/open-play). With it the date
- *  centres between the name and the clock instead of on the screen's centre line: the
- *  name and the logo are wider than the 1fr track that keeps it there. */
-export function ScreenHeader({ stale = false, partner }: { stale?: boolean; partner?: ReactNode }) {
+ *
+ *  `ghost` (2026-12-10) is BetweenBands' copy: the same row, hidden, with a no-break space
+ *  where the date and the clock go (as on first paint, before the clock starts, which
+ *  draws the header exactly as tall — see Clock), so it takes exactly the real header's
+ *  height without ticking or drawing anything. Unset, the header is the markup it was.
+ *  (`partner`, the open-play slide's Philadelphia Badminton logo beside the name, went the
+ *  same day: the slides no longer draw a header of their own, and in the screen's own
+ *  header a logo there would run into the date, which stays on the centre line.) */
+export function ScreenHeader({ stale = false, ghost = false }: { stale?: boolean; ghost?: boolean }) {
   return (
     /* 1fr auto 1fr, not flex space-between (2026-10-10, "top center"). The
        equal outer tracks put the date on the SCREEN's centre line; with three
        flex children it would sit midway between the title's edge and the
        clock's instead, and the clock changes width every second. */
     <div
+      aria-hidden={ghost || undefined}
       style={{
-        display: "grid", gridTemplateColumns: partner ? "auto 1fr auto" : "1fr auto 1fr", alignItems: "baseline",
+        display: "grid", gridTemplateColumns: "1fr auto 1fr", alignItems: "baseline",
         columnGap: "calc(2 * var(--vw))",
         borderBottom: `1px solid ${RULE}`,
         paddingBottom: "calc(1.2 * var(--vh))", marginBottom: "calc(1.6 * var(--vh))",
+        ...(ghost ? { visibility: "hidden" } : {}),
       }}
     >
       {/* The club's mark left of the name (2026-10-16). Absolute, in room made by
@@ -201,7 +207,7 @@ export function ScreenHeader({ stale = false, partner }: { stale?: boolean; part
         className="text-cond"
         style={{ color: EMBER, fontSize: "calc(2.1 * var(--vw))", letterSpacing: "0.10em", position: "relative", paddingLeft: "calc(3.6 * var(--vw))" }}
       >
-        <LogoGlobe size="calc(2.8 * var(--vw))" ring style={{ position: "absolute", left: 0, top: "50%", transform: "translateY(-50%)" }} />
+        {!ghost && <LogoGlobe size="calc(2.8 * var(--vw))" ring style={{ position: "absolute", left: 0, top: "50%", transform: "translateY(-50%)" }} />}
         EXTON SPORTS CENTER
         {stale && (
           <span
@@ -212,17 +218,6 @@ export function ScreenHeader({ stale = false, partner }: { stale?: boolean; part
             }}
           />
         )}
-        {/* Like the mark: centred on the name's capitals, in room the inline box keeps, so
-            a logo taller than the type never makes the header row taller. */}
-        {partner && (
-          <span style={{ position: "relative", display: "inline-block", width: "calc(5.4 * var(--vw))", height: "0.72em" }}>
-            <span
-              aria-hidden
-              style={{ position: "absolute", left: "calc(1.3 * var(--vw))", top: "50%", width: 1, height: "calc(2.4 * var(--vw))", background: RULE, transform: "translateY(-50%)" }}
-            />
-            <span style={{ position: "absolute", left: "calc(2.6 * var(--vw))", top: "50%", transform: "translateY(-50%)" }}>{partner}</span>
-          </span>
-        )}
       </div>
       {/* The title's exact style — face, size, tracking, colour — so the date
           reads as part of the header row rather than a caption under it. */}
@@ -230,10 +225,10 @@ export function ScreenHeader({ stale = false, partner }: { stale?: boolean; part
         className="text-cond"
         style={{ color: EMBER, fontSize: "calc(2.1 * var(--vw))", letterSpacing: "0.10em", whiteSpace: "nowrap", justifySelf: "center" }}
       >
-        <DateLine />
+        {ghost ? "\u00a0" : <DateLine />}
       </div>
       <div className="text-cond" style={{ color: EMBER, fontSize: "calc(2.4 * var(--vw))", lineHeight: 1, justifySelf: "end" }}>
-        <Clock />
+        {ghost ? <span style={{ fontVariantNumeric: "tabular-nums", letterSpacing: "0.01em" }}>{"\u00a0"}</span> : <Clock />}
       </div>
     </div>
   );
@@ -389,6 +384,63 @@ export function BookingBand({ showBookQr = true, stamp, face, faceCode = true }:
         <PhoneNumber number={CONTACT_PHONE} color={ORANGE} />
       </div>
       {stamp}
+    </div>
+  );
+}
+
+/** THE MIDDLE OF A TV, BETWEEN ITS TWO BANDS: where an interlude slide goes (2026-12-10).
+ *  ──────────────────────────────────────────────────────────────────────────
+ *  Aniket, with a photo of the vestibule TV: "for all displays on all TVs (including pages
+ *  that we developed), let's keep the top and bottom band for everything.. the top with
+ *  exton sports center... and the bottom with the phone number, website, etc..". Every
+ *  screen drew both (ScreenHeader, BookingBand). The interlude slides (open play, the
+ *  cricket league; Interlude.tsx) did not: each was laid over the WHOLE screen with a header
+ *  of its own and no band, so for 10 s of every 20 or 20 of every 30 the set had no phone
+ *  number and no website on it.
+ *
+ *  So a slide no longer covers the bands, it sits BETWEEN them. This draws the same 16:9
+ *  box as every screen, transparent, with nothing in it but the middle: from just under
+ *  the header's rule to the top of the band, painted the screen's ground. The screen's OWN
+ *  header and band show through above and below, the same elements, so they cannot move,
+ *  resize or jump when a slide comes and goes, and everything in them keeps running: the
+ *  clock, the badminton band's two codes taking turns (band-face.ts), the version stamp.
+ *
+ *  The top edge is found without measuring anything: a hidden copy of the header
+ *  (ScreenHeader `ghost`) takes the real one's height in flow, and the middle starts under
+ *  it, pulled up over the header's 1.6vh margin so it meets the rule. CSS only, so it is
+ *  right from the first paint, on a set whose script never runs, and at any size. The
+ *  bottom edge is BOOK_BAND, the band's own height. Inside, the slide gets the screens'
+ *  own room: the header's 1.6vh of air on top, BAND_GAP over the band, the box's 2.2vw at
+ *  the sides; the middle spans the box's full width, so nothing of the screen (a panel's
+ *  glow) shows at its edges. A slide's content is its children, a flex column's one item;
+ *  a slide that is not up (UntilDeadline) renders none of this, so the screen shows.
+ *
+ *  ⚠️ It only lines up with a screen laid out like every TV screen is: the box padded
+ *  calc(2.7 * var(--vh)) at the top, ScreenHeader first, BookingBand at the foot. */
+export function BetweenBands({ children }: { children: ReactNode }) {
+  return (
+    <div
+      style={{
+        ...BOX,
+        position: "absolute",
+        width: "calc(100 * var(--vw))", height: "calc(100 * var(--vh))",
+        left: "calc(50% - 50 * var(--vw))", top: "calc(50% - 50 * var(--vh))",
+        display: "flex", flexDirection: "column", padding: `calc(2.7 * var(--vh)) 0 ${BOOK_BAND}`,
+      }}
+    >
+      <div style={{ flex: "none", padding: "0 calc(2.2 * var(--vw))" }}>
+        <ScreenHeader ghost />
+      </div>
+      <div
+        style={{
+          position: "relative", flex: 1, minHeight: 0, marginTop: "calc(-1.6 * var(--vh))",
+          display: "flex", flexDirection: "column",
+          padding: `calc(1.6 * var(--vh)) calc(2.2 * var(--vw)) ${BAND_GAP}`,
+          background: BG, color: INK, overflow: "hidden",
+        }}
+      >
+        {children}
+      </div>
     </div>
   );
 }

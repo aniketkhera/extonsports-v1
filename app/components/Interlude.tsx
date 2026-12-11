@@ -14,6 +14,13 @@ import s from "./interlude.module.css";
    TVs, badminton, outside and vestibule") it takes turns evenly: 10 s the slide, 10 s
    the TV's own screen. Until then it was the last 10 s of every minute.
 
+   BETWEEN THE BANDS (2026-12-10, Aniket: "for all displays on all TVs ... let's keep the
+   top and bottom band for everything"): a slide covers only the middle of the screen, from
+   under its header to the top of its booking band (BetweenBands in ScreenChrome.tsx, which
+   every slide draws itself in), so the screen's own header and band, clock, codes and
+   stamp included, stay on the set the whole time and never move. This frame still spans
+   the window; what a slide leaves transparent shows the screen.
+
    CSS ONLY, like the players' message round (our-club.module.css): one 20 s keyframe on
    opacity, so a stalled script cannot leave the slide stuck over the board, and the weak
    VIZIO browsers animate nothing but opacity. The clock starts when the page loads.
@@ -40,7 +47,8 @@ export function InterludeProvider({ children }: { children: ReactNode }) {
   );
 }
 
-/** The slides' turns, laid over everything before them on the page.
+/** The slides' turns, laid over everything before them on the page (each slide between the
+ *  screen's bands: BetweenBands).
  *
  *  ONE SLIDE: 10 s the TV's own screen, 10 s the slide (a 20 s round), as since 2026-12-08.
  *  TWO SLIDES (2026-12-09, the EPTCL slide beside open play): one after the other, then the

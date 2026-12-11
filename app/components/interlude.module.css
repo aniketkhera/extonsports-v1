@@ -1,6 +1,7 @@
-/* A TV's interlude slide (Interlude.tsx, 2026-12-08): the whole screen for 10 s, then the
-   TV's own screen for 10 s, round and round (2026-12-08, Aniket: "Make it 10 seconds for
-   each, all 3 TVs"; it was the last 10 s of every minute until then). Opacity only, and no
+/* A TV's interlude slide (Interlude.tsx, 2026-12-08): the middle of the screen, between its
+   header and booking band (BetweenBands, 2026-12-10), for 10 s, then the TV's own screen
+   for 10 s, round and round (2026-12-08, Aniket: "Make it 10 seconds for each, all 3
+   TVs"; it was the last 10 s of every minute until then). Opacity only, and no
    var() inside @keyframes, for the VIZIO browsers. */
 
 .frame {
