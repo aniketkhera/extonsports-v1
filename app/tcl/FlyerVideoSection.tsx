@@ -2,13 +2,17 @@
 
    Aniket, 10 Dec: "put the video and flyer on extonsports.com/tcl (put up links to download or
    see there)". The files themselves went up the same day (PR #244) in public/tcl/: the Winter
-   flyer as a PDF and a 1632x2112 PNG, and the 30 s portrait intro video (1080x1920, h264, no
-   audio). This section shows both on the page and links each file for download.
+   flyer as a PDF and a 1632x2112 PNG, and the 30 s portrait intro video (1080x1920, h264). This
+   section shows both on the page and links each file for download.
+
+   11 Dec: the video now has music (Aniket: "add some uplifting music to it"), an original track
+   synthesised for it (nothing licensed or sampled), mastered to -14 LUFS. So the player is no
+   longer `muted`: it still never autoplays, and pressing play now plays the sound.
 
    - The video plays inline, with the browser's own controls and a poster (public/tcl/
      video-poster.jpg, the title card with the WINTER tile, at 3.0 s, 720x1280). It never
      autoplays, and preload="metadata" fetches only its header until someone presses play,
-     so the 6.8 MB file costs a visitor nothing until then.
+     so the 7.5 MB file costs a visitor nothing until then.
    - The flyer is the PNG, lazy-loaded, and opens the PDF in a new tab when tapped.
    - Two columns from md up, video | flyer, the two at one height (the columns are split in
      the ratio of their widths at equal height), and the pair is capped so that height never
@@ -25,7 +29,7 @@
 import css from "./flyer-video.module.css";
 import ShareButton from "./ShareButton";
 
-const VIDEO = { href: "/tcl/video.mp4", bytes: 6_773_045 } as const;
+const VIDEO = { href: "/tcl/video.mp4", bytes: 7_541_522 } as const;
 const FLYER_PDF = { href: "/tcl/flyer.pdf", bytes: 1_336_136 } as const;
 const FLYER_PNG = { href: "/tcl/flyer.png", bytes: 676_940 } as const;
 const POSTER = "/tcl/video-poster.jpg";
@@ -55,7 +59,6 @@ export default function FlyerVideoSection() {
           <video
             controls
             playsInline
-            muted
             preload="metadata"
             poster={POSTER}
             width={1080}
