@@ -7,6 +7,7 @@ import PayWithTeam from "../eptcl/PayWithTeam";
 import DrawsGallery from "../eptcl/DrawsGallery";
 import ScoringSection from "../eptcl/ScoringSection";
 import FeatureIconSvg from "../eptcl/FeatureIcons";
+import FlyerVideoSection from "./FlyerVideoSection";
 import {
   EPTCL_DEADLINE_LABEL, EPTCL_FACTS, EPTCL_FEE_DOLLARS, EPTCL_MAX_MATCHES, EPTCL_MIN_MATCHES, EPTCL_NAME, EPTCL_PATH, EPTCL_TEAMS,
   registrationOpen,
@@ -180,6 +181,7 @@ export default function EptclPage() {
                  outlined buttons in the site's mono caps, full-strength text, ember on hover. */}
               <nav aria-label="On this page" className="flex flex-wrap gap-2.5 mt-6">
                 {[
+                  ["#flyer", "Flyer & video"],
                   ["#draws", "The draws"],
                   ["#scoring", "Live scoring"],
                   ["#register", "Register"],
@@ -293,6 +295,13 @@ export default function EptclPage() {
             <Card title="Schedule & timeline" items={[`Starts ${f.start}`, f.days, `Championship finals: ${f.finals}`]} />
           </div>
         </section>
+
+        {/* ── Flyer & video (2026-12-10, Aniket: "put the video and flyer on extonsports.com/tcl
+           (put up links to download or see there)"): FlyerVideoSection.tsx. Here, straight
+           after the facts the flyer repeats and before the draws, so a visitor who has read
+           what the league is finds the things to share it with next; first in "On this page"
+           to match. ─────────────────────────────────────────────── */}
+        <FlyerVideoSection />
 
         {/* ── The draws ───────────────────────────────────────── */}
         <section id="draws" className="scroll-mt-24 mx-auto max-w-[1180px] px-5 sm:px-8 pb-16" aria-labelledby="eptcl-draw">

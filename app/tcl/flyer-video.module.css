@@ -1,0 +1,37 @@
+/* /tcl's "Flyer & video" section (FlyerVideoSection.tsx), 2026-12-10.
+
+   On a phone the two stack, each as wide as the column allows, up to a size that keeps the
+   whole video in view (340 px wide is 604 px tall). From md up they sit side by side at one
+   height: the columns split in the ratio of the two widths at equal height (the video is
+   9:16, 0.5625 of its height; the flyer 1632:2112, 0.7727), and the pair is capped so that
+   height H is at most 640 px and never taller than the viewport less room for the nav. */
+.pair {
+  --h: min(640px, 100vh - 9rem);
+}
+@supports (height: 100svh) {
+  .pair {
+    --h: min(640px, 100svh - 9rem);
+  }
+}
+
+.video {
+  width: min(100%, 340px);
+  height: auto;
+  aspect-ratio: 9 / 16;
+  object-fit: contain;
+}
+
+.flyer {
+  width: min(100%, 460px);
+}
+
+@media (min-width: 768px) {
+  .pair {
+    grid-template-columns: 0.5625fr 0.7727fr;
+    max-width: calc(var(--h) * 1.3352 + 2rem);
+  }
+  .video,
+  .flyer {
+    width: 100%;
+  }
+}
