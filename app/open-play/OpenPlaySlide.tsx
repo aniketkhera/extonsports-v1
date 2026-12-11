@@ -1,6 +1,5 @@
 import type { ReactNode } from "react";
-import { ScreenHeader } from "../components/ScreenChrome";
-import { BG, INK, BOX } from "../components/tv-palette";
+import { BetweenBands } from "../components/ScreenChrome";
 import s from "./open-play.module.css";
 
 /* PHILADELPHIA BADMINTON'S OPEN PLAY, as a TV slide (2026-12-08).
@@ -24,12 +23,19 @@ import s from "./open-play.module.css";
    same name, token and action in another order. Never redraw it from anything else.
 
    The logo is Philadelphia Badminton's own (philadelphiabadminton.com), turned white for
-   the dark ground: public/academies/pb-logo-white.png.
+   the dark ground: public/academies/pb-logo-white.png. (It also sat beside the club's name
+   in the header until 2026-12-10; see below.)
 
-   Drawn on the same 16:9 box and header as every screen, in literal colours (never the
-   site's --color-* tokens: the site defaults to light). Sizes are the 1920x1080 design's
-   pixels times --px, one 1080p pixel of the box (open-play.module.css). It takes its turn
-   over the TV's own screen (Interlude.tsx); which TVs show it is tv-screens.ts. */
+   BETWEEN THE TV'S OWN BANDS since 2026-12-10 (Aniket: "let's keep the top and bottom
+   band for everything"): BetweenBands (ScreenChrome.tsx) puts the slide under the screen's
+   header and over its booking band, which stay on screen while it is up, so the slide has
+   no header of its own and is ~14% shorter than the whole-screen slide it was. Every word
+   and box is still there; the sizes came down to fit (open-play.module.css).
+
+   In literal colours (never the site's --color-* tokens: the site defaults to light). Sizes
+   are the 1920x1080 design's pixels times --px, one 1080p pixel of the box
+   (open-play.module.css). It takes its turn over the TV's own screen (Interlude.tsx); which
+   TVs show it is tv-screens.ts. */
 
 const DAYS = [
   { day: "TUE", times: ["5:30–7:30 PM", "7:30–9:30 PM"] },
@@ -110,105 +116,87 @@ const ZELLE_QR = "/academies/pb-zelle-qr.svg";
 
 export default function OpenPlaySlide() {
   return (
-    <div style={{ position: "absolute", inset: 0, background: BG }}>
-      <div
-        style={{
-          ...BOX,
-          position: "absolute", background: BG, color: INK,
-          width: "calc(100 * var(--vw))", height: "calc(100 * var(--vh))",
-          left: "calc(50% - 50 * var(--vw))", top: "calc(50% - 50 * var(--vh))",
-          display: "flex", flexDirection: "column", padding: "calc(2.7 * var(--vh)) calc(2.2 * var(--vw)) calc(2.4 * var(--vh))",
-          overflow: "hidden",
-        }}
-      >
-        <ScreenHeader
-          partner={
-            // eslint-disable-next-line @next/next/no-img-element -- a fixed asset on a TV page, as ccca-shield.png
-            <img src={PB_LOGO} alt="Philadelphia Badminton" width={492} height={579} style={{ height: "calc(3.3 * var(--vw))", width: "auto", display: "block" }} />
-          }
-        />
-
-        <main className={s.body}>
-          <section className={s.r1}>
-            <div className={s.lead}>
-              {/* eslint-disable-next-line @next/next/no-img-element -- as above */}
-              <img className={s.pb} src={PB_LOGO} alt="" width={492} height={579} />
-              <div className={s.tags}>
-                <span className={`${s.tag} ${s.tagSolid}`}>Open play</span>
-                <span className={`${s.tag} ${s.tagLine}`}>4 nights a week</span>
-              </div>
-              <h1 className={s.title}>
-                <span>Badminton</span>
-                <span>Open play</span>
-              </h1>
-              <p className={s.kicker}>
-                <b>Weekdays special</b> at Exton
-              </p>
-              <div className={s.feats}>
-                {FEATURES.map(([i, t]) => (
-                  <span key={t} className={s.feat}>{ICONS[i]}{t}</span>
-                ))}
-              </div>
+    <BetweenBands>
+      <main className={s.body}>
+        <section className={s.r1}>
+          <div className={s.lead}>
+            {/* eslint-disable-next-line @next/next/no-img-element -- as above */}
+            <img className={s.pb} src={PB_LOGO} alt="" width={492} height={579} />
+            <div className={s.tags}>
+              <span className={`${s.tag} ${s.tagSolid}`}>Open play</span>
+              <span className={`${s.tag} ${s.tagLine}`}>4 nights a week</span>
             </div>
-
-            <div className={s.card}>
-              <div className={s.lbl}>Membership</div>
-              <div className={s.price}>
-                <span className={s.was}>$50</span>
-                <span className={s.now}>$40</span>
-                <span className={s.disc}>
-                  <span className={s.discP}>20%</span>
-                  <span className={s.discS}>off</span>
-                  <span className={s.discS}>first month</span>
-                </span>
-              </div>
-              <p className={s.sub}>first month, then <b>$50 per month</b></p>
-              <p className={s.sub}>for 2 hours, once a week, on the weekday you pick</p>
-              <hr className={s.rule} />
-              <div className={s.drop}>Or drop-in<b>$15</b><i>per visit</i></div>
-              <div className={s.save}>{ICONS.check}Save $10 per month by choosing membership</div>
-            </div>
-          </section>
-
-          <section className={s.r2}>
-            <div className={s.newLabel}>New with<br />membership</div>
-            {DAYS.map((d) => (
-              <div key={d.day} className={s.day}>
-                <div className={s.dayName}>{d.day}</div>
-                {d.times.map((t) => <div key={t} className={s.dayTime}>{t}</div>)}
-              </div>
-            ))}
-          </section>
-
-          <section className={s.r3}>
-            <div className={s.how}>
-              <div className={s.howLbl}>How to sign up</div>
-              <div className={s.steps}>
-                {STEPS.map((x, i) => (
-                  <div key={i} className={s.step}>
-                    <div className={s.stepN}>{i + 1}</div>
-                    <div className={s.stepX}><span>{x}</span></div>
-                  </div>
-                ))}
-              </div>
-            </div>
-            <div className={s.side}>
-              <div className={s.court}><Court /></div>
-              {NOTES.map(([i, t]) => (
-                <div key={t} className={s.note}>{ICONS[i]}{t}</div>
+            <h1 className={s.title}>
+              <span>Badminton</span>
+              <span>Open play</span>
+            </h1>
+            <p className={s.kicker}>
+              <b>Weekdays special</b> at Exton
+            </p>
+            <div className={s.feats}>
+              {FEATURES.map(([i, t]) => (
+                <span key={t} className={s.feat}>{ICONS[i]}{t}</span>
               ))}
             </div>
-            <div className={s.qrBox}>
-              <div className={s.qrLbl}>Scan to pay with Zelle</div>
-              <div className={s.qrCard}>
-                {/* eslint-disable-next-line @next/next/no-img-element -- as the logo */}
-                <img className={s.qr} src={ZELLE_QR} alt="Zelle code: pay Philadelphia Badminton LLC" width={65} height={65} />
-                <div className={s.zelle}>Zelle</div>
-              </div>
+          </div>
+
+          <div className={s.card}>
+            <div className={s.lbl}>Membership</div>
+            <div className={s.price}>
+              <span className={s.was}>$50</span>
+              <span className={s.now}>$40</span>
+              <span className={s.disc}>
+                <span className={s.discP}>20%</span>
+                <span className={s.discS}>off</span>
+                <span className={s.discS}>first month</span>
+              </span>
             </div>
-          </section>
-        </main>
-      </div>
-    </div>
+            <p className={s.sub}>first month, then <b>$50 per month</b></p>
+            <p className={s.sub}>for 2 hours, once a week, on the weekday you pick</p>
+            <hr className={s.rule} />
+            <div className={s.drop}>Or drop-in<b>$15</b><i>per visit</i></div>
+            <div className={s.save}>{ICONS.check}Save $10 per month by choosing membership</div>
+          </div>
+        </section>
+
+        <section className={s.r2}>
+          <div className={s.newLabel}>New with<br />membership</div>
+          {DAYS.map((d) => (
+            <div key={d.day} className={s.day}>
+              <div className={s.dayName}>{d.day}</div>
+              {d.times.map((t) => <div key={t} className={s.dayTime}>{t}</div>)}
+            </div>
+          ))}
+        </section>
+
+        <section className={s.r3}>
+          <div className={s.how}>
+            <div className={s.howLbl}>How to sign up</div>
+            <div className={s.steps}>
+              {STEPS.map((x, i) => (
+                <div key={i} className={s.step}>
+                  <div className={s.stepN}>{i + 1}</div>
+                  <div className={s.stepX}><span>{x}</span></div>
+                </div>
+              ))}
+            </div>
+          </div>
+          <div className={s.side}>
+            <div className={s.court}><Court /></div>
+            {NOTES.map(([i, t]) => (
+              <div key={t} className={s.note}>{ICONS[i]}{t}</div>
+            ))}
+          </div>
+          <div className={s.qrBox}>
+            <div className={s.qrLbl}>Scan to pay with Zelle</div>
+            <div className={s.qrCard}>
+              {/* eslint-disable-next-line @next/next/no-img-element -- as the logo */}
+              <img className={s.qr} src={ZELLE_QR} alt="Zelle code: pay Philadelphia Badminton LLC" width={65} height={65} />
+              <div className={s.zelle}>Zelle</div>
+            </div>
+          </div>
+        </section>
+      </main>
+    </BetweenBands>
   );
 }

@@ -139,3 +139,39 @@ test("a TV announces only its own sport, and only a sport with recorded clips (2
     }
   }
 });
+
+test("both bands on every TV at every moment: each screen draws them, each slide sits between them (2026-12-10)", () => {
+  /* Aniket: "for all displays on all TVs (including pages that we developed), let's keep the
+     top and bottom band for everything". Every screen a TV can show draws the header and the
+     booking band (ExtendBand is BookingBand with the extend panel's rules), and every
+     interlude slide draws itself in BetweenBands, under the header and over the band, never
+     a header of its own over the whole screen (which is how the slides hid the band). */
+  const screen = read("app/components/TvScreen.tsx").replace(/\/\*[\s\S]*?\*\//g, "");
+  const fileOf = (comp) => {
+    const m = screen.match(new RegExp(`^import ${comp} from "(\\.\\./[^"]+|\\./[^"]+)";`, "m"));
+    assert.ok(m, `TvScreen.tsx imports no ${comp}`);
+    return path.join("app/components", m[1]) + ".tsx";
+  };
+  const block = (name) => {
+    const i = screen.indexOf(`const ${name}:`);
+    assert.ok(i >= 0, `TvScreen.tsx has no ${name}`);
+    return screen.slice(i, screen.indexOf("\n};", i));
+  };
+  const entries = (name) => [...block(name).matchAll(/^\s+"?([\w-]+)"?: \([^)]*\) => <(\w+)/gm)].map((m) => [m[1], m[2]]);
+
+  const shows = entries("RENDER");
+  assert.deepEqual(shows.map(([k]) => k).sort(), Object.keys(R.TV_CONTENT).sort());
+  for (const [key, comp] of shows) {
+    const src = read(fileOf(comp));
+    assert.ok(/<ScreenHeader[\s/>]/.test(src), `${key} (${comp}) draws no ScreenHeader`);
+    assert.ok(/<(BookingBand|ExtendBand)[\s/>]/.test(src), `${key} (${comp}) draws no booking band`);
+  }
+
+  const slides = entries("INTERLUDE");
+  assert.ok(slides.length > 0);
+  for (const [key, comp] of slides) {
+    const src = read(fileOf(comp));
+    assert.ok(src.includes("<BetweenBands>"), `slide ${key} (${comp}) is not drawn in BetweenBands`);
+    assert.ok(!/<ScreenHeader[\s/>]/.test(src), `slide ${key} (${comp}) draws a header of its own`);
+  }
+});

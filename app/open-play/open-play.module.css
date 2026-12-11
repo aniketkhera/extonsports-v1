@@ -1,7 +1,14 @@
 /* Philadelphia Badminton's open play, the TV slide (OpenPlaySlide.tsx, 2026-12-08).
    Literal colours only (the site defaults to light; see tv-palette.ts). Every size is the
    1920x1080 design's pixels times --px, one 1080p pixel of the 16:9 box, so the slide
-   scales with BOX on any set. Nothing here animates: the slide's turn is Interlude.tsx. */
+   scales with BOX on any set. Nothing here animates: the slide's turn is Interlude.tsx.
+
+   FITTED BETWEEN THE TV'S BANDS (2026-12-10): the slide sits under the screen's header and
+   over its booking band (BetweenBands, ScreenChrome.tsx), so .body has 816 of these pixels
+   of height, not the 948 it had over the whole screen. The three rows are 330, 128 and the
+   rest (~328; were 386, 144, ~380), every type size a step smaller, the Zelle code 224
+   (was 246; ~3.4 px a module at 1080p). Measured at 1920x1080 and 1280x720: nothing
+   overflows its row. */
 
 .body {
   --px: calc(var(--vw) / 19.2);
@@ -17,7 +24,7 @@
 /* ── Row 1: the title on the left, the membership card on the right ── */
 .r1 {
   flex: none;
-  height: calc(386 * var(--px));
+  height: calc(330 * var(--px));
   display: grid;
   grid-template-columns: minmax(0, 1fr) calc(840 * var(--px));
   column-gap: calc(40 * var(--px));
@@ -28,8 +35,8 @@
 .pb {
   position: absolute;
   right: calc(40 * var(--px));
-  top: calc(30 * var(--px));
-  height: calc(236 * var(--px));
+  top: calc(22 * var(--px));
+  height: calc(200 * var(--px));
   width: auto;
 }
 .tags {
@@ -41,11 +48,11 @@
   align-items: center;
   font-family: var(--font-cond), "Arial Narrow", sans-serif;
   font-weight: 600;
-  font-size: calc(26 * var(--px));
+  font-size: calc(24 * var(--px));
   letter-spacing: 0.12em;
   text-transform: uppercase;
   line-height: 1;
-  padding: calc(9 * var(--px)) calc(16 * var(--px)) calc(8 * var(--px));
+  padding: calc(8 * var(--px)) calc(15 * var(--px)) calc(7 * var(--px));
   border-radius: calc(6 * var(--px));
 }
 .tagSolid {
@@ -57,10 +64,10 @@
   color: #ffbe97;
 }
 .title {
-  margin: calc(12 * var(--px)) 0 0;
+  margin: calc(8 * var(--px)) 0 0;
   font-family: var(--font-cond), "Arial Narrow", sans-serif;
   font-weight: 700;
-  font-size: calc(100 * var(--px));
+  font-size: calc(84 * var(--px));
   line-height: 0.92;
   letter-spacing: 0.01em;
   text-transform: uppercase;
@@ -73,13 +80,14 @@
   color: #f89b72;
 }
 .kicker {
-  margin: calc(10 * var(--px)) 0 0;
+  margin: calc(6 * var(--px)) 0 0;
   font-family: var(--font-cond), "Arial Narrow", sans-serif;
   font-weight: 600;
-  font-size: calc(44 * var(--px));
+  font-size: calc(38 * var(--px));
   letter-spacing: 0.06em;
   text-transform: uppercase;
   color: #ffffff;
+  line-height: 1.25;
 }
 .kicker b {
   font-weight: 600;
@@ -88,17 +96,17 @@
 .feats {
   display: flex;
   gap: calc(14 * var(--px));
-  margin-top: calc(18 * var(--px));
+  margin-top: calc(12 * var(--px));
 }
 .feat {
   display: flex;
   align-items: center;
   gap: 0.55em;
-  font-size: calc(25 * var(--px));
+  font-size: calc(23 * var(--px));
   font-weight: 600;
   color: #dde3ea;
   white-space: nowrap;
-  padding: calc(8 * var(--px)) calc(16 * var(--px));
+  padding: calc(6 * var(--px)) calc(15 * var(--px));
   background: #13202f;
   border: calc(2 * var(--px)) solid #2b3b4d;
   border-radius: calc(12 * var(--px));
@@ -114,7 +122,7 @@
 .card {
   position: relative;
   overflow: hidden;
-  padding: calc(16 * var(--px)) calc(30 * var(--px)) calc(14 * var(--px));
+  padding: calc(12 * var(--px)) calc(30 * var(--px)) calc(10 * var(--px));
   background: #13202f;
   border: calc(2 * var(--px)) solid #2b3b4d;
   border-radius: calc(18 * var(--px));
@@ -128,18 +136,19 @@
   color: #ffbe97;
 }
 .lbl {
-  font-size: calc(26 * var(--px));
+  font-size: calc(24 * var(--px));
+  line-height: 1.3;
 }
 .price {
   display: flex;
   align-items: center;
   gap: calc(26 * var(--px));
-  margin-top: calc(6 * var(--px));
+  margin-top: calc(2 * var(--px));
 }
 .was {
   font-family: var(--font-cond), "Arial Narrow", sans-serif;
   font-weight: 600;
-  font-size: calc(60 * var(--px));
+  font-size: calc(52 * var(--px));
   color: #9faab6;
   text-decoration: line-through;
   text-decoration-thickness: 0.08em;
@@ -147,13 +156,13 @@
 .now {
   font-family: var(--font-cond), "Arial Narrow", sans-serif;
   font-weight: 700;
-  font-size: calc(116 * var(--px));
+  font-size: calc(98 * var(--px));
   line-height: 0.9;
   color: #ffffff;
 }
 .disc {
-  width: calc(116 * var(--px));
-  height: calc(116 * var(--px));
+  width: calc(98 * var(--px));
+  height: calc(98 * var(--px));
   margin-left: auto;
   border-radius: 50%;
   background: #42b54d;
@@ -170,17 +179,17 @@
 }
 .discP {
   display: block;
-  font-size: calc(38 * var(--px));
+  font-size: calc(32 * var(--px));
 }
 .discS {
   display: block;
-  font-size: calc(16 * var(--px));
+  font-size: calc(13 * var(--px));
   font-weight: 600;
   letter-spacing: 0.01em;
 }
 .sub {
   margin: 0;
-  font-size: calc(29 * var(--px));
+  font-size: calc(26 * var(--px));
   font-weight: 500;
   line-height: 1.18;
   color: #dde3ea;
@@ -192,12 +201,12 @@
 .rule {
   border: 0;
   border-top: calc(2 * var(--px)) solid #2b3b4d;
-  margin: calc(12 * var(--px)) 0 calc(8 * var(--px));
+  margin: calc(8 * var(--px)) 0 calc(6 * var(--px));
 }
 .drop {
   font-family: var(--font-cond), "Arial Narrow", sans-serif;
   font-weight: 600;
-  font-size: calc(26 * var(--px));
+  font-size: calc(24 * var(--px));
   line-height: 1.15;
   letter-spacing: 0.1em;
   text-transform: uppercase;
@@ -224,9 +233,10 @@
   align-items: center;
   gap: 0.5em;
   margin-top: calc(2 * var(--px));
-  font-size: calc(27 * var(--px));
+  font-size: calc(25 * var(--px));
   font-weight: 700;
   color: #79ea92;
+  line-height: 1.3;
 }
 .save svg {
   flex: none;
@@ -237,8 +247,8 @@
 /* ── Row 2: the nights ── */
 .r2 {
   flex: none;
-  height: calc(144 * var(--px));
-  margin-top: calc(18 * var(--px));
+  height: calc(128 * var(--px));
+  margin-top: calc(14 * var(--px));
   display: grid;
   grid-template-columns: calc(250 * var(--px)) repeat(4, minmax(0, 1fr));
   gap: calc(16 * var(--px));
@@ -254,7 +264,7 @@
   border-radius: calc(14 * var(--px));
   font-family: var(--font-cond), "Arial Narrow", sans-serif;
   font-weight: 700;
-  font-size: calc(30 * var(--px));
+  font-size: calc(28 * var(--px));
   line-height: 1.05;
   letter-spacing: 0.06em;
   text-transform: uppercase;
@@ -263,7 +273,7 @@
   display: flex;
   flex-direction: column;
   justify-content: center;
-  padding: calc(12 * var(--px)) calc(22 * var(--px));
+  padding: calc(8 * var(--px)) calc(22 * var(--px));
   background: #13202f;
   border: calc(2 * var(--px)) solid #2b3b4d;
   border-radius: calc(14 * var(--px));
@@ -271,14 +281,15 @@
 .dayName {
   font-family: var(--font-cond), "Arial Narrow", sans-serif;
   font-weight: 700;
-  font-size: calc(34 * var(--px));
+  font-size: calc(30 * var(--px));
   letter-spacing: 0.08em;
   color: #ffbe97;
+  line-height: 1.15;
 }
 .dayTime {
   font-family: var(--font-cond), "Arial Narrow", sans-serif;
   font-weight: 500;
-  font-size: calc(36 * var(--px));
+  font-size: calc(32 * var(--px));
   line-height: 1.12;
   white-space: nowrap;
   color: #ffffff;
@@ -288,7 +299,7 @@
 .r3 {
   flex: 1;
   min-height: 0;
-  margin-top: calc(22 * var(--px));
+  margin-top: calc(16 * var(--px));
   display: grid;
   grid-template-columns: minmax(0, 1fr) calc(340 * var(--px)) calc(300 * var(--px));
   gap: calc(24 * var(--px));
@@ -298,7 +309,8 @@
 }
 .howLbl {
   font-size: calc(24 * var(--px));
-  margin-bottom: calc(8 * var(--px));
+  margin-bottom: calc(6 * var(--px));
+  line-height: 1.2;
 }
 .steps {
   display: grid;
@@ -307,7 +319,7 @@
 .step {
   display: grid;
   grid-template-columns: calc(74 * var(--px)) minmax(0, 1fr);
-  min-height: calc(92 * var(--px));
+  min-height: calc(88 * var(--px));
   overflow: hidden;
   background: #13202f;
   border: calc(2 * var(--px)) solid #2b3b4d;
@@ -321,7 +333,7 @@
   color: #0b1623;
   font-family: var(--font-cond), "Arial Narrow", sans-serif;
   font-weight: 700;
-  font-size: calc(46 * var(--px));
+  font-size: calc(44 * var(--px));
 }
 .stepX {
   display: flex;
@@ -329,7 +341,7 @@
   padding: calc(10 * var(--px)) calc(22 * var(--px));
   font-family: var(--font-cond), "Arial Narrow", sans-serif;
   font-weight: 600;
-  font-size: calc(27 * var(--px));
+  font-size: calc(26 * var(--px));
   line-height: 1.12;
   letter-spacing: 0.03em;
   text-transform: uppercase;
@@ -364,8 +376,8 @@
   display: flex;
   align-items: center;
   gap: 0.7em;
-  padding: calc(10 * var(--px)) calc(14 * var(--px));
-  font-size: calc(23 * var(--px));
+  padding: calc(8 * var(--px)) calc(12 * var(--px));
+  font-size: calc(22 * var(--px));
   font-weight: 600;
   line-height: 1.18;
   color: #dde3ea;
@@ -384,7 +396,7 @@
   flex-direction: column;
   align-items: center;
   justify-content: space-between;
-  padding: calc(12 * var(--px)) 0 calc(14 * var(--px));
+  padding: calc(10 * var(--px)) 0;
   border: calc(2 * var(--px)) solid #f89b72;
   border-radius: calc(16 * var(--px));
 }
@@ -396,6 +408,7 @@
   text-transform: uppercase;
   text-align: center;
   color: #ffbe97;
+  line-height: 1.2;
 }
 .qrCard {
   display: flex;
@@ -407,14 +420,14 @@
 }
 .qr {
   display: block;
-  width: calc(246 * var(--px));
-  height: calc(246 * var(--px));
+  width: calc(224 * var(--px));
+  height: calc(224 * var(--px));
 }
 .zelle {
   margin-top: calc(2 * var(--px));
   font-family: var(--font-body), system-ui, sans-serif;
   font-weight: 700;
-  font-size: calc(30 * var(--px));
+  font-size: calc(28 * var(--px));
   line-height: 1.2;
   letter-spacing: -0.01em;
   color: #6d1ed4;

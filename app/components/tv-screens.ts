@@ -167,9 +167,11 @@ export type Tv = {
    *  next (app/board/chime-pure.ts SPOKEN ANNOUNCEMENTS). Only a sport with recorded clips
    *  (ANNOUNCE_LANES), on its own sport board — tv-screens.test.mjs holds both. */
   announce?: readonly string[];
-  /** A slide that takes the whole screen in turns with what the set shows, 10 s each
-   *  (2026-12-08, app/components/Interlude.tsx). Absent = none. Two slides take turns
-   *  (2026-12-09): screen, first, second — 10 s each, a 30 s round (Aniket: "1, 2, 3, 1, 2, 3"). */
+  /** A slide that takes the screen in turns with what the set shows, 10 s each
+   *  (2026-12-08, app/components/Interlude.tsx); between the screen's header and booking
+   *  band, which stay up (2026-12-10, BetweenBands in ScreenChrome.tsx). Absent = none.
+   *  Two slides take turns (2026-12-09): screen, first, second — 10 s each, a 30 s round
+   *  (Aniket: "1, 2, 3, 1, 2, 3"). */
   interlude?: TvInterlude | readonly [TvInterlude, TvInterlude];
 };
 
@@ -193,8 +195,8 @@ export const TV_SCREENS = [
        the right. "court-board" puts it back to reception's picture. */
     shows: "board-and-promos",
     /* 2026-12-08, Aniket: "Put it up as a rotation 10sec on the vestibule TV also". Over
-       the whole screen as on the badminton and exit-door TVs; the promotions on the right
-       keep their own turns underneath.
+       the whole screen as on the badminton and exit-door TVs (between the header and the
+       band since 2026-12-10); the promotions on the right keep their own turns underneath.
        2026-12-09: the 2027 cricket league takes turns with it (Aniket, on the EPTCL slide's
        mock-ups for this TV, then "same 10 sec rotation"). */
     interlude: ["badminton-open-play", "eptcl"],
