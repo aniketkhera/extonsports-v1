@@ -1,0 +1,40 @@
+/* The /tcl hero's "Register your team" button glows (2026-12-10, Aniket: "for
+   extonsports.com/tcl at the hero we have a REGISTER here button.. glow it.").
+
+   As the TV slide's free T-shirt box does it (app/eptcl/eptcl-slide.module.css .tee): the
+   glow is a still shadow painted once on a layer of its own (::before), and only that
+   layer's OPACITY breathes, every 2.4 s. Nothing repaints while it runs, so it costs a
+   phone nothing; and the button itself (its colours, size, hover) is untouched. With
+   reduced motion asked for, the glow stays, still, at the middle of its range. */
+.glow {
+  position: relative;
+  isolation: isolate;
+}
+.glow::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  box-shadow:
+    0 0 18px 3px rgba(248, 155, 114, 0.75),
+    0 0 44px 10px rgba(248, 155, 114, 0.35);
+  opacity: 0.35;
+  animation: register-glow 2.4s ease-in-out infinite alternate;
+}
+
+@keyframes register-glow {
+  from {
+    opacity: 0.35;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .glow::before {
+    animation: none;
+    opacity: 0.7;
+  }
+}

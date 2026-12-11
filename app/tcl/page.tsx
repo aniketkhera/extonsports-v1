@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Nav from "../components/Nav";
 import Footer from "../components/Footer";
 import RegisterForm from "../eptcl/RegisterForm";
+import glow from "./register-glow.module.css";
 import PayWithTeam from "../eptcl/PayWithTeam";
 import DrawsGallery from "../eptcl/DrawsGallery";
 import ScoringSection from "../eptcl/ScoringSection";
@@ -159,7 +160,8 @@ export default function EptclPage() {
                 <b className="text-white whitespace-nowrap">March 20–21</b>.
               </p>
               <div className="flex flex-wrap gap-3 mt-7">
-                <a href="#register" className="inline-block bg-[var(--color-ember)] text-black hover:bg-[var(--color-ember-hi)] text-mono text-[0.75rem] transition-colors">
+                {/* Glows (2026-12-10, Aniket: "glow it"): register-glow.module.css. */}
+                <a href="#register" className={`${glow.glow} inline-block bg-[var(--color-ember)] text-black hover:bg-[var(--color-ember-hi)] text-mono text-[0.75rem] transition-colors`}>
                   <span className="inline-block px-6 py-3.5">Register your team</span>
                 </a>
                 <a href="#pay" className="inline-block border border-[var(--color-ember)]/60 hover:border-[var(--color-ember)] text-[var(--ember-ink)] text-mono text-[0.75rem] transition-colors">
