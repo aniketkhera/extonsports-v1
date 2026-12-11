@@ -1,36 +1,46 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { usePathname } from "next/navigation";
 import { WHATSAPP_CHANNEL_URL, WhatsAppIcon } from "./WhatsAppButton";
 import { BOOK_COURT_URL } from "../../lib/booking";
 import { bookingOpensLabel } from "../../lib/opening";
 
-// Floating WhatsApp bubble, rendered site-wide from the root layout.
-// It parks itself just above the sticky waitlist banner on pages that have
-// one (the home page), and drops to the normal bottom-right corner on pages
-// that don't (e.g. /privacy, /terms). The banner's height animates as it
-// collapses on scroll, so we recompute on scroll + resize.
+// Floating bubble (booking on phones, WhatsApp on desktop; see below), rendered site-wide
+// from SiteChrome. It parks 16px above whatever is pinned to the foot of the screen on pages
+// that have one, and drops to the normal bottom-right corner, 24px up, on pages that don't
+// (e.g. /privacy, /terms).
+//
+// What is pinned there is marked data-fab-park: since 2026-12-11 that is the home page's TCL
+// band (EptclBandDock.tsx), fixed to the foot of the screen at every width. Until that day it
+// was the mailing-list bar, found by id="waitlist"; the sign-up is now an ordinary section
+// that keeps the id for its #waitlist links, so the id must not move the bubble any more.
+//
+// Recomputed when the route changes (the bubble outlives a client-side navigation and the
+// dock does not), on resize, and whenever the dock's own height changes (its title re-wraps
+// when the webfont arrives or the text is enlarged). Scrolling no longer changes anything:
+// the old bar folded on scroll, the band does not.
 export default function WhatsAppFab() {
+  const pathname = usePathname();
   const [bottom, setBottom] = useState(24);
 
   useEffect(() => {
+    // The dock is position:fixed, so offsetParent is always null and can't be a visibility
+    // check; its presence is the signal, and offsetHeight is still its live height.
+    const dock = document.querySelector<HTMLElement>("[data-fab-park]");
     const compute = () => {
-      // The waitlist banner is position:fixed and only exists in the DOM on
-      // pages that render it (the home page), so its presence alone is the
-      // signal. (offsetParent is always null for fixed elements, so it can't
-      // be used as a visibility check here.)
-      const banner = document.getElementById("waitlist");
-      const next = banner ? banner.offsetHeight + 16 : 24;
+      const next = dock?.isConnected ? dock.offsetHeight + 16 : 24;
       setBottom((prev) => (prev === next ? prev : next));
     };
     compute();
-    window.addEventListener("scroll", compute, { passive: true });
     window.addEventListener("resize", compute);
+    const ro = dock ? new ResizeObserver(compute) : null;
+    if (dock) ro?.observe(dock);
     return () => {
-      window.removeEventListener("scroll", compute);
       window.removeEventListener("resize", compute);
+      ro?.disconnect();
     };
-  }, []);
+  }, [pathname]);
 
   /* ⚠️ ON A PHONE THIS BUBBLE IS NOW BOOKING, NOT WHATSAPP (2026-10-02).
      The bubble is the only persistent control a phone has, and booking is the

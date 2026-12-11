@@ -1,4 +1,6 @@
-// POST /api/waitlist: the footer bar's "Join our mailing list".
+// POST /api/waitlist: the home page's "Join our mailing list" (app/components/CtaBanner.tsx).
+// It was a bar fixed to the foot of the screen until 2026-12-11, hence "footer" in the names
+// here and in the notice's source; since then it is an ordinary section above the footer.
 //
 // mailer-admin's subscribe route does all the work, unedited (dedupe, resubscribe, welcome,
 // tags/UTM/geo, honeypot, per-IP limit). Since 2026-10-21 it runs inside

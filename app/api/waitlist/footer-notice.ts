@@ -1,5 +1,6 @@
-/* The footer bar's "Join our mailing list" with Exton's new staff notice, and mailer-admin
-   otherwise exactly as it was.
+/* The home page's "Join our mailing list" (the "footer bar", fixed to the foot of the screen,
+   until 2026-12-11; a section above the footer since, CtaBanner.tsx) with Exton's new staff
+   notice, and mailer-admin otherwise exactly as it was.
    ──────────────────────────────────────────────────────────────────────────────────
    Aniket, 2026-10-21: the footer's signups get the same new notice as the My bookings
    popup (lib/signup-notice.ts), for Exton only, without changing mailer-admin.

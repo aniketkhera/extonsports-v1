@@ -1,5 +1,6 @@
 /* The real Resend send and database count behind Exton's signup notice (lib/signup-notice.ts),
-   for the two routes that send it: the My bookings popup and the footer bar (2026-10-21).
+   for the routes that send it: the My bookings popup and the home page's mailing-list section
+   (2026-10-21; then a bar fixed to the foot of the screen, a section since 2026-12-11).
    ──────────────────────────────────────────────────────────────────────────────────
    Why not mailer-admin's sendOne: it sends html only. The notice also carries a plain-text
    part (better for deliverability, and for anyone reading mail as text), so this is

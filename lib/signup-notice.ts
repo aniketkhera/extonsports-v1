@@ -11,8 +11,9 @@
      - the My bookings popup's mailing-list box (app/api/mailing-list-optin),
      - the waiver signing link's mailing-list box (app/api/mailing-list-optin/server,
        2026-11-15): the platform signs the waiver and calls this site, server to server, and
-     - the footer bar (app/api/waitlist, footer-notice.ts), which keeps mailer-admin's
-       subscribe route and only swaps its plain notice for this one.
+     - the home page's mailing-list section, source 'footer' (app/api/waitlist,
+       footer-notice.ts; it was a bar fixed to the foot of the screen until 2026-12-11),
+       which keeps mailer-admin's subscribe route and only swaps its plain notice for this one.
 
    Honest about the welcome: the sentence says the welcome email "has gone out" only when
    the route knows it was sent. Off says off, failed says it did not go out, and not knowing
@@ -68,7 +69,7 @@ export type NoticeInput = {
   /** When they signed up. Printed on Exton's clock. */
   at: Date
   geo?: NoticeGeo | null
-  /** The footer bar asks for a name; the popup does not. */
+  /** The home page's mailing-list section ('footer') asks for a name; the popup does not. */
   name?: string | null
   /** The footer's UTM and referrer. Ignored for the popup and the waiver, which have none. */
   acquisition?: NoticeAcquisition | null
