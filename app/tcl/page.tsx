@@ -8,6 +8,7 @@ import DrawsGallery from "../eptcl/DrawsGallery";
 import ScoringSection from "../eptcl/ScoringSection";
 import FeatureIconSvg from "../eptcl/FeatureIcons";
 import FlyerVideoSection from "./FlyerVideoSection";
+import VenueGallery from "./VenueGallery";
 import {
   EPTCL_DEADLINE_LABEL, EPTCL_FACTS, EPTCL_FEE_DOLLARS, EPTCL_MAX_MATCHES, EPTCL_MIN_MATCHES, EPTCL_NAME, EPTCL_PATH, EPTCL_TEAMS,
   registrationOpen,
@@ -181,6 +182,7 @@ export default function EptclPage() {
                  outlined buttons in the site's mono caps, full-strength text, ember on hover. */}
               <nav aria-label="On this page" className="flex flex-wrap gap-2.5 mt-6">
                 {[
+                  ["#venue", "Venue"],
                   ["#flyer", "Flyer & video"],
                   ["#draws", "The draws"],
                   ["#scoring", "Live scoring"],
@@ -296,11 +298,27 @@ export default function EptclPage() {
           </div>
         </section>
 
+        {/* ── The venue (2026-12-11, Aniket: "See if you can do a collage of these and put it
+           up extonsports.com/tcl page as the venue pics"): his eight photos of the lanes as a
+           mosaic, each opening larger (VenueGallery.tsx, venue-photos.ts). Here, straight after
+           the league's facts, so a captain deciding whether to enter sees where the matches
+           are played before the share materials and the draws; first in "On this page" to
+           match. "Used together as one field": Aniket, 10 Dec ("for tcl, we will use all 3
+           lanes together, so no individual lanes"). ──────────────── */}
+        <section id="venue" className="scroll-mt-24 mx-auto max-w-[1180px] px-5 sm:px-8 pb-16" aria-labelledby="tcl-venue">
+          <Label>Where you&rsquo;ll play</Label>
+          <H2 id="tcl-venue">The venue</H2>
+          <p className="text-white/70 text-[1rem] mt-3 max-w-[720px]">
+            Every match is played on the indoor cricket turf at Exton Sports Center: the three netted
+            lanes you see here, used together as one field for the league.
+          </p>
+          <VenueGallery />
+        </section>
+
         {/* ── Flyer & video (2026-12-10, Aniket: "put the video and flyer on extonsports.com/tcl
-           (put up links to download or see there)"): FlyerVideoSection.tsx. Here, straight
-           after the facts the flyer repeats and before the draws, so a visitor who has read
-           what the league is finds the things to share it with next; first in "On this page"
-           to match. ─────────────────────────────────────────────── */}
+           (put up links to download or see there)"): FlyerVideoSection.tsx. Here, after the
+           facts the flyer repeats and the venue, and before the draws, so a visitor who has
+           read what the league is finds the things to share it with next. ──── */}
         <FlyerVideoSection />
 
         {/* ── The draws ───────────────────────────────────────── */}
