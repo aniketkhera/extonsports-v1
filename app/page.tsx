@@ -26,27 +26,32 @@ export const metadata: Metadata = {
 export const revalidate = 3600
 
 export default function Home() {
-  // The EPTCL 2027 band, while registration is open (EptclBand.tsx): it takes the nav's
-  // clearance, so the hero drops its own. Pinned under the nav on phones.
+  // The EPTCL 2027 band, while registration is open (EptclBand.tsx). Since 2026-12-11 it is
+  // pinned to the foot of the screen at every width, where the mailing-list bar used to be,
+  // and .eptcl-band-room pads the page's foot by exactly its height (globals.css), so the
+  // footer ends above it; below md it also gives the footer room at its foot for the booking
+  // bubble parked above the band. No band, no class, no padding: nothing is left reserved,
+  // except that below md the footer always keeps room for the bubble (.home-root).
   const band = eptclBandShowing();
   return (
-    <div className="relative pb-[320px] sm:pb-[200px] md:pb-[90px]">
+    <div className={band ? "relative home-root eptcl-band-room" : "relative home-root"}>
       <Nav />
-      {/* Outside <main> since 2026-12-10: on phones the band is sticky under the nav, and a
-          sticky element only stays up while its parent is on screen. Inside <main> it would
-          have scrolled away with main's end as the footer came up. Its own <aside>
-          (EptclBandDock) keeps it in a landmark. */}
-      {band && <EptclBand />}
       <main>
-        <Hero clearNav={!band} />
+        <Hero />
         <TrustStrip />
         <Sports />
         <About />
+        {/* The mailing-list sign-up (id="waitlist"): an ordinary section since 2026-12-11,
+            the last one before the footer. Until then it was a bar fixed to the foot of the
+            screen, rendered outside <main>; CtaBanner.tsx has the history. */}
+        <CtaBanner />
       </main>
       <Footer />
-      {/* CtaBanner is position:fixed — rendered outside main so it
-          doesn't leave a gap in the document flow */}
-      <CtaBanner />
+      {/* The band is position:fixed (globals.css, .eptcl-band-dock), so where it sits in the
+          markup changes nothing on screen; it comes LAST so that a keyboard or a screen reader
+          meets the page's own content and footer first and the announcement after them. Its
+          own <aside> (EptclBandDock) keeps it in a landmark outside <main>. */}
+      {band && <EptclBand />}
     </div>
   );
 }

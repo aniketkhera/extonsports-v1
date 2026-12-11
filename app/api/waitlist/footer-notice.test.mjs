@@ -1,5 +1,6 @@
-/* The footer bar's "Join our mailing list" (POST /api/waitlist) sends the new staff
-   notice, 2026-10-21 (app/api/waitlist/footer-notice.ts, wired by route.ts beside it).
+/* The home page's "Join our mailing list" (POST /api/waitlist; the footer bar until
+   2026-12-11) sends the new staff notice, 2026-10-21 (app/api/waitlist/footer-notice.ts,
+   wired by route.ts beside it).
    ──────────────────────────────────────────────────────────────────────────────
    Run:  npm test   (node:test on the .ts sources; see app/board/board-lib.test.mjs for
    why this repo has no test runner)

@@ -49,10 +49,12 @@ html { scroll-behavior: smooth; }
 
    clip, where the browser has it (Chrome 90, Safari 16), since 2026-12-10: `hidden` made
    the wrapper a scroll container of its own, one that never scrolls, so position:sticky
-   inside it (the home page's EPTCL band on phones, .eptcl-band-dock) never stuck. clip cuts
-   the sideways overflow the same way without being a scroll container. flow-root keeps the
-   block formatting context `hidden` used to give, so margins collapse exactly as before.
-   Older browsers keep `hidden`, and the band there simply scrolls away. */
+   inside it (then the home page's EPTCL band on phones, .eptcl-band-dock) never stuck. clip
+   cuts the sideways overflow the same way without being a scroll container. flow-root keeps
+   the block formatting context `hidden` used to give, so margins collapse exactly as before.
+   Older browsers keep `hidden`. The band itself is fixed to the foot of the screen since
+   2026-12-11 and no longer needs this; it stays because it costs nothing and the next sticky
+   element inside the page would need it. */
 .page-clip-x { overflow-x: hidden; }
 @supports (overflow-x: clip) {
   .page-clip-x { overflow-x: clip; display: flow-root; }
@@ -819,25 +821,76 @@ html { scroll-behavior: smooth; }
   .eptcl-band-sweep { opacity: 0; }
 }
 
-/* PINNED UNDER THE NAV ON PHONES (2026-12-10, Aniket on his Android: "keep that pinned to
-   the top on the mobile"). Below md (Tailwind's 48rem, the breakpoint the nav and the
-   booking bubble already switch at) the band's wrapper, .eptcl-band-dock (EptclBandDock.tsx),
-   is position:sticky at top:64px, the nav's height (Nav.tsx sets it to 64px at every width,
-   and the phone's two-line title fits inside it; measured 320 to 767). Sticky and not fixed:
-   the band keeps its place in the flow, so nothing has to reserve its height, the hero
-   stays where it was, and at scroll 0 the page is pixel-for-pixel what it was. It sits
-   between the waitlist bar (z-40) and the nav (z-50), the nav has no menu or drawer below lg,
-   and the top-of-screen band never meets the bottom-of-screen bar and bubble.
-   Sticky needs a scroll container that actually scrolls: the page's overflow-x wrapper is
-   .page-clip-x (clip, not hidden) for this reason; see below.
+/* PINNED TO THE BOTTOM OF THE SCREEN, AT EVERY WIDTH (2026-12-11, Aniket: "unpin the bottom
+   band with "Join our mailing list" ... Instead, repace that space with "Introducing TCL .."
+   band at the bottom of the page. Keep that pinned. Both on the laptopn and mobile
+   browsers."). The band's wrapper, .eptcl-band-dock (EptclBandDock.tsx), is fixed to the
+   foot of the viewport where the mailing-list bar was fixed until that day (CtaBanner.tsx,
+   now an ordinary section above the footer), on the bar's old layer, z-40: under the nav
+   and the booking / WhatsApp bubble (both z-50), over the page. The shadow is cast upward so
+   the band separates from whatever scrolls behind it, in either theme.
 
-   Anchor jumps (#sports, #about, #top, #careers, from the footer's links or a shared link)
-   land below nav + band: while the band is on the page, phones get scroll-padding of the
-   nav plus the band's measured height (--eptcl-band-h, set by EptclBandDock; 104px, a little
-   over its tallest phone height, until that has run). Desktop: unchanged, the band scrolls
-   away with the page as before. */
-.eptcl-band-dock { margin-top: 64px; }
+   This replaces the 10 Dec rules (sticky at top:64px below md, with a 64px margin-top above
+   it on every width and scroll-padding-top of nav plus band for anchor jumps). Nothing of the
+   band is at the top now: the hero takes the nav's clearance itself again, and anchor jumps
+   land as they did before 10 Dec, the sections' own top padding keeping their text clear of
+   the nav (the site has no scroll-padding-top of its own).
+
+   .eptcl-band-room, on the home page's wrapper only while the band shows (app/page.tsx):
+   bottom padding of exactly the band's height (--eptcl-band-h, measured by
+   EptclBandDock), so at the end of the page the footer's last line sits above the band's
+   top edge, never behind it. Before that measurement runs (first paint, or no JS), a
+   fallback a little over the band's tallest in that range (measured 11 Dec: 81.75px below
+   sm, 67px from 375; 101.5px sm to md; up to 116px from 768 to about 885, where the facts
+   line wraps, and 101.5 to 102.2px from 900; 67px on a short screen, below). When
+   registration closes the band and the class go together, and the page has no bottom
+   padding at all.
+   scroll-padding-bottom does the same for keyboard focus and find-in-page: whatever the
+   browser scrolls into view near the foot of the screen stops above the band, not behind
+   it (WCAG 2.4.11, focus not obscured).
+
+   Below md the booking bubble (WhatsAppFab.tsx, 82px) parks 16px above the band, so at the
+   end of the page it sat over the footer's last line ("© 2026 Exton Sports Center · All
+   rights reserved"), with nothing left to scroll (review, 11 Dec). While the band shows, the
+   footer gets 98px more at its foot on those widths, the bubble's 82 and its 16px gap, so
+   the bubble ends over the footer's own ground and the line ends above it. In the footer,
+   not the wrapper: the wrapper's padding shows the page ground, which is not the footer's.
+   With no band (registration closed) the bubble drops to 24px and would cover the same line,
+   so the home page's footer keeps 106px there (82 + 24) whether or not the band shows
+   (.home-root, always on the wrapper; recheck, 11 Dec). origin/master never hit this because
+   its fixed mailing-list bar was always on the page.
+
+   A SHORT SCREEN (500px or less, i.e. a phone held sideways, 360 to 430px tall) gets the
+   phone band at any width: 8px of padding, the 40px crest and no facts line, through hook
+   classes on EptclBand.tsx's elements (these rules are unlayered, so they beat the Tailwind
+   utilities). At full size it was 101.5 to 115px tall there, and with the 64px nav covered
+   39 to 46% of the screen (review, 11 Dec). Last, so it wins over the width rules. */
+.eptcl-band-dock {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 40;
+  box-shadow: 0 -8px 24px rgba(10, 16, 25, 0.28);
+}
+.eptcl-band-room { padding-bottom: var(--eptcl-band-h, 84px); }
+html:has(.eptcl-band-dock) { scroll-padding-bottom: var(--eptcl-band-h, 84px); }
 @media (width < 48rem) {
-  .eptcl-band-dock { position: sticky; top: 64px; z-index: 45; }
-  html:has(.eptcl-band-dock) { scroll-padding-top: calc(64px + var(--eptcl-band-h, 104px)); }
+  .home-root > footer { padding-bottom: 106px; }
+  .home-root.eptcl-band-room > footer { padding-bottom: 98px; }
+}
+@media (width >= 40rem) {
+  .eptcl-band-room { padding-bottom: var(--eptcl-band-h, 104px); }
+  html:has(.eptcl-band-dock) { scroll-padding-bottom: var(--eptcl-band-h, 104px); }
+}
+@media (width >= 48rem) {
+  .eptcl-band-room { padding-bottom: var(--eptcl-band-h, 118px); }
+  html:has(.eptcl-band-dock) { scroll-padding-bottom: var(--eptcl-band-h, 118px); }
+}
+@media (height <= 500px) {
+  .eptcl-band-row { padding-top: 0.5rem; padding-bottom: 0.5rem; }
+  .eptcl-band-crest { width: 40px; }
+  .eptcl-band-facts { display: none; }
+  .eptcl-band-room { padding-bottom: var(--eptcl-band-h, 84px); }
+  html:has(.eptcl-band-dock) { scroll-padding-bottom: var(--eptcl-band-h, 84px); }
 }

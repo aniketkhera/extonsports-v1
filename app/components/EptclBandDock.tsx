@@ -2,14 +2,19 @@
 
 import { useEffect, useRef, type ReactNode } from "react";
 
-/* The EPTCL band's wrapper (EptclBand.tsx). Two jobs, both for phones, where it is sticky
-   under the nav (globals.css, .eptcl-band-dock):
+/* The EPTCL band's wrapper (EptclBand.tsx). Since 2026-12-11 the band is pinned to the
+   bottom of the screen at every width (globals.css, .eptcl-band-dock), and this is the
+   fixed element. Three jobs:
 
-   - It is the sticky element, and it is an <aside> because the band sits outside <main>
-     (app/page.tsx says why) and should still be in a landmark.
-   - It publishes the band's real height as --eptcl-band-h on <html>, which the phone
-     scroll-padding uses so an anchor jump lands below nav + band. Measured, not assumed:
-     the title wraps to two lines at 390 and three at 320, and further with larger text.
+   - It is an <aside aria-label="Announcement">: the band sits outside <main>, after the
+     footer in the page's order (app/page.tsx says why), and should still be in a landmark.
+   - It carries data-fab-park, the marker WhatsAppFab.tsx looks for to park the bubble just
+     above it. (Until 11 Dec the bubble keyed on id="waitlist", the fixed mailing-list bar;
+     that id now belongs to an ordinary section, which must not move the bubble.)
+   - It publishes the band's real height as --eptcl-band-h on <html>. The home page's bottom
+     reserve (.eptcl-band-room) and the bottom scroll-padding use it, so the footer's last
+     line and anything scrolled into view stop above the band. Measured, not assumed: the
+     title wraps to two lines at 390 and three at 320, and further with larger text.
      Removed again if the band goes (registration closes, or a client-side navigation). */
 export default function EptclBandDock({ children }: { children: ReactNode }) {
   const ref = useRef<HTMLElement>(null);
@@ -17,7 +22,8 @@ export default function EptclBandDock({ children }: { children: ReactNode }) {
     const el = ref.current;
     if (!el) return;
     const root = document.documentElement;
-    const publish = () => root.style.setProperty("--eptcl-band-h", `${el.getBoundingClientRect().height}px`);
+    // Rounded UP: a reserve a fraction short would leave the footer's last pixel under the band.
+    const publish = () => root.style.setProperty("--eptcl-band-h", `${Math.ceil(el.getBoundingClientRect().height)}px`);
     publish();
     const ro = new ResizeObserver(publish);
     ro.observe(el);
@@ -27,7 +33,7 @@ export default function EptclBandDock({ children }: { children: ReactNode }) {
     };
   }, []);
   return (
-    <aside ref={ref} aria-label="Announcement" className="eptcl-band-dock">
+    <aside ref={ref} aria-label="Announcement" className="eptcl-band-dock" data-fab-park="">
       {children}
     </aside>
   );
