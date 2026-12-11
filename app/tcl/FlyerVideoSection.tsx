@@ -14,11 +14,16 @@
      the ratio of their widths at equal height), and the pair is capped so that height never
      passes the viewport (flyer-video.module.css). Stacked on a phone.
 
+   - Beside each download, a Share button (ShareButton.tsx; Aniket, 10 Dec: "with the download
+     buttons for flyer and video, can we also add SHARE buttons on the website?"): on a phone
+     it shares the file itself, the video or the flyer as the PNG, through the share sheet.
+
    The sizes in the buttons are the files' own, in bytes; lib/tcl-downloads.test.mjs checks
    them against public/tcl/, so a new cut of either file that changes its size fails `npm
    test` until the number here is updated. */
 
 import css from "./flyer-video.module.css";
+import ShareButton from "./ShareButton";
 
 const VIDEO = { href: "/tcl/video.mp4", bytes: 6_773_045 } as const;
 const FLYER_PDF = { href: "/tcl/flyer.pdf", bytes: 1_336_136 } as const;
@@ -61,9 +66,12 @@ export default function FlyerVideoSection() {
             <source src={VIDEO.href} type="video/mp4" />
           </video>
           <figcaption className="mt-4 flex flex-col items-center md:items-start gap-2">
-            <a href={VIDEO.href} download="tcl-2027-video.mp4" className={FILLED}>
-              <span className="inline-block px-5 py-3">Download the video (MP4)</span>
-            </a>
+            <span className="flex flex-wrap justify-center md:justify-start gap-2.5">
+              <a href={VIDEO.href} download="tcl-2027-video.mp4" className={FILLED}>
+                <span className="inline-block px-5 py-3">Download the video (MP4)</span>
+              </a>
+              <ShareButton label="Share the video" href={VIDEO.href} fileName="TCL-Winter-2027-video.mp4" type="video/mp4" className={OUTLINED} />
+            </span>
             <span className="text-mono text-[0.58rem] text-white/55">30 s · portrait · {size(VIDEO.bytes)}</span>
           </figcaption>
         </figure>
@@ -95,6 +103,7 @@ export default function FlyerVideoSection() {
               <a href={FLYER_PNG.href} target="_blank" rel="noopener" className={OUTLINED}>
                 <span className="inline-block px-5 py-3">Flyer image (PNG)</span>
               </a>
+              <ShareButton label="Share the flyer" href={FLYER_PNG.href} fileName="TCL-Winter-2027-flyer.png" type="image/png" className={OUTLINED} />
             </span>
             <span className="text-mono text-[0.58rem] text-white/55">
               PDF {size(FLYER_PDF.bytes)} · PNG {size(FLYER_PNG.bytes)} · tap the flyer to open the PDF
