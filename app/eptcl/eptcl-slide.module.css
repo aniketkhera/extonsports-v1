@@ -1,7 +1,8 @@
 /* The 2027 cricket league's TV slide (EptclSlide.tsx, 2026-12-09), mock-up A.
    Literal colours only (the site defaults to light; see tv-palette.ts). Every size is the
    1920x1080 design's pixels times --px, one 1080p pixel of the 16:9 box, so the slide
-   scales with BOX on any set. Nothing here animates: the slide's turn is Interlude.tsx. */
+   scales with BOX on any set. Only the free T-shirt box animates (.tee, at the end); the
+   slide's turn is Interlude.tsx. */
 
 .glow {
   position: absolute;
@@ -251,4 +252,65 @@
 }
 .url span {
   color: #f89b72;
+}
+
+/* ── The free T-shirt box glows (2026-12-10, Aniket: "on the tvs, glow this, or use some
+   animation for this") ──
+   As the cricket TV's birthday box does it (reception/birthday.module.css): the glow is a
+   still shadow painted once on a layer of its own (::before), and only that layer's OPACITY
+   breathes; the shirt icon wiggles by TRANSFORM. Those are the two properties the VIZIO and
+   Fire TV browsers run without repainting (the rule in exit.module.css: no animated
+   shadow, filter, colour or size). Keyframes hold no var(), so nothing is resolved again
+   while they run. The wiggle rests most of each cycle, so the box draws the eye without
+   twitching for the whole 9 s the slide is up. */
+.tee {
+  position: relative;
+  border-color: #f89b72;
+}
+.tee::before {
+  content: "";
+  position: absolute;
+  /* The containing block is the padding box, so reach out over the border: 7.5 on top. */
+  inset: calc(-7.5 * var(--px)) calc(-3 * var(--px)) calc(-3 * var(--px));
+  box-shadow:
+    0 0 calc(38 * var(--px)) calc(6 * var(--px)) rgba(248, 155, 114, 0.7),
+    inset 0 0 calc(30 * var(--px)) rgba(248, 155, 114, 0.35);
+  opacity: 0.25;
+  animation: tee-glow 2.4s ease-in-out infinite alternate;
+  pointer-events: none;
+}
+.tee .v {
+  text-shadow: 0 0 calc(20 * var(--px)) rgba(248, 155, 114, 0.6);
+}
+.tee .k svg {
+  transform-origin: 50% 70%;
+  animation: tee-wiggle 3.2s ease-in-out infinite;
+}
+
+@keyframes tee-glow {
+  from {
+    opacity: 0.25;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes tee-wiggle {
+  0%,
+  62%,
+  100% {
+    transform: scale(1) rotate(0deg);
+  }
+  70% {
+    transform: scale(1.25) rotate(-10deg);
+  }
+  78% {
+    transform: scale(1.25) rotate(10deg);
+  }
+  86% {
+    transform: scale(1.1) rotate(-4deg);
+  }
+  93% {
+    transform: scale(1) rotate(0deg);
+  }
 }
