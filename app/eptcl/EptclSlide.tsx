@@ -1,6 +1,6 @@
 import { ScreenHeader } from "../components/ScreenChrome";
 import { BG, INK, BOX } from "../components/tv-palette";
-import { EPTCL_DEADLINE_MS, EPTCL_MAX_MATCHES, EPTCL_MIN_MATCHES, EPTCL_TEAMS } from "@/lib/eptcl";
+import { EPTCL_DEADLINE_MS, EPTCL_FEE_DOLLARS, EPTCL_MAX_MATCHES, EPTCL_MIN_MATCHES, EPTCL_TEAMS } from "@/lib/eptcl";
 import UntilDeadline from "./UntilDeadline";
 import s from "./eptcl-slide.module.css";
 
@@ -107,7 +107,7 @@ export default function EptclSlide() {
 
           <div className={s.reg}>
             <div className={s.lbl}>Entry fee</div>
-            <div className={s.amt}>$800</div>
+            <div className={s.amt}>{`$${EPTCL_FEE_DOLLARS}`}</div>
             <div className={s.per}>per team</div>
             <div className={s.rule} />
             <div className={s.dl}>

@@ -30,7 +30,7 @@ export const EPTCL_PATH = '/tcl'
 export const EPTCL_NAME = 'Exton Premier Tennis Cricket League 2027'
 export const EPTCL_SHORT = 'EPTCL 2027'
 
-export const EPTCL_FEE_DOLLARS = 800
+export const EPTCL_FEE_DOLLARS = 600
 export const EPTCL_TEAMS = 20
 /** From the draw (schedule sheet, 9 Dec): every seed plays 8 group matches, and every finishing
  *  place goes into exactly one first knockout round (Cup/Plate QF, Bowl SF) — so at least 9.
@@ -141,7 +141,7 @@ export function payNote(team?: string): string {
  * The prefilled CARD link (Aniket, 9 Dec: "have a link to pay via stripe"): the club's pay
  * page with card chosen, which hands over to Stripe Checkout (card, Apple Pay, Google Pay;
  * no fee). With a registration: the team in the note, and the contact's name and email
- * filled in. Without: $800 and a note to finish with the team name.
+ * filled in. Without: the fee and a note to finish with the team name.
  */
 export function eptclPayUrl(r?: { team: string; name?: string; email?: string }): string {
   const q = new URLSearchParams({ amount: String(EPTCL_FEE_DOLLARS), note: payNote(r?.team), method: 'card' })
