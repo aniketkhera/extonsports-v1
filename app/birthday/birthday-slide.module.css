@@ -1,0 +1,104 @@
+/* The birthday TV slide (BirthdaySlide.tsx, 2026-12-11). Literal colours only (the site
+   defaults to light; tv-palette.ts); every size is the 1920x1080 design's pixels times --px,
+   one 1080p pixel of the 16:9 box, so it scales with the box on any set. The gold is the
+   13 Nov greeting's (reception/birthday.module.css). Only the glow layer's OPACITY moves. */
+
+.glow {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(46% 60% at 50% 46%, rgba(255, 201, 74, 0.18), transparent 72%),
+    radial-gradient(30% 40% at 6% 100%, rgba(248, 155, 114, 0.12), transparent 70%),
+    radial-gradient(30% 40% at 94% 0%, rgba(212, 227, 58, 0.08), transparent 70%);
+}
+
+.confetti {
+  --px: calc(var(--vw) / 19.2);
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.confetti span {
+  position: absolute;
+  width: calc(26 * var(--px));
+  height: calc(11 * var(--px));
+  border-radius: calc(3 * var(--px));
+  opacity: 0.85;
+}
+
+.body {
+  --px: calc(var(--vw) / 19.2);
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: calc(40 * var(--px));
+  font-family: var(--font-cond), sans-serif;
+  text-transform: uppercase;
+  color: #ffffff;
+}
+
+.box {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: calc(10 * var(--px));
+  padding: calc(42 * var(--px)) calc(110 * var(--px)) calc(50 * var(--px));
+  border: calc(4 * var(--px)) solid #ffc94a;
+  border-radius: calc(28 * var(--px));
+  background: rgba(255, 201, 74, 0.07);
+  box-shadow: 0 0 calc(40 * var(--px)) rgba(255, 201, 74, 0.4), inset 0 0 calc(36 * var(--px)) rgba(255, 201, 74, 0.16);
+}
+/* The glow breathes on a layer of its own: only its opacity moves. */
+.box::before {
+  content: "";
+  position: absolute;
+  inset: calc(-4 * var(--px));
+  border-radius: inherit;
+  box-shadow: 0 0 calc(70 * var(--px)) calc(8 * var(--px)) rgba(255, 201, 74, 0.8), inset 0 0 calc(60 * var(--px)) rgba(255, 201, 74, 0.32);
+  opacity: 0.25;
+  animation: birthday-slide-glow 2.4s ease-in-out infinite alternate;
+  pointer-events: none;
+}
+@keyframes birthday-slide-glow {
+  from { opacity: 0.25; }
+  to { opacity: 1; }
+}
+
+.happy {
+  display: flex;
+  align-items: center;
+  gap: calc(34 * var(--px));
+  font-weight: 600;
+  font-size: calc(132 * var(--px));
+  line-height: 1;
+  letter-spacing: 0.06em;
+  color: #ffc94a;
+  text-shadow: 0 0 calc(30 * var(--px)) rgba(255, 201, 74, 0.55);
+  white-space: nowrap;
+}
+.ball {
+  height: calc(92 * var(--px));
+  width: auto;
+  max-width: none;
+}
+.name {
+  font-weight: 700;
+  font-size: calc(250 * var(--px));
+  line-height: 0.95;
+  letter-spacing: 0.02em;
+  color: #ffffff;
+  text-shadow: 0 0 calc(40 * var(--px)) rgba(255, 255, 255, 0.25);
+  white-space: nowrap;
+}
+.from {
+  font-weight: 500;
+  font-size: calc(48 * var(--px));
+  letter-spacing: 0.16em;
+  color: #ffbe97;
+}

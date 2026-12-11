@@ -139,7 +139,10 @@ export type TvInterlude =
   /** Philadelphia Badminton's open play: app/open-play/OpenPlaySlide.tsx. */
   | "badminton-open-play"
   /** The 2027 cricket league (2026-12-09): app/eptcl/EptclSlide.tsx. */
-  | "eptcl";
+  | "eptcl"
+  /** A birthday greeting, one evening (2026-12-11): app/birthday/BirthdaySlide.tsx. It hides
+   *  itself at midnight; take its line out in the follow-up. */
+  | "birthday";
 
 export type Tv = {
   /** The name the set is paired under in tv-keeper (tvs.json `name`). */
@@ -171,8 +174,12 @@ export type Tv = {
    *  (2026-12-08, app/components/Interlude.tsx); between the screen's header and booking
    *  band, which stay up (2026-12-10, BetweenBands in ScreenChrome.tsx). Absent = none.
    *  Two slides take turns (2026-12-09): screen, first, second — 10 s each, a 30 s round
-   *  (Aniket: "1, 2, 3, 1, 2, 3"). */
-  interlude?: TvInterlude | readonly [TvInterlude, TvInterlude];
+   *  (Aniket: "1, 2, 3, 1, 2, 3"). Three take turns the same way (2026-12-11, the birthday
+   *  slide on the exit-door TV beside its two): screen, first, second, third, a 40 s round. */
+  interlude?:
+    | TvInterlude
+    | readonly [TvInterlude, TvInterlude]
+    | readonly [TvInterlude, TvInterlude, TvInterlude];
 };
 
 export const TV_SCREENS = [
@@ -217,8 +224,11 @@ export const TV_SCREENS = [
     /* 2026-12-08, Aniket: "put them up on the badminton and outside TVs as new slides -
        10 seconds per slide". Delete the line to take it down.
        2026-12-09, Aniket: "put that on the outside tv too as a page, sale [same] 10 sec
-       rotation": the cricket league's slide takes turns with open play. */
-    interlude: ["badminton-open-play", "eptcl"],
+       rotation": the cricket league's slide takes turns with open play.
+       2026-12-11, Aniket: "on the cricket tv and the outside tv at exton, put up a slide -
+       'HAPPY BIRTHDAY Kevin Roser'": first in the round until midnight (it hides itself then);
+       back to the two in the follow-up. */
+    interlude: ["birthday", "badminton-open-play", "eptcl"],
   },
   {
     /* Added 2026-10-28 (10.1.10.15 on that day; DHCP, so not a fact). Aniket: "show
@@ -256,8 +266,9 @@ export const TV_SCREENS = [
     /* 2026-12-09, Aniket: "and put that on the cricket tv too, same 10 sec rotation". The
        league's slide alone here (no open play on the cricket TV). Held off while a countdown
        or the extend codes show (SportBoard.tsx), as on the badminton TV; during CCCA juniors
-       the set is on the N95's replay screen instead (ReplayHandoff.tsx), so no slide then. */
-    interlude: "eptcl",
+       the set is on the N95's replay screen instead (ReplayHandoff.tsx), so no slide then.
+       2026-12-11: the birthday greeting first, until midnight, as on the exit-door TV. */
+    interlude: ["birthday", "eptcl"],
   },
 ] as const satisfies readonly Tv[];
 
