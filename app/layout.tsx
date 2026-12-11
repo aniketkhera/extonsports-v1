@@ -181,8 +181,9 @@ export default function RootLayout({
           dangerouslySetInnerHTML={{ __html: JSON.stringify(sportsClubLd) }}
         />
         {/* overflow-x wrapper: keeps horizontal scroll locked without
-            touching body overflow, which would break position:fixed */}
-        <div style={{ overflowX: "hidden" }}>{children}</div>
+            touching body overflow, which would break position:fixed.
+            .page-clip-x in globals.css: clip, not hidden, so sticky works inside it. */}
+        <div className="page-clip-x">{children}</div>
         {/* WhatsApp bubble, Vercel Analytics and the visit beacon — skipped on the
             wall-TV screens; see SiteChrome for why. */}
         <SiteChrome />

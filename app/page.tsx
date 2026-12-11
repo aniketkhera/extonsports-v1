@@ -27,13 +27,17 @@ export const revalidate = 3600
 
 export default function Home() {
   // The EPTCL 2027 band, while registration is open (EptclBand.tsx): it takes the nav's
-  // clearance, so the hero drops its own.
+  // clearance, so the hero drops its own. Pinned under the nav on phones.
   const band = eptclBandShowing();
   return (
     <div className="relative pb-[320px] sm:pb-[200px] md:pb-[90px]">
       <Nav />
+      {/* Outside <main> since 2026-12-10: on phones the band is sticky under the nav, and a
+          sticky element only stays up while its parent is on screen. Inside <main> it would
+          have scrolled away with main's end as the footer came up. Its own <aside>
+          (EptclBandDock) keeps it in a landmark. */}
+      {band && <EptclBand />}
       <main>
-        {band && <EptclBand />}
         <Hero clearNav={!band} />
         <TrustStrip />
         <Sports />
