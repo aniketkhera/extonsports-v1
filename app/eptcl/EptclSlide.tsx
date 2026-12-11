@@ -20,8 +20,11 @@ import s from "./eptcl-slide.module.css";
 
    Drawn as OpenPlaySlide.tsx is: the same 16:9 box and header, literal colours (the site
    defaults to light; tv-palette.ts), every size in --px, one 1080p pixel of the box
-   (eptcl-slide.module.css). Nothing animates: the VIZIO browsers animate only opacity, and
-   the slide's turn is Interlude.tsx. Which TVs show it is tv-screens.ts.
+   (eptcl-slide.module.css). One thing animates, the free T-shirt box (2026-12-10, Aniket:
+   "on the tvs, glow this, or use some animation for this"): a glow layer whose OPACITY
+   breathes, and the shirt icon's TRANSFORM wiggle, the two properties the TV browsers run
+   without repainting (exit.module.css). The slide's turn is Interlude.tsx. Which TVs show it
+   is tv-screens.ts.
 
    IT COMES DOWN BY ITSELF when registration closes (Aniket: "yes, hide it after Dec 31"):
    UntilDeadline hides it on the screen's own clock at the deadline, and TvScreen.tsx leaves
@@ -92,7 +95,7 @@ export default function EptclSlide() {
                 Every match streamed live<small>Live score, replays, stats</small>
               </div>
             </div>
-            <div className={s.fact}>
+            <div className={`${s.fact} ${s.tee}`}>
               <div className={s.k}>
                 <svg viewBox="0 0 24 24" fill="#FFBE97" aria-hidden>
                   <path d="M8 3 3.5 5.6l1.9 4 2-1V21h9.2V8.6l2 1 1.9-4L16 3c-.6 1.7-2.2 2.8-4 2.8S8.6 4.7 8 3Z" />
