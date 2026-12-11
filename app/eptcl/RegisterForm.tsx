@@ -88,7 +88,7 @@ export default function RegisterForm({
         </h3>
         <p className="text-white/75 text-[1rem] leading-relaxed mt-3 mb-5">
           Next, pay the <b className="text-white">${fee} entry fee</b> by{" "}
-          <b className="text-white whitespace-nowrap">{deadline}</b>, by card or Zelle, with no fee.
+          <b className="text-white whitespace-nowrap">{deadline}</b>, by card or Zelle.
         </p>
         <PayOptions cardUrl={done.payUrl} team={done.team} stacked />
         <p className="text-white/65 text-[0.88rem] mt-4">

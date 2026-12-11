@@ -37,7 +37,7 @@ export default function PayOptions({
       <div className="border border-[var(--color-line-2)] bg-[var(--color-void)] p-5 flex flex-col">
         <p className="text-mono text-[0.62rem] text-[var(--ember-ink)]">Pay by card</p>
         <p className="text-white/75 text-[0.95rem] leading-relaxed mt-2">
-          Secure checkout by Stripe. Card, Apple Pay or Google Pay, with no fee.
+          Secure checkout by Stripe. Card, Apple Pay or Google Pay.
         </p>
         <a
           href={cardUrl}

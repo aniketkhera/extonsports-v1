@@ -327,7 +327,7 @@ export default function EptclPage() {
               <ol className="mt-5 space-y-4">
                 {[
                   ["1", "Register", "Your team name and one primary contact: name, email and phone."],
-                  ["2", "Pay $" + EPTCL_FEE_DOLLARS, `By ${EPTCL_DEADLINE_LABEL}, by card or Zelle, with no fee. We email you how to pay.`],
+                  ["2", "Pay $" + EPTCL_FEE_DOLLARS, `By ${EPTCL_DEADLINE_LABEL}, by card or Zelle. We email you how to pay.`],
                   ["3", "Play", `The season starts ${f.start}, with finals on ${f.finals}.`],
                 ].map(([n, t, d]) => (
                   <li key={n} className="flex gap-4">
@@ -360,7 +360,7 @@ export default function EptclPage() {
               Pay the entry fee
             </h2>
             <p className="text-white/70 text-[0.98rem] mt-2 mb-5">
-              ${EPTCL_FEE_DOLLARS} per team, by card or Zelle, with no fee. Enter your <b className="text-white">team name</b> first: it goes with your payment, so we can match it.
+              ${EPTCL_FEE_DOLLARS} per team, by card or Zelle. Enter your <b className="text-white">team name</b> first: it goes with your payment, so we can match it.
             </p>
             <PayWithTeam />
           </div>
