@@ -1,0 +1,222 @@
+/* /tcl's "The venue" mosaic and its lightbox (VenueGallery.tsx), 2026-12-11.
+
+   THE MOSAIC. A grid of 4:3 cells: 2 columns on a phone, 4 from 768 px. Each row is exactly
+   three quarters of a column wide, worked out from the mosaic's own width (container query
+   units; browsers without them get a fixed row height instead, and the photos still cover
+   their cells). Where each photo sits comes from venue-photos.ts, as custom properties on the
+   tile: --pc / --pr on a phone, --wc / --wr from 768 px. The page's ground shows through the
+   thin gaps, so it is navy on the dark theme and white on the light one.
+
+   THE LIGHTBOX is dark on both themes, as photo viewers are, so its colours are written out
+   here rather than taken from the theme tokens (which flip to pale greys on the light theme). */
+
+.wrap {
+  container-type: inline-size;
+}
+
+.mosaic {
+  --cols: 2;
+  --gap: 6px;
+  display: grid;
+  grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
+  gap: var(--gap);
+  grid-auto-rows: 7.5rem;
+  grid-auto-rows: calc((100cqw - (var(--cols) - 1) * var(--gap)) / var(--cols) * 0.75);
+}
+
+.tile {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  background: var(--color-ink);
+  grid-column: var(--pc);
+  grid-row: var(--pr);
+}
+
+@media (min-width: 768px) {
+  .mosaic {
+    --cols: 4;
+    --gap: 8px;
+    grid-auto-rows: 12rem;
+    grid-auto-rows: calc((100cqw - (var(--cols) - 1) * var(--gap)) / var(--cols) * 0.75);
+  }
+  .tile {
+    grid-column: var(--wc);
+    grid-row: var(--wr);
+  }
+}
+
+.tile img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 450ms cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+/* An ember frame on hover, drawn over the photo. */
+.tile::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border: 2px solid transparent;
+  pointer-events: none;
+  transition: border-color 150ms;
+}
+
+/* Hover only where there is one: a tap on a phone would leave it stuck on. */
+@media (hover: hover) {
+  .tile:hover img {
+    transform: scale(1.035);
+  }
+  .tile:hover::after {
+    border-color: var(--color-ember);
+  }
+}
+
+.tile:focus-visible {
+  outline: 2px solid var(--ember-ink);
+  outline-offset: 2px;
+}
+
+/* ── Lightbox ───────────────────────────────────────────────────── */
+
+.lightbox {
+  width: 100%;
+  height: 100%;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: env(safe-area-inset-top, 0) env(safe-area-inset-right, 0) env(safe-area-inset-bottom, 0) env(safe-area-inset-left, 0);
+  border: 0;
+  background: #070b11;
+  color: #fff;
+  overflow: hidden;
+}
+
+.lightbox[open] {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  animation: venue-lightbox-in 180ms ease-out;
+}
+
+.lightbox::backdrop {
+  background: rgba(6, 10, 16, 0.6);
+}
+
+@keyframes venue-lightbox-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* The page behind stays where it is while the lightbox is open. Tied to the dialog's own
+   open state, so it lifts however the dialog closes. The gutter stays reserved, so a page
+   with a classic scrollbar does not shift sideways when it goes. The emptied gutter is
+   outside the dialog and shows the root's background, which is white on the light theme, so
+   the root takes the lightbox's colour for as long as it is open (the dialog covers the
+   rest of the page). */
+:global(html):has(.lightbox[open]) {
+  overflow: hidden;
+  scrollbar-gutter: stable;
+  background-color: #070b11;
+}
+
+.bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 16px;
+}
+
+.steps {
+  justify-content: center;
+}
+
+.caption {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  min-width: 0;
+  font-family: var(--font-body);
+  font-size: 0.98rem;
+  line-height: 1.3;
+  color: rgba(255, 255, 255, 0.86);
+}
+
+.count {
+  flex-shrink: 0;
+  font-weight: 600;
+  font-size: 0.7rem;
+  letter-spacing: 0.12em;
+  color: #f89b72;
+}
+
+.captionText {
+  min-width: 0;
+}
+
+.btn {
+  flex-shrink: 0;
+  min-height: 44px;
+  padding: 0 20px;
+  font-family: var(--font-body);
+  font-weight: 600;
+  font-size: 0.74rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #fff;
+  background: #0e1825;
+  border: 2px solid #2b3b4d;
+  cursor: pointer;
+  transition: border-color 150ms, color 150ms;
+}
+
+@media (hover: hover) {
+  .btn:hover {
+    border-color: #f89b72;
+    color: #f89b72;
+  }
+}
+
+.btn:focus-visible {
+  outline: 2px solid #f89b72;
+  outline-offset: 2px;
+}
+
+/* The photo, as large as fits and centred; its box is the photo itself, so a click beside
+   it lands on the stage and closes the lightbox. */
+.stage {
+  position: relative;
+  min-height: 0;
+  margin: 0 16px;
+  touch-action: pan-y pinch-zoom;
+}
+
+.stage img {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: auto;
+  height: auto;
+  max-width: 100%;
+  max-height: 100%;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tile img,
+  .tile::after {
+    transition: none;
+  }
+  .tile:hover img {
+    transform: none;
+  }
+  .lightbox[open] {
+    animation: none;
+  }
+}
