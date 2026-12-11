@@ -57,7 +57,10 @@ export default function EptclSlide() {
           <h1 className={s.title}>
             <span className={s.a}>Exton Premier</span>{" "}
             <span className={s.b}>Tennis Cricket</span>{" "}
-            <span className={s.b}>League 2027</span>
+            <span className={s.b}>League 2027</span>{" "}
+            {/* WINTER (2026-12-10, Aniket: "add winter to the website and tv slide"): the tile
+               from the flyer, under LEAGUE 2027 (eptcl-slide.module.css .winter). */}
+            <span className={s.winter}>Winter</span>
           </h1>
           <p className={s.lede}>
             Indoor tennis-ball cricket on our <b>3 cricket lanes</b>

@@ -33,10 +33,11 @@ import { CONTACT_PHONE, CONTACT_PHONE_E164 } from "@/lib/legal";
 export const revalidate = 3600;
 
 /** The link preview (WhatsApp, iMessage, Facebook, X) for extonsports.com/tcl: a 1200x630
- *  card made for it on 2026-12-10, the TCL crest beside the new name, the dates, the venue,
- *  20 teams, 9–11 matches, the fee and the address. It was the draw poster (alt "EPTCL 2027
+ *  card made for it on 2026-12-10, the TCL crest beside the new name (with the WINTER tile
+ *  under LEAGUE 2027, as in the hero, since that evening), the dates, the venue, 20 teams,
+ *  9–11 matches, the fee and the address. It was the draw poster (alt "EPTCL 2027
  *  draw"), whose detail a preview shrinks past reading. Everything that matters sits clear
- *  of the edges, so X's 2:1 crop loses nothing. A JPEG (~150 KB), well under the ~300 KB
+ *  of the edges, so X's 2:1 crop loses nothing. A JPEG (~155 KB), well under the ~300 KB
  *  WhatsApp is reported to allow for a preview image. One object for both blocks below, so
  *  the two previews cannot drift apart; lib/tcl-share-card.test.mjs checks the file and the
  *  wiring. */
@@ -143,7 +144,9 @@ export default function EptclPage() {
                  Below lg the size follows the screen (13.5vw: "TENNIS CRICKET" fills a phone
                  without wrapping, down to 320 px); from lg it follows the column (9.6vw, which
                  still fits the 600 px column at 1024 px). The spaces between the lines keep the
-                 heading's text "Exton Premier Tennis Cricket League 2027". */}
+                 heading's text "Exton Premier Tennis Cricket League 2027". The WINTER tile
+                 under it (below) makes the column taller; on a desktop the fee card's column
+                 stretches with it, so the two still end level. */}
               <h1 className="text-cond text-white uppercase mt-5">
                 <span className="block text-[clamp(1.55rem,6.2vw,2.6rem)]" style={{ fontWeight: 500, letterSpacing: "0.05em", lineHeight: 1 }}>
                   Exton Premier
@@ -151,7 +154,12 @@ export default function EptclPage() {
                 <span className="block mt-2.5 text-[clamp(2.6rem,13.5vw,6.6rem)] lg:text-[min(6.6rem,9.6vw)]" style={{ lineHeight: 0.9 }}>
                   Tennis Cricket{" "}
                   <br />
-                  <span className="text-[var(--ember-ink)]">League 2027</span>
+                  <span className="text-[var(--ember-ink)]">League 2027</span>{" "}
+                  {/* WINTER (2026-12-10, Aniket: "add winter to the website and tv slide"): the
+                     filled tile he chose for the flyer, on its own line under League 2027
+                     (globals.css .tcl-winter-tile; sized in em, so it follows this line). Part
+                     of the heading's text, "... League 2027 Winter"; the season, not the name. */}
+                  <span className="tcl-winter-tile">Winter</span>
                 </span>
               </h1>
               <p className="text-white/75 text-[1.1rem] leading-relaxed mt-6 max-w-[600px]">

@@ -47,7 +47,12 @@ export default function EptclBand() {
             Introducing
           </span>
           <span className="block text-cond uppercase leading-[0.95] mt-1" style={{ color: "#FFFFFF", fontSize: "clamp(1.05rem, 2.5vw, 1.85rem)" }}>
-            Exton Premier Tennis Cricket League <span style={{ color: "#F89B72" }}>2027</span>
+            {/* "2027" and the WINTER tile (2026-12-10, Aniket: "add winter to the website";
+               globals.css .tcl-winter-inline) never part: on a phone they wrap together. */}
+            Exton Premier Tennis Cricket League{" "}
+            <span className="whitespace-nowrap">
+              <span style={{ color: "#F89B72" }}>2027</span> <span className="tcl-winter-inline">Winter</span>
+            </span>
           </span>
           <span className="hidden md:block text-[0.86rem] mt-1.5" style={{ color: "rgba(221,227,234,0.8)" }}>
             {EPTCL_TEAMS} teams · {EPTCL_MIN_MATCHES}–{EPTCL_MAX_MATCHES} matches guaranteed · every match streamed live · free T-shirt for every player

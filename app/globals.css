@@ -748,6 +748,42 @@ html { scroll-behavior: smooth; }
   }
 }
 
+/* ── WINTER, the league's season tile (2026-12-10) ─────────────────
+   Aniket chose it from the flyer mock-ups ("C_tile_after_2027"): a small filled tile reading
+   WINTER, icy blue with navy type, in the condensed face, wide tracking. The flyer, the share
+   card and the TV slide (eptcl-slide.module.css .winter) draw the same tile. Every size is in
+   em of the text it follows, so it scales with that text. Literal colours: it reads the same
+   in both themes. Not animated.
+   .tcl-winter-tile: on its own line under LEAGUE 2027 in the /tcl hero heading, left-aligned
+   with it, its caps about a third of that line's. The right padding is the left less the
+   tracking after the last letter, so the word sits centred; the top padding is a little less
+   than the bottom because Oswald's caps sit low in a line-height-1 box.
+   .tcl-winter-inline: the same tile, inline after "2027" on the home page's band. */
+.tcl-winter-tile,
+.tcl-winter-inline {
+  background: #bfe3ff;
+  color: #0b1623;
+  font-family: var(--font-cond);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.16em;
+  line-height: 1;
+}
+.tcl-winter-tile {
+  display: block;
+  width: fit-content;
+  /* em here are the tile's own: 0.66 of them is 0.22 of the big line, as on the TV slide. */
+  margin-top: 0.66em;
+  font-size: 0.335em;
+  padding: 0.2em 0.38em 0.26em 0.54em;
+}
+.tcl-winter-inline {
+  display: inline-block;
+  font-size: 0.6em;
+  padding: 0.13em 0.3em 0.17em 0.46em;
+  vertical-align: 0.26em;
+}
+
 /* ── The home page's EPTCL band (EptclBand.tsx, 2026-12-09) ────────
    A soft light sweeps across the band every 7 s; "INTRODUCING" breathes with it. No arrows. Transform/opacity only. Still for prefers-reduced-motion. */
 .eptcl-band-sweep {
