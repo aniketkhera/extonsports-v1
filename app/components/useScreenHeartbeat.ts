@@ -4,6 +4,7 @@ import { useEffect } from "react";
 import { PLATFORM, readKey } from "./screen-key";
 import { noteKeyed, screenRuntime } from "./screen-runtime";
 import { buildBeat, type ScreenPage } from "./screen-pure";
+import { isBoxEmbed } from "./embed";
 
 /* "I am alive, I am drawing, and this is what I am" — once a minute (2026-10-20).
    ──────────────────────────────────────────────────────────────────────────────
@@ -44,6 +45,10 @@ const BEAT_TIMEOUT_MS = 10_000;
 
 export default function useScreenHeartbeat(page: ScreenPage) {
   useEffect(() => {
+    /* NOT INSIDE THE N95's UNBOOKED SHELL (2026-12-12, embed.ts): the shell beats for this TV
+       with the same key, exactly as court-replay's screen does, and two pages beating on one
+       key read as "two pages use this key" to the watchdog. */
+    if (isBoxEmbed()) return;
     const key = readKey(); // memoised — the page's own feed effect may have read it first
     if (!key) return;
     noteKeyed();

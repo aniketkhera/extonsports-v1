@@ -3,6 +3,7 @@ import { useEffect } from "react";
 import { launchTagFrom } from "./screen-pure";
 import { PLATFORM, readKey } from "./screen-key";
 import { BACK_HOLD_MS, handoffUrl, isOn, statusUrl, type ReplaySport } from "./replay-handoff-pure";
+import { isFramed } from "./embed";
 
 /* Sends the badminton or cricket TV to the N95's replay screen while that sport's junior
    academy is on (2026-11-04; the rule and why the screen lives on the N95 are in
@@ -29,6 +30,11 @@ const HOLD_KEY = "exton-replay-back-at";
 
 export default function ReplayHandoff({ sport }: { sport: ReplaySport }) {
   useEffect(() => {
+    /* A FRAME NEVER NAVIGATES (2026-12-12): inside the N95's unbooked shell this page is an
+       iframe, and replacing it would put the replay screen inside the shell. The shell sends
+       the TV back when the platform says a junior session is on (pages[p].active false), and
+       the top-level page then hands over to replay as before. */
+    if (isFramed()) return;
     const key = readKey();
     if (!key) return;
     try {

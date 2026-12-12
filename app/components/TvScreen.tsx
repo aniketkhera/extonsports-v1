@@ -11,6 +11,9 @@ import { InterludeProvider, InterludeSlide } from "./Interlude";
 import ScreenHeartbeat from "./ScreenHeartbeat";
 import SilkFullscreen from "./SilkFullscreen";
 import ReplayHandoff from "./ReplayHandoff";
+import UnbookedHandoff from "./UnbookedHandoff";
+import { PresenceProvider } from "./PresenceProvider";
+import { presencePageOf } from "./presence-pure";
 import { ChimeSportsProvider, ChimeTest } from "./TimeUpChime";
 import { tvScreen, type TvContent, type TvEntry, type TvId, type TvInterlude } from "./tv-screens";
 
@@ -106,6 +109,10 @@ const RENDER: Record<TvContent, (tv: TvEntry) => ReactNode> = {
 export default function TvScreen({ id }: { id: TvId }) {
   const tv = tvScreen(id);
   const slides = interludesOf(tv);
+  /* The unbooked-court takeover (2026-12-12, presence-pure.ts): the reception, badminton and
+     cricket sets ask the platform what to draw, with their board key; every other set, and
+     every unkeyed page, asks nothing. By TV, like the replay hand-off. */
+  const presence = presencePageOf(tv.id);
   /* `chime` (2026-11-15): the sports whose TIME UP rings a chime on THIS set — its
      tv-screens.ts entry, provided around the whole page so whichever board it shows reads
      it (TimeUpChime.tsx). By TV, not by content, so a board moved to another set never
@@ -114,17 +121,22 @@ export default function TvScreen({ id }: { id: TvId }) {
     <ChimeSportsProvider sports={chimeOf(tv)} announce={announceOf(tv)}>
       <ChimeTest />
       <InterludeProvider>
+      <PresenceProvider page={presence}>
       <SilkFullscreen />
       {/* 2026-11-04: these two sets go to the N95's court-replay screen during their sport's
           junior academy (ReplayHandoff.tsx). By TV, not by `shows:`, because it is the set in
           front of those courts that matters, whatever its board shows the rest of the day. */}
       {(tv.id === "badminton" || tv.id === "cricket") && <ReplayHandoff sport={tv.id} />}
+      {/* 2026-12-12: and to the N95's unbooked shell while the board draws layout B for
+          courts nobody booked (UnbookedHandoff.tsx; keyed TVs at top level only). */}
+      {presence && <UnbookedHandoff page={presence} />}
       <ScreenHeartbeat page={tv.id} />
       {RENDER[tv.shows](tv)}
       {/* 2026-12-08: a slide over the content in turns with it, 10 s each (Interlude.tsx),
           held off while the content asks (useHoldInterlude). Two slides take turns with it
           (2026-12-09). No DOM without one. */}
       {slides.length > 0 && <InterludeSlide slides={slides.map((k) => <INTERLUDE_SLIDE key={k} k={k} />)} />}
+      </PresenceProvider>
       </InterludeProvider>
     </ChimeSportsProvider>
   );

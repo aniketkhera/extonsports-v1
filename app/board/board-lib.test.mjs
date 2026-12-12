@@ -869,7 +869,8 @@ test("the crest is on the calendar's and the TVs' throwball marks, beside the na
 test("NOW_SCALE: only reception passes it, and four or more on court draw at 1x", () => {
   const rb = readFileSync(new URL("../reception/ReceptionBoard.tsx", import.meta.url), "utf8");
   const sb = readFileSync(new URL("../reception/SportBoard.tsx", import.meta.url), "utf8");
-  assert.equal(rb.match(/<NowArea p=\{p\} today=\{today\} scale=\{NOW_SCALE\} \/>/g)?.length, 1);
+  // 1x in a box the unbooked takeover has made narrow (2026-12-12, ReceptionBoard's Narrow).
+  assert.equal(rb.match(/<NowArea p=\{p\} today=\{today\} scale=\{nWide > 0 \? 1 : NOW_SCALE\} \/>/g)?.length, 1);
   assert.doesNotMatch(sb, /scale=/);
   assert.match(rb, /const s = p\.now\.length >= 4 \? 1 : scale;/);
   assert.match(rb, /<NowScale\.Provider value=\{s\}>/);

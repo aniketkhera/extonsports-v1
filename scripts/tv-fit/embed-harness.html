@@ -1,0 +1,63 @@
+<!doctype html>
+<!-- A STAND-IN FOR THE N95's UNBOOKED SHELL (2026-12-12), for checking embed mode without the box.
+     ─────────────────────────────────────────────────────────────────────────────────────────
+     court-watch's real shell is http://10.1.10.124:8091/tv/unbooked/<page> (orangish-cameras
+     court-watch/static). This page does the site-facing half of the same job, so the site's side
+     of the protocol (orangish-app docs/court-presence.md C8) can be seen working:
+       · frames <site>/<page>?embed=box&presenceFixture=<fx>#k=<a fake 43-char key>;
+       · accepts messages ONLY from <site> (event.origin), versioned v:1;
+       · on each esc-tiles, lays tiles/<court_id>.jpg over each reported rectangle
+         (object-fit: contain on black, as the box's masked crops need) with a LIVE badge.
+     Usage:
+       1. Build and start the site with this page's origin allowed (previews only; never production):
+            NEXT_PUBLIC_UNBOOKED_SHELL_DEV_ORIGIN=http://127.0.0.1:8417 npm run build
+            npx next start -p 3417 -H 127.0.0.1
+       2. Serve this folder with a tiles/ folder beside it holding <court_id>.jpg stills
+          (EMPTY courts only; never commit camera frames):  python3 -m http.server 8417
+       3. Open http://127.0.0.1:8417/embed-harness.html?site=http%3A%2F%2F127.0.0.1%3A3417&page=badminton&fx=badminton-b2-b3
+     The fake key makes the site read the KEYED court board from app.orangish.io; route it in a test
+     (as fit.mjs does) or the booked cards stay empty. window.__msgs holds every message received. -->
+<html><head><meta charset="utf-8"><title>unbooked shell stand-in</title><style>
+  html, body { margin: 0; height: 100%; background: #000; overflow: hidden; }
+  iframe { position: fixed; inset: 0; width: 100%; height: 100%; border: 0; }
+  .t { position: fixed; background: #000; overflow: hidden; pointer-events: none; border-radius: 4px; }
+  .t img { width: 100%; height: 100%; object-fit: contain; display: block; }
+  .live { position: absolute; left: 8px; top: 8px; display: inline-flex; align-items: center; gap: 5px;
+    font: 600 13px/1 Oswald, sans-serif; letter-spacing: 0.12em; color: #fff;
+    background: #E8362F; padding: 4px 8px 5px 6px; border-radius: 4px; }
+  .live i { width: 8px; height: 8px; border-radius: 50%; background: #fff; display: block; }
+</style></head><body>
+<script>
+  const q = new URLSearchParams(location.search);
+  const SITE = q.get('site'), PAGE = q.get('page') || 'badminton', FX = q.get('fx') || 'badminton-b2-b3';
+  window.__msgs = [];
+  const f = document.createElement('iframe');
+  f.setAttribute('allow', 'autoplay'); // never allow="fullscreen": the frame must not cover the tiles
+  f.tabIndex = -1;
+  f.src = `${SITE}/${PAGE}?embed=box&presenceFixture=${encodeURIComponent(FX)}#k=${'f'.repeat(43)}`;
+  document.body.appendChild(f);
+  const tiles = new Map();
+  addEventListener('message', (e) => {
+    if (e.origin !== SITE) return;
+    const m = e.data;
+    if (!m || typeof m !== 'object' || m.v !== 1) return;
+    window.__msgs.push(m);
+    if (m.type !== 'esc-tiles' || !Array.isArray(m.tiles)) return;
+    const seen = new Set();
+    for (const t of m.tiles) {
+      if (!/^[0-9a-f-]{36}$/.test(t.court_id)) continue;
+      seen.add(t.court_id);
+      let el = tiles.get(t.court_id);
+      if (!el) {
+        el = document.createElement('div'); el.className = 't';
+        const img = document.createElement('img'); img.alt = ''; img.src = `tiles/${t.court_id}.jpg`;
+        const live = document.createElement('div'); live.className = 'live'; live.innerHTML = '<i></i>LIVE';
+        el.append(img, live);
+        document.body.appendChild(el); tiles.set(t.court_id, el);
+      }
+      Object.assign(el.style, { left: t.x + 'px', top: t.y + 'px', width: t.w + 'px', height: t.h + 'px' });
+    }
+    for (const [id, el] of tiles) if (!seen.has(id)) { el.remove(); tiles.delete(id); }
+  });
+</script>
+</body></html>

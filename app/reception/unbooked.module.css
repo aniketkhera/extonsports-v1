@@ -1,0 +1,28 @@
+/* The NOT BOOKED chip's breathing glow (2026-12-12). The two reds are tv-palette.ts NB_DIM and
+   NB_HOT, repeated here because a CSS file cannot import them (presence-pure.test.mjs checks
+   they agree). 1.6 s each way, ease-in-out, alternate: a 3.2 s breath, slow enough never to
+   read as a flashing light. Only background and box-shadow animate, on the chip itself; no
+   picture, code or text moves. Sizes in the screen's own --vw (tv-palette BOX). */
+.glow {
+  animation: nb-glow 1.6s ease-in-out infinite alternate;
+}
+
+@keyframes nb-glow {
+  from {
+    background-color: #B8261F;
+    box-shadow: 0 0 calc(0.31 * var(--vw)) rgba(255, 59, 48, 0.35);
+  }
+  to {
+    background-color: #FF3B30;
+    box-shadow: 0 0 calc(1.09 * var(--vw)) rgba(255, 59, 48, 1), 0 0 calc(2.34 * var(--vw)) rgba(255, 59, 48, 0.7);
+  }
+}
+
+/* A screen asking for less motion still gets the hot red, held. */
+@media (prefers-reduced-motion: reduce) {
+  .glow {
+    animation: none;
+    background-color: #FF3B30;
+    box-shadow: 0 0 calc(1.09 * var(--vw)) rgba(255, 59, 48, 0.8);
+  }
+}

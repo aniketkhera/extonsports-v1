@@ -533,13 +533,14 @@ test("the music code: badminton TV only, gone with the extend panel, image and U
   // passed only to ExtendBand, and the plain band (cricket's) gets neither music nor a face.
   const sport = read("../reception/SportBoard.tsx");
   assert.match(sport, /export default function SportBoard\(\{ sport, extend = false, music = false(?:, birthday = false)? \}/);
-  assert.match(sport, /<ExtendBand p=\{p\} stale=\{stale\} stamp=\{<ScreenStamp style=\{BAND_STAMP\} \/>\} music=\{music\} \/>/);
+  // `pin` (2026-12-12): the unbooked takeover's layout B keeps the booking face (band-face.ts).
+  assert.match(sport, /<ExtendBand p=\{p\} stale=\{stale\} stamp=\{<ScreenStamp style=\{BAND_STAMP\} \/>\} music=\{music\} pin=\{draw\.view === "layout_b"\} \/>/);
   assert.match(sport, /: <BookingBand stamp=\{<ScreenStamp style=\{BAND_STAMP\} \/>\} \/>\}/);
   assert.ok(!/\bface=|bandFace/.test(sport));
   // The face comes from the same tick and the same `up` that hide every band code beside the panel.
   const ext = read("../reception/ExtendPanel.tsx");
-  assert.match(ext, /export function ExtendBand\(\{ p, stale, stamp, music = false \}/);
-  assert.match(ext, /<BookingBand showBookQr=\{!up\} stamp=\{stamp\} face=\{music \? bandFace\(ms, up\) : undefined\} faceCode=\{bandCode\(ms, up\)\} \/>/);
+  assert.match(ext, /export function ExtendBand\(\{ p, stale, stamp, music = false, pin = false \}/);
+  assert.match(ext, /<BookingBand showBookQr=\{!up\} stamp=\{stamp\} face=\{music \? bandFace\(ms, up, pin\) : undefined\} faceCode=\{bandCode\(ms, up, pin\)\} \/>/);
   // The band: no face → the booking link alone, the markup from before; with the code hidden
   // (the panel up) → the booking link alone too; the music link only inside the two-face cell.
   const chrome = read("../components/ScreenChrome.tsx");

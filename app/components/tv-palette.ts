@@ -68,3 +68,17 @@ export const BOX = {
   "--vw": "min(1vw, calc(1vh * 16 / 9))",
   "--vh": "min(1vh, calc(1vw * 9 / 16))",
 } as CSSProperties;
+
+/* ── THE UNBOOKED-COURT TAKEOVER (2026-12-12) ───────────────────────────────
+   The NOT BOOKED chip, the owner's "make it glowing red, or blinking red": built as a slow
+   breathing glow between NB_DIM and NB_HOT (with a red box-shadow), 1.6 s ease-in-out
+   alternate, where people are on a court nobody booked; the same chip held at NB_DIM, with
+   no glow, on an empty unbooked court shown beside them. The keyframes are in
+   app/reception/unbooked.module.css, which repeats these two hexes (a CSS file cannot import
+   them); presence-pure.test.mjs checks the two agree.
+   UNBOOKED_AMBER is the banner's and an alerting tile's edge, from the approved mock-up
+   (scratchpad mockups badminton-B-all-courts / reception-B-box-swap): neither the board's
+   orange (a box) nor OFF COURT's red (a countdown), and ⛔ never GREEN, which means free. */
+export const NB_DIM = "#B8261F";
+export const NB_HOT = "#FF3B30";
+export const UNBOOKED_AMBER = "#FFB020";
