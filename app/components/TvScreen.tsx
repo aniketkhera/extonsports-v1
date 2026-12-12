@@ -6,8 +6,6 @@ import OurClubScreen from "../our-club/OurClubScreen";
 import SportBoard from "../reception/SportBoard";
 import OpenPlaySlide from "../open-play/OpenPlaySlide";
 import EptclSlide from "../eptcl/EptclSlide";
-import BirthdaySlide from "../birthday/BirthdaySlide";
-import { birthdaySlideOn } from "../birthday/BirthdaySlide";
 import { registrationOpen } from "@/lib/eptcl";
 import { InterludeProvider, InterludeSlide } from "./Interlude";
 import ScreenHeartbeat from "./ScreenHeartbeat";
@@ -75,17 +73,13 @@ function announceOf(tv: TvEntry): readonly string[] {
 function interludesOf(tv: TvEntry): readonly TvInterlude[] {
   if (!("interlude" in tv) || !tv.interlude) return [];
   const all: readonly TvInterlude[] = typeof tv.interlude === "string" ? [tv.interlude] : tv.interlude;
-  /* The birthday greeting (2026-12-11) likewise: left out of a build made after midnight;
-     BirthdaySlide hides itself on the screen's clock at midnight in between. */
-  return all.filter((k) => (k !== "eptcl" || registrationOpen()) && (k !== "birthday" || birthdaySlideOn(Date.now())));
+  return all.filter((k) => k !== "eptcl" || registrationOpen());
 }
 
 const INTERLUDE: Record<TvInterlude, () => ReactNode> = {
   "badminton-open-play": () => <OpenPlaySlide />,
   /* The 2027 cricket league (2026-12-09): app/eptcl/EptclSlide.tsx. */
   eptcl: () => <EptclSlide />,
-  /* A birthday greeting, one evening (2026-12-11): app/birthday/BirthdaySlide.tsx. */
-  birthday: () => <BirthdaySlide />,
 };
 
 function INTERLUDE_SLIDE({ k }: { k: TvInterlude }) {
@@ -129,7 +123,7 @@ export default function TvScreen({ id }: { id: TvId }) {
       {RENDER[tv.shows](tv)}
       {/* 2026-12-08: a slide over the content in turns with it, 10 s each (Interlude.tsx),
           held off while the content asks (useHoldInterlude). Two slides take turns with it
-          (2026-12-09), or three (2026-12-11). No DOM without one. */}
+          (2026-12-09). No DOM without one. */}
       {slides.length > 0 && <InterludeSlide slides={slides.map((k) => <INTERLUDE_SLIDE key={k} k={k} />)} />}
       </InterludeProvider>
     </ChimeSportsProvider>
