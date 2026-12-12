@@ -70,6 +70,25 @@ export function snapshotUrl(platform: string, courtId: string): string {
   return `${platform}/api/public/court-presence/snapshot?court=${courtId}`;
 }
 
+/** Each request (the answer, or one owner snapshot) is cut off after this long. */
+export const REQUEST_DEADLINE_MS = 8_000;
+
+/** Runs `run` under a deadline: after `ms` its signal aborts (where the browser has
+ *  AbortController) AND the returned promise rejects, whatever `run` is still waiting for
+ *  (the fetch, or its body). So one hung request can never stop a polling loop, on a browser
+ *  without AbortSignal.timeout or even without AbortController. */
+export function withDeadline<T>(ms: number, run: (signal: AbortSignal | undefined) => Promise<T>): Promise<T> {
+  const ctl = typeof AbortController === "function" ? new AbortController() : null;
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const deadline = new Promise<never>((_, reject) => {
+    timer = setTimeout(() => {
+      try { ctl?.abort(); } catch { /* already settled */ }
+      reject(new Error("deadline"));
+    }, ms);
+  });
+  return Promise.race([run(ctl?.signal), deadline]).finally(() => clearTimeout(timer));
+}
+
 /** The poll: every 10 s, every 5 s inside the box shell (so the 15 s thank-you is seen). */
 export const POLL_MS = 10_000;
 export const EMBED_POLL_MS = 5_000;
@@ -264,6 +283,30 @@ export type PollOutcome =
   /** A 429 or a 401: normal at once, never a stale "on". */
   | { kind: "quiet" };
 
+/** What one poll's HTTP answer means (C4). `parsed` is the body through parsePresence (null
+ *  when it did not parse, or was not read); `status` 0 is a network error or a timeout.
+ *    · 200 and parsed: ok;
+ *    · 401 or 429: quiet, normal at once (never a stale "on");
+ *    · anything else (a 503, a 500, a 200 that is not the contract, no answer): a miss.
+ *  `stop`: a viewer token the platform refused (401: expired or revoked) is forgotten and the
+ *  polling ends; a TV keeps asking (its key may be re-armed, and every answer is quiet). */
+export function outcomeOf(status: number, parsed: Presence | null, as: PresenceAs): { outcome: PollOutcome; stop: boolean } {
+  if (status === 200) return { outcome: parsed ? { kind: "ok", presence: parsed } : { kind: "miss" }, stop: false };
+  if (status === 401) return { outcome: { kind: "quiet" }, stop: as === "viewer" };
+  if (status === 429) return { outcome: { kind: "quiet" }, stop: false };
+  return { outcome: { kind: "miss" }, stop: false };
+}
+
+/** What one owner-snapshot answer means (C5): a JPEG to show; "none" (a 404 "No picture",
+ *  a 429, a 503, a 200 that is not a JPEG, no answer: "No picture right now"); or "expired"
+ *  (a 401: the viewer token is expired or revoked, so it is forgotten and the tile stops
+ *  asking). */
+export function snapshotOutcome(status: number, contentType: string | null): "show" | "none" | "expired" {
+  if (status === 200 && (contentType ?? "").toLowerCase().startsWith("image/jpeg")) return "show";
+  if (status === 401) return "expired";
+  return "none";
+}
+
 export function nextPoll(s: PollState, o: PollOutcome, nowPerf: number): PollState {
   if (o.kind === "ok") return { last: o.presence, at: nowPerf, misses: 0 };
   if (o.kind === "quiet") return { last: null, at: nowPerf, misses: 0 };
@@ -336,12 +379,26 @@ export function unbookedHandoffUrl(page: PresencePage, key: string, launchTag: s
  *  Separate from replay's hold (exton-replay-back-at), so neither feature blocks the other. */
 export const UNBOOKED_BACK_HOLD_MS = 2 * 60_000;
 export const UNBOOKED_BACK_KEY = "exton-unbooked-back-at";
+/** Failed hand-offs in a row (UNBOOKED_QUICK_BACK_MS): each doubles the back-hold. */
+export const UNBOOKED_FAILS_KEY = "exton-unbooked-fails";
+/** The end of a loop hold (epoch ms): set when the loop guard trips. */
+export const UNBOOKED_LOOP_KEY = "exton-unbooked-loop-until";
 /** Each hand-off this TV made, and whether the shell sent it back cleanly. */
 export const UNBOOKED_LOG_KEY = "exton-unbooked-handoffs";
 /** The loop guard's window: a THIRD hand-off inside it needs a clean ?unbooked=back first. */
 export const HANDOFF_WINDOW_MS = 10 * 60_000;
 /** Layout B must have been drawn this long before the TV is handed over. */
 export const HANDOFF_SETTLE_MS = 3_000;
+/** A ?unbooked=back this soon after the hand-off is a FAILED hand-off, not the end of an
+ *  alert: the shell could not draw (no esc-ready in 20 s, no esc-tiles for 30 s, the box's
+ *  API down for 10 s). It is not a clean return, and it doubles the next back-hold. */
+export const UNBOOKED_QUICK_BACK_MS = 60_000;
+/** The longest back-hold: 2, 4, 8, then 16 minutes after failed hand-offs in a row. */
+export const UNBOOKED_MAX_BACK_HOLD_MS = 16 * 60_000;
+/** Once the loop guard trips, the TV stays on this page's own layout B (the banner and
+ *  placeholder tiles) for the box's longest alert (MAX_SHOW_S, 30 minutes), rather than
+ *  trying again as soon as the 10-minute window lets it. */
+export const UNBOOKED_LOOP_HOLD_MS = 30 * 60_000;
 
 export type HandoffLog = { at: number; back: boolean }[];
 
@@ -369,17 +426,89 @@ export function noteHandoff(log: HandoffLog, nowMs: number): HandoffLog {
   return [...log, { at: nowMs, back: false }].slice(-10);
 }
 
+/** The holds this TV keeps in localStorage beside the log. */
+export type HoldState = {
+  /** The last ?unbooked=back (epoch ms), or null. */
+  backAt: number | null;
+  /** Failed hand-offs in a row (a back inside UNBOOKED_QUICK_BACK_MS of its hand-off). */
+  fails: number;
+  /** The end of a loop hold (epoch ms), or null. */
+  loopUntil: number | null;
+};
+export const NO_HOLD: HoldState = { backAt: null, fails: 0, loopUntil: null };
+
+/** The three stored values, defensively: anything that is not a positive number is absent. */
+export function parseHold(backAt: string | null, fails: string | null, loopUntil: string | null): HoldState {
+  const ms = (v: string | null) => { const n = Number(v); return v !== null && Number.isFinite(n) && n > 0 ? n : null; };
+  const f = Number(fails);
+  return { backAt: ms(backAt), fails: fails !== null && Number.isInteger(f) && f > 0 ? Math.min(f, 20) : 0, loopUntil: ms(loopUntil) };
+}
+
+/** The back-hold after `fails` failed hand-offs in a row: 2 minutes for a clean return or the
+ *  first failure, then 4, 8 and at most 16. */
+export function backHoldMs(fails: number): number {
+  const doublings = Number.isInteger(fails) && fails > 1 ? Math.min(fails - 1, 3) : 0;
+  return Math.min(UNBOOKED_BACK_HOLD_MS * 2 ** doublings, UNBOOKED_MAX_BACK_HOLD_MS);
+}
+
+/** The shell's own reason for sending the TV back, when the URL carries one
+ *  (?unbooked=back&why=<word>). ⚠️ A PROPOSED C8 addition: court-watch's shell does not send
+ *  it today (it posts its reason to its own /api/tv-event log), so today this is always null
+ *  and the timing decides. "inactive" (the box says the alert is over) is a clean return; any
+ *  other word (the frame never said ready, it stopped reporting tiles, no tile picture for
+ *  60 s, the box not answering) is a failed hand-off, however long the TV was on the shell:
+ *  "no picture for 60 s" comes back about 62 s after the hand-off, past the timing's reach. */
+export function backReason(search: string): "clean" | "failed" | null {
+  let why: string | null;
+  try { why = new URLSearchParams(search).get("why"); } catch { return null; }
+  if (why === null || !/^[a-z][a-z-]{0,31}$/.test(why)) return null;
+  return why === "inactive" ? "clean" : "failed";
+}
+
+/** The shell sent the TV back (?unbooked=back) at `nowMs`. A failed hand-off (the shell's
+ *  reason says so, or with no reason a back inside UNBOOKED_QUICK_BACK_MS of the hand-off):
+ *  the log keeps that hand-off UNCLEAN (so the loop guard counts it) and the failure streak
+ *  grows the next back-hold. Any other back is clean: the hand-off is marked so, and the
+ *  streak ends. A streak older than an alert's length (UNBOOKED_LOOP_HOLD_MS since the last
+ *  back) is forgotten. */
+export function onBack(nowMs: number, log: HandoffLog, prev: HoldState, told: "clean" | "failed" | null = null): { log: HandoffLog; hold: HoldState; quick: boolean } {
+  const last = log[log.length - 1];
+  const since = last ? nowMs - last.at : Infinity;
+  const quick = told !== null ? told === "failed" : !!last && !last.back && since >= 0 && since < UNBOOKED_QUICK_BACK_MS;
+  const streak = prev.backAt !== null && Math.abs(nowMs - prev.backAt) < UNBOOKED_LOOP_HOLD_MS ? prev.fails : 0;
+  return quick
+    ? { log, hold: { backAt: nowMs, fails: streak + 1, loopUntil: prev.loopUntil }, quick }
+    : { log: noteBack(log), hold: { backAt: nowMs, fails: 0, loopUntil: prev.loopUntil }, quick };
+}
+
 /** Why the TV may not be handed over now, or null if it may.
- *  · "back-hold": the shell sent it back less than UNBOOKED_BACK_HOLD_MS ago;
+ *  · "back-hold": the shell sent it back less than backHoldMs(fails) ago;
+ *  · "loop-hold": the loop guard tripped less than UNBOOKED_LOOP_HOLD_MS ago (honoured only
+ *    while it lies ahead by no more than its own length, so a TV clock set back cannot make
+ *    it last for ever);
  *  · "loop": two hand-offs already inside HANDOFF_WINDOW_MS and the last did not come back
- *    with ?unbooked=back. firetv-keeper's fullscreen reopen, and tv-keeper's relaunch, load
- *    the site's own URL with no parameter; without this the site would hand off again at
- *    once, every time (override 13). */
-export function handoffBlocked(nowMs: number, backAtMs: number | null, log: HandoffLog): "back-hold" | "loop" | null {
-  if (backAtMs !== null && Number.isFinite(backAtMs) && Math.abs(nowMs - backAtMs) < UNBOOKED_BACK_HOLD_MS) return "back-hold";
+ *    with a clean ?unbooked=back. firetv-keeper's fullscreen reopen, and tv-keeper's
+ *    relaunch, load the site's own URL with no parameter; without this the site would hand
+ *    off again at once, every time (override 13). decideHandoff turns it into a loop hold. */
+export function handoffBlocked(nowMs: number, hold: HoldState, log: HandoffLog): "back-hold" | "loop-hold" | "loop" | null {
+  const { backAt, fails, loopUntil } = hold;
+  if (backAt !== null && Number.isFinite(backAt) && Math.abs(nowMs - backAt) < backHoldMs(fails)) return "back-hold";
+  if (loopUntil !== null && Number.isFinite(loopUntil) && loopUntil > nowMs && loopUntil - nowMs <= UNBOOKED_LOOP_HOLD_MS) return "loop-hold";
   const recent = log.filter((e) => Math.abs(nowMs - e.at) < HANDOFF_WINDOW_MS);
   if (recent.length >= 2 && !recent[recent.length - 1].back) return "loop";
   return null;
+}
+
+/** The whole decision at one check: go (and the log to store first), or stay (and the hold to
+ *  store: the loop guard's trip becomes a loop hold for the rest of the alert, so neither a
+ *  keeper reopen nor a shell that cannot draw moves the TV back and forth for 30 minutes). */
+export function decideHandoff(nowMs: number, hold: HoldState, log: HandoffLog):
+  | { go: true; log: HandoffLog; hold: HoldState }
+  | { go: false; why: "back-hold" | "loop-hold" | "loop"; hold: HoldState } {
+  const why = handoffBlocked(nowMs, hold, log);
+  if (why === "loop") return { go: false, why, hold: { ...hold, loopUntil: nowMs + UNBOOKED_LOOP_HOLD_MS } };
+  if (why) return { go: false, why, hold };
+  return { go: true, log: noteHandoff(log, nowMs), hold };
 }
 
 // ── Embed mode: the site inside the box shell (C8) ─────────────────────────
@@ -390,13 +519,17 @@ export function isBoxEmbedFrom(search: string, framed: boolean): boolean {
   try { return new URLSearchParams(search).get("embed") === "box"; } catch { return false; }
 }
 
-/** Whether preview-only things (fixtures, a dev shell origin) may run here: never on a
- *  production deployment (NEXT_PUBLIC_VERCEL_ENV) and never on the club's own hostnames,
- *  whatever the environment says. */
+/** Whether preview-only things (fixtures, a dev shell origin) may run here. An ALLOWLIST, so
+ *  it fails closed: a Vercel preview build (NEXT_PUBLIC_VERCEL_ENV "preview"; the project
+ *  exposes Vercel's system variables, autoExposeSystemEnvs, checked 2026-12-12), or this
+ *  machine (localhost, 127.0.0.1). Never a production build, and never the club's own
+ *  hostnames, whatever the environment says. A build with the variable unset (anything but
+ *  Vercel) is production unless it is served from this machine. */
 export function previewAllowed(vercelEnv: string | undefined, hostname: string): boolean {
   if (vercelEnv === "production") return false;
   const h = hostname.toLowerCase();
-  return h !== "extonsports.com" && h !== "www.extonsports.com";
+  if (h === "extonsports.com" || h === "www.extonsports.com") return false;
+  return vercelEnv === "preview" || h === "localhost" || h === "127.0.0.1";
 }
 
 const ORIGIN_RE = /^https?:\/\/[a-z0-9.-]+(:\d{1,5})?$/i;
@@ -426,6 +559,30 @@ export function tilesMessage(seq: number, page: PresencePage, view: EmbedView, r
       .filter((r) => UUID_RE.test(r.court_id) && r.w > 0 && r.h > 0)
       .map((r) => ({ court_id: r.court_id, x: Math.round(r.x), y: Math.round(r.y), w: Math.round(r.w), h: Math.round(r.h) })),
   };
+}
+
+// ── A booked court's card (display "card") ─────────────────────────────────
+
+/** The platform's pre-booking guard (C3.1 `covered`: a hold starting within 10 minutes). */
+export const PRE_GUARD_MIN = 10;
+
+type BoardEntry = { date: string; from: number; courts: string[] };
+
+/** What a card court's card shows, from this site's own court board: the entry on the court
+ *  now (BOOKED); else today's next one on it, but only inside the pre-booking guard (UP NEXT);
+ *  else null, a plain card. The platform also draws a court as a card inside a POST-booking
+ *  guard, with nothing on it now and the next booking perhaps hours away: that is never "UP
+ *  NEXT · 7:30 – 9:30 PM". `label` is the board's court label ("2"); `nowMin` club-local
+ *  minutes, null before the first tick (then only a booking on now is shown). */
+export function cardEntry<E extends BoardEntry>(
+  p: { now: E[]; upNext: E[]; upcoming: E[] }, label: string | null, today: string, nowMin: number | null,
+): { e: E; next: boolean } | null {
+  if (!label) return null;
+  const now = p.now.find((e) => e.courts.includes(label));
+  if (now) return { e: now, next: false };
+  if (nowMin === null) return null;
+  const next = [...p.upNext, ...p.upcoming].find((e) => e.date === today && e.courts.includes(label));
+  return next && next.from - nowMin <= PRE_GUARD_MIN ? { e: next, next: true } : null;
 }
 
 // ── The words (owner decisions; orangish-app docs/court-presence.md C9) ─────
@@ -494,6 +651,7 @@ export function ownerLine(c: OwnerCourt): string {
   const who = n ? `${sport} ${n}` : c.label;
   const people = c.readable === false ? "camera unreadable" : c.persons === null ? "no count" : `${c.persons} ${c.persons === 1 ? "person" : "people"}`;
   const st = c.state && c.state !== "idle" && c.stateS !== null ? `, ${Math.floor(c.stateS / 60)}:${String(c.stateS % 60).padStart(2, "0")} in ${c.state}` : "";
-  const watch = c.watch ? "" : " (booked)";
+  // watch:false is booked now OR inside a guard (C3.1): the platform does not say which.
+  const watch = c.watch ? "" : " (booked or guard)";
   return `${who}${watch}: ${people}${st}`;
 }

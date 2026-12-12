@@ -5,7 +5,8 @@
    without the box, the platform or anybody on a court.
 
    ⛔ NEVER ON PRODUCTION. useCourtPresence only reads the parameter when previewAllowed()
-   says so: not when NEXT_PUBLIC_VERCEL_ENV is "production", and not on extonsports.com or
+   says so, an allowlist: a Vercel preview build (NEXT_PUBLIC_VERCEL_ENV "preview") or this
+   machine (localhost, 127.0.0.1); never a production build, and never extonsports.com or
    www.extonsports.com whatever the environment says. A fixture never hands a TV over to the
    box, and never asks the platform for anything.
 
@@ -13,7 +14,17 @@
    C4), built against the page's own clock, so it goes through the same strict parser as a
    real one. The court ids are Exton's real ones (the public court feed, 2026-12-12), so the
    booking cards join the real court board on a preview. `?presenceAs=viewer` asks for the
-   owner's answer instead of a TV's. */
+   owner's answer instead of a TV's.
+
+   THE BOX'S OWN FIXTURE IDS (BOX_FIXTURE_ALIAS). In the Phase-0 test the box shell frames a
+   preview with ?embed=box&presenceFixture=… and draws a tile only where ITS tile list and
+   this page's holes share a court id. court-watch's fixtures (orangish-cameras
+   court-watch/fixtures/platform/*.json, tests/helpers.py, 2026-12-12) give the badminton
+   courts these same real ids but the cricket lanes synthetic ones
+   (c0c0c0c0-0000-4000-8000-00000000000N). So in fixture mode a cricket hole is reported
+   under both ids (MediaTile data-esc-alias): the shell draws over it whichever set the box
+   carries. Fixture mode only, so only on a preview; a real answer is never aliased. Drop the
+   map once both repos carry the real cricket ids. */
 
 import type { PresenceAs, PresencePage, PresenceSport } from "./presence-pure";
 
@@ -21,6 +32,14 @@ export const COURT_IDS = {
   badminton: ["966f0e16-352d-4d08-9ab2-7bd89f3e6026", "94c9d73e-4e4f-4673-8ba6-02d7b80f60c2", "be58cf03-6fa8-4539-a323-be7008c44b85"],
   cricket: ["93a05cd1-a78a-42d7-930e-06910ed14ace", "60aded5f-54b7-41ae-b5c9-4cb0d9a7f0e7", "c1ffc1ac-62c3-4e10-9b01-ebd033c2049d"],
 } as const satisfies Record<PresenceSport, readonly string[]>;
+
+/** A real court id, and the id the box's own Phase-0 fixtures give the same court where that
+ *  differs (only the cricket lanes). */
+export const BOX_FIXTURE_ALIAS: Readonly<Record<string, string>> = {
+  [COURT_IDS.cricket[0]]: "c0c0c0c0-0000-4000-8000-000000000001",
+  [COURT_IDS.cricket[1]]: "c0c0c0c0-0000-4000-8000-000000000002",
+  [COURT_IDS.cricket[2]]: "c0c0c0c0-0000-4000-8000-000000000003",
+};
 
 type C = "card" | "alert" | "empty" | "over";
 type SportFix = { view: "normal" } | { view: "layout_b"; banner: "not_booked" | "overstay" | "mixed"; courts: [C, C, C]; endedMinAgo?: number } | { view: "thank_you"; leftS: number };
@@ -36,6 +55,9 @@ export const FIXTURES: Record<string, Fixture> = {
   /* People on 2; 3 empty and not booked (the static chip); 1 booked. */
   "badminton-b2": { badminton: { view: "layout_b", banner: "not_booked", courts: ["card", "alert", "empty"] } },
   "badminton-all-3": { badminton: { view: "layout_b", banner: "not_booked", courts: ["alert", "alert", "alert"] } },
+  /* People on 1; 2 and 3 booked (on a preview, a group on 2 that paid to carry on on 3 reads
+     MOVE TO COURT 3 AT 2:00 on its card, as on the normal board). */
+  "badminton-b1": { badminton: { view: "layout_b", banner: "not_booked", courts: ["alert", "card", "card"] } },
   /* More courts in use than booked (C7.3, #U > #E > 0). */
   "badminton-mixed": { badminton: { view: "layout_b", banner: "mixed", courts: ["card", "alert", "alert"] } },
   /* Lane 2's booking ended at the top of the hour and the group is still on it. */

@@ -52,8 +52,28 @@ function findViewer(): string | null {
   }
 }
 
+/* Whether this page load lost its viewer token to a 401, so the owner's page can say so
+   ("Live view expired") instead of quietly turning back into the plain page. A tiny external
+   store (PresenceProvider reads it with useSyncExternalStore); React-free, so node --test can
+   import this file. */
+let expired = false;
+const listeners = new Set<() => void>();
+
+export function viewerExpired(): boolean {
+  return expired;
+}
+
+export function onViewerExpired(fn: () => void): () => void {
+  listeners.add(fn);
+  return () => { listeners.delete(fn); };
+}
+
 /** Expired or revoked (a 401 from the platform): forget it on this device. */
 export function dropViewerKey(): void {
   memo = null;
   try { window.localStorage.removeItem(VIEWER_STORE); } catch { /* nothing stored */ }
+  if (!expired) {
+    expired = true;
+    for (const fn of [...listeners]) fn();
+  }
 }

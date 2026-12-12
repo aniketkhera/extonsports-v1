@@ -574,7 +574,9 @@ test("the sport TVs read `extend` (cricket too since 2026-11-15); the line is FR
   const board = read("../reception/ReceptionBoard.tsx");
   // Only the comment that records the change still says it.
   assert.equal(board.match(/EXTEND IN THE APP/g)?.length, 1);
-  assert.match(board, /FREE AFTER\$\{showing\.scan \? " · SCAN TO EXTEND →" : ""\}/);
+  // `&& scan`: the unbooked-courts takeover (layout B) draws this line with scan off, since its
+  // screen has no extend panel to scan (UnbookedCourts' CardTime calls footFace with scan: false).
+  assert.match(board, /FREE AFTER\$\{showing\.scan(?: && scan)? \? " · SCAN TO EXTEND →" : ""\}/);
   // `scan` and `move` are set only from this sport's offers, only under `extend`.
   assert.match(board, /const sportExt = extend && ext \? forSport\(ext, ids\) : null;/);
   assert.equal(board.match(/\.scan = true/g)?.length, 1);

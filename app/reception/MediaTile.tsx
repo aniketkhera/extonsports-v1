@@ -3,7 +3,10 @@
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { PLATFORM } from "../components/screen-key";
 import { readViewerKey, dropViewerKey } from "../components/viewer-key";
-import { SNAPSHOT_EVERY_MS, instantMs, snapshotUrl, stampClock, type PresenceSport } from "../components/presence-pure";
+import {
+  REQUEST_DEADLINE_MS, SNAPSHOT_EVERY_MS, instantMs, snapshotOutcome, snapshotUrl, stampClock, withDeadline, type PresenceSport,
+} from "../components/presence-pure";
+import { BOX_FIXTURE_ALIAS } from "../components/presence-fixtures";
 import type { PresenceSource } from "../components/useCourtPresence";
 import { BG, INK } from "../components/tv-palette";
 
@@ -19,7 +22,9 @@ import { BG, INK } from "../components/tv-palette";
    · THE OWNER'S BROWSER (`snapshot`, a viewer token and snapshot:true): the platform's latest
      still of the court (C5), fetched with his token every 4 s while the tab is visible, as a
      blob URL, the previous one revoked once the new one has loaded. A 404 is "No picture
-     right now"; a 401 forgets the token. Stamped "Snapshot · 8:03:12 PM" from X-Taken-At.
+     right now"; a 401 forgets the token and stops asking (presence-pure.ts snapshotOutcome).
+     Each fetch, body included, is cut off at 8 s, so one hung request cannot freeze the tile.
+     Stamped "Snapshot · 8:03:12 PM" from X-Taken-At.
    · ANYTHING ELSE (`placeholder`): a TV at top level (the hand-off held or failed), or the
      owner's view of a court with no still: a drawing of the court, no picture.
 
@@ -36,8 +41,11 @@ export default function MediaTile({ mode, courtId, sport, source, style }: { mod
     borderRadius: "calc(0.47 * var(--vw))", ...style,
   };
   if (mode === "hole") {
+    /* data-esc-alias: on a PREVIEW with a fixture only, the same hole under the box's own
+       Phase-0 fixture id too (presence-fixtures.ts BOX_FIXTURE_ALIAS), so the shell draws over
+       it whichever id set the box's fixture carries. Never on a real answer. */
     return (
-      <div data-esc-tile={courtId} style={{ ...frame, background: HOLE }}>
+      <div data-esc-tile={courtId} data-esc-alias={source === "fixture" ? BOX_FIXTURE_ALIAS[courtId] : undefined} style={{ ...frame, background: HOLE }}>
         <Caption text="Camera starting…" />
       </div>
     );
@@ -113,29 +121,39 @@ function Snapshot({ courtId, sport, source, frame }: { courtId: string; sport: P
       if (!token) { setNone(true); return; }
       if (document.visibilityState === "visible") {
         try {
-          const res = await fetch(snapshotUrl(PLATFORM, courtId), {
-            cache: "no-store", credentials: "omit", referrerPolicy: "no-referrer",
-            headers: { Authorization: `Viewer ${token}` },
+          const got = await withDeadline(REQUEST_DEADLINE_MS, async (signal) => {
+            const res = await fetch(snapshotUrl(PLATFORM, courtId), {
+              cache: "no-store", credentials: "omit", referrerPolicy: "no-referrer",
+              headers: { Authorization: `Viewer ${token}` },
+              signal,
+            });
+            const what = snapshotOutcome(res.status, res.headers.get("content-type"));
+            return what === "show"
+              ? { what, blob: await res.blob(), takenMs: instantMs(res.headers.get("x-taken-at")) }
+              : { what, blob: null, takenMs: null };
           });
-          if (res.status === 200 && (res.headers.get("content-type") ?? "").startsWith("image/jpeg")) {
-            const blob = await res.blob();
-            const url = URL.createObjectURL(blob);
+          if (got.what === "show" && got.blob) {
+            const url = URL.createObjectURL(got.blob);
             // Swap only once the new picture has decoded, so the tile never flashes empty.
             const img = new Image();
             img.onload = () => {
               if (stopped) { URL.revokeObjectURL(url); return; }
-              show({ url, takenMs: instantMs(res.headers.get("x-taken-at")) });
+              show({ url, takenMs: got.takenMs });
               setNone(false);
             };
             img.onerror = () => URL.revokeObjectURL(url);
             img.src = url;
           } else {
-            if (res.status === 401 && source !== "fixture") dropViewerKey();
             show(null);
             setNone(true);
+            if (got.what === "expired") {
+              // Expired or revoked: forget it (never a real token on a fixture's refusal) and stop.
+              if (source !== "fixture") dropViewerKey();
+              return;
+            }
           }
         } catch {
-          show(null);
+          show(null); // a network error or the deadline: no picture this time
           setNone(true);
         }
       }

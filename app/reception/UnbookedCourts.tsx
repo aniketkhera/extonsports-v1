@@ -1,20 +1,20 @@
 "use client";
 
-import type { CSSProperties, ReactNode } from "react";
+import type { CSSProperties } from "react";
 import { useTick } from "../components/ticker";
 import { secondTicker } from "../components/ScreenChrome";
 import { useTimeUpChime } from "../components/TimeUpChime";
 import { usePresence } from "../components/PresenceProvider";
 import { useBoxEmbed } from "../components/embed";
-import { nudgeFace, span, asWritten, SESSION_TEXT } from "../board/board-lib";
-import { BG, INK, EMBER, ORANGE, RULE_SOFT, MUTED, NB_DIM, UNBOOKED_AMBER } from "../components/tv-palette";
+import { nudgeFace, asWritten, clubNow, SESSION_TEXT, type NudgeFace } from "../board/board-lib";
+import { INK, EMBER, ORANGE, RULE_SOFT, MUTED, NB_DIM, UNBOOKED_AMBER } from "../components/tv-palette";
 import {
-  bannerCopy, chipFace, courtName, tileTitle, THANKS_MAIN, THANKS_SUB,
+  bannerCopy, cardEntry, chipFace, courtName, tileTitle, THANKS_MAIN, THANKS_SUB,
   type Banner, type LiveCourt, type PresenceCourt, type PresenceSport, type Line,
 } from "../components/presence-pure";
 import type { PresenceSource } from "../components/useCourtPresence";
 import MediaTile, { type MediaMode } from "./MediaTile";
-import { CourtBoxes, FitLine, OFF_COURT, type Entry, type Panel } from "./ReceptionBoard";
+import { CourtBoxes, FitLine, footFace, quarterMinuteTicker, type Entry, type Panel } from "./ReceptionBoard";
 import s from "./unbooked.module.css";
 
 /* LAYOUT B — THE UNBOOKED-COURT TAKEOVER, DRAWN (2026-12-12).
@@ -34,8 +34,11 @@ import s from "./unbooked.module.css";
        BOOKED chip that breathes where people are, or holds still on an empty one (override 9);
        TIME ENDED 8:00 PM on an overstay.
 
-   The booked card keeps the board's OFF COURT countdown and its TIME UP chime (CardTime), so a
-   group whose booking is ending is told so even while layout B is up.
+   The booked card keeps the board's OFF COURT countdown, its note (NEXT GROUP AT 7 PM, FREE
+   AFTER), MOVE TO COURT 3 AT 2:00 for a group that paid to carry on elsewhere, and its TIME UP
+   chime (CardTime, through ReceptionBoard's own footFace), so a group whose booking is ending
+   is told exactly what the normal board would tell it, even while layout B is up. Reception's
+   ON NOW strip says the same (StripFoot).
 
    Words: presence-pure.ts bannerCopy / chipFace (owner decisions; ⛔ no arrows, never
    "infraction"). Colours: literals from tv-palette.ts, never --color-* tokens. */
@@ -164,38 +167,42 @@ export function LiveTile({ sport, court, size = BIG, short = false }: { sport: P
 
 /* ── A booked court: its booking, no picture ───────────────────────────── */
 
-/** The entry on this court now, else today's next one on it (the pre-booking guard). */
-function entryFor(p: Panel, label: string | null, today: string): { e: Entry; next: boolean } | null {
-  if (!label) return null;
-  const now = p.now.find((e) => e.courts.includes(label));
-  if (now) return { e: now, next: false };
-  const next = [...p.upNext, ...p.upcoming].find((e) => e.date === today && e.courts.includes(label));
-  return next ? { e: next, next: true } : null;
-}
-
-/** The booking's hours, or its OFF COURT countdown when it has one, on the header clock's
- *  second; the TIME UP chime rings from here while layout B hides the NOW area (the same
- *  call NudgedFoot makes, so a chime is claimed once whichever draws it). */
-function CardTime({ e, sport, style }: { e: Entry; sport: string; style: CSSProperties }) {
+/** An entry's countdown face this second, on the header clock's ticker ("none" without one,
+ *  so a plain booking does not re-render every second). The TIME UP chime rings from here
+ *  while layout B hides the NOW area (the same call NudgedFoot makes, so a chime is claimed
+ *  once whichever draws it). */
+function useEntryFace(e: Entry, sport: string): NudgeFace {
   const ms = useTick(secondTicker);
   const n = e.nudge;
-  const face = n && ms ? nudgeFace(n.kind, n.endMs - ms) : ({ kind: "none" } as const);
+  const face: NudgeFace = n && ms ? nudgeFace(n.kind, n.endMs - ms) : { kind: "none" };
   useTimeUpChime(sport, n?.endMs ?? 0, face.kind, n ? ms : 0, !e.brand);
-  const noun = sport === "Cricket" ? "LANE" : "COURT";
-  let text: ReactNode = span(e.from, e.to);
-  let ink = (style.color as string) ?? INK;
-  switch (face.kind) {
-    case "offIn": text = `OFF ${noun} IN ${face.min} MIN`; ink = OFF_COURT; break;
-    case "offSec": text = <>OFF {noun} IN <span style={{ fontVariantNumeric: "tabular-nums" }}>{face.clock}</span></>; ink = OFF_COURT; break;
-    case "timeUp": text = <span style={{ background: OFF_COURT, color: BG, borderRadius: vw(0.3), padding: `0 ${vw(0.6)}` }}>TIME UP</span>; break;
-    case "endsIn": text = `ENDS IN ${face.min} MIN`; ink = EMBER; break;
-  }
-  return <div className="text-cond" style={{ ...style, color: ink }}>{text}</div>;
+  return face;
+}
+
+/** The booking's hours, or its countdown and note when it has one: exactly the NOW area's
+ *  words (footFace), shrunk to the card's width where they would run past it. */
+function CardTime({ e, sport, size }: { e: Entry; sport: string; size: number }) {
+  const face = useEntryFace(e, sport);
+  const f = footFace(e, sport, face, e.nudge, { scan: false });
+  const centred: CSSProperties = { alignSelf: "stretch", textAlign: "center" };
+  return (
+    <>
+      <FitLine style={{ ...centred, fontSize: `calc(${size} * var(--vw) * var(--fit, 1))`, letterSpacing: "0.02em", lineHeight: 1.05, color: face.kind === "none" ? "rgba(255,255,255,0.86)" : f.ink }}>
+        {f.line}
+      </FitLine>
+      {f.note && (
+        <FitLine style={{ ...centred, fontSize: `calc(${size * 0.62} * var(--vw) * var(--fit, 1))`, letterSpacing: "0.06em", lineHeight: 1.05, color: f.noteInk }}>
+          {f.note}
+        </FitLine>
+      )}
+    </>
+  );
 }
 
 export function CardTile({ sport, court, p, today, size = BIG }: { sport: PresenceSport; court: PresenceCourt; p: Panel; today: string; size?: Size }) {
   const label = p.ids[court.courtId] ?? (court.n !== null ? String(court.n) : null);
-  const hit = entryFor(p, label, today);
+  const tick = useTick(quarterMinuteTicker);
+  const hit = cardEntry(p, label, today, tick ? clubNow(new Date(tick)).minutes : null);
   return (
     <div
       data-unbooked-court={court.courtId}
@@ -228,7 +235,7 @@ export function CardTile({ sport, court, p, today, size = BIG }: { sport: Presen
             <div style={{ fontSize: vw(size.title), letterSpacing: "0.04em", color: MUTED, lineHeight: 1.05, maxWidth: "100%", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", ...asWritten(hit.e.who) }}>
               {hit.e.session ? `${hit.e.who} · ${SESSION_TEXT[hit.e.session]}` : hit.e.who}
             </div>
-            <CardTime e={hit.e} sport={p.sport} style={{ fontSize: vw(size.title), letterSpacing: "0.02em", color: "rgba(255,255,255,0.86)", lineHeight: 1.05, whiteSpace: "nowrap" }} />
+            <CardTime e={hit.e} sport={p.sport} size={size.title} />
           </>
         )}
       </div>
@@ -321,12 +328,30 @@ function OnNowStrip({ p, today }: { p: Panel; today: string }) {
           <span style={{ color: EMBER, letterSpacing: "0.12em", flex: "none", visibility: i ? "hidden" : "visible" }}>{now ? "ON NOW" : "UP NEXT"}</span>
           <span style={{ color: INK, letterSpacing: "0.06em", flex: "none" }}>{noun}{e.courts.length > 1 ? "S" : ""} {e.courts.join(", ")}</span>
           <span style={{ color: "rgba(255,255,255,0.7)", letterSpacing: "0.06em", overflow: "hidden", textOverflow: "ellipsis", minWidth: 0, ...asWritten(e.who) }}>{e.who}</span>
-          <span style={{ color: INK, letterSpacing: "0.02em", flex: "none" }}>{span(e.from, e.to)}</span>
-          <span style={{ marginLeft: "auto", flex: "none", display: "inline-flex" }}>
-            <CourtBoxes sport={p.sport} labels={p.labels} taken={e.courts} size="calc(1.6 * var(--vw))" />
-          </span>
+          {e.nudge ? <StripFoot e={e} p={p} /> : <StripTimeAndBoxes e={e} p={p} face={{ kind: "none" }} />}
         </div>
       ))}
     </div>
+  );
+}
+
+/** An ON NOW row's time and boxes while its booking counts down: the NOW area's own face
+ *  (OFF COURT IN 7 MIN, OFF COURT IN 2:59, TIME UP, ENDS IN 7 MIN, MOVE TO COURT 3 AT 2:00)
+ *  and the waited-for courts edged in OFF_COURT, on the header clock's second. Reception's
+ *  OFF COURT nudges stay on through layout B (design 8.3). */
+function StripFoot({ e, p }: { e: Entry; p: Panel }) {
+  const face = useEntryFace(e, p.sport);
+  return <StripTimeAndBoxes e={e} p={p} face={face} />;
+}
+
+function StripTimeAndBoxes({ e, p, face }: { e: Entry; p: Panel; face: NudgeFace }) {
+  const f = footFace(e, p.sport, face, e.nudge, { scan: false });
+  return (
+    <>
+      <span style={{ color: f.ink, letterSpacing: "0.02em", flex: "none", display: "inline-flex", alignItems: "center" }}>{f.line}</span>
+      <span style={{ marginLeft: "auto", flex: "none", display: "inline-flex" }}>
+        <CourtBoxes sport={p.sport} labels={p.labels} taken={e.courts} alarm={f.alarm} size="calc(1.6 * var(--vw))" />
+      </span>
+    </>
   );
 }

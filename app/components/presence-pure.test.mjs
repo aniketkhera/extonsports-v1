@@ -212,34 +212,165 @@ test("the hand-off URL carries the launch tag in the query and the key in the fr
   assert.equal(P.unbookedHandoffUrl("reception", "KEY", null), "http://10.1.10.124:8091/tv/unbooked/reception#k=KEY");
 });
 
-test("the back-hold is two minutes and its own key, separate from replay's", async () => {
+const held = (backAt, fails = 0, loopUntil = null) => ({ backAt, fails, loopUntil });
+
+test("the back-hold is two minutes and its own keys, separate from replay's", async () => {
   const R = await import("./replay-handoff-pure.ts");
   assert.equal(P.UNBOOKED_BACK_HOLD_MS, 120_000);
   assert.equal(P.UNBOOKED_BACK_KEY, "exton-unbooked-back-at");
-  assert.notEqual(P.UNBOOKED_BACK_KEY, "exton-replay-back-at");
+  for (const k of [P.UNBOOKED_BACK_KEY, P.UNBOOKED_FAILS_KEY, P.UNBOOKED_LOOP_KEY, P.UNBOOKED_LOG_KEY]) {
+    assert.match(k, /^exton-unbooked-/);
+    assert.notEqual(k, "exton-replay-back-at");
+  }
   assert.notEqual(P.UNBOOKED_BOX, R.REPLAY_BOX);
   const t = 1_800_000_000_000;
-  assert.equal(P.handoffBlocked(t, t - 119_000, []), "back-hold");
-  assert.equal(P.handoffBlocked(t, t - 121_000, []), null);
-  assert.equal(P.handoffBlocked(t, t + 30_000, []), "back-hold", "a TV clock set back a little still holds");
-  assert.equal(P.handoffBlocked(t, null, []), null);
+  assert.equal(P.handoffBlocked(t, held(t - 119_000), []), "back-hold");
+  assert.equal(P.handoffBlocked(t, held(t - 121_000), []), null);
+  assert.equal(P.handoffBlocked(t, held(t + 30_000), []), "back-hold", "a TV clock set back a little still holds");
+  assert.equal(P.handoffBlocked(t, P.NO_HOLD, []), null);
+});
+
+test("failed hand-offs in a row double the back-hold: 2, 4, 8, then 16 minutes", () => {
+  const MIN = 60_000;
+  assert.deepEqual([0, 1, 2, 3, 4, 5, 20].map((f) => P.backHoldMs(f) / MIN), [2, 2, 4, 8, 16, 16, 16]);
+  const t = 1_800_000_000_000;
+  assert.equal(P.handoffBlocked(t, held(t - 3 * MIN, 2), []), "back-hold", "4 minutes after the second failure");
+  assert.equal(P.handoffBlocked(t, held(t - 5 * MIN, 2), []), null);
+  assert.equal(P.handoffBlocked(t, held(t - 15 * MIN, 4), []), "back-hold");
+  assert.equal(P.handoffBlocked(t, held(t - 17 * MIN, 9), []), null, "never more than 16 minutes");
+});
+
+test("a ?unbooked=back within 60 s of the hand-off is a failure: unclean, and the streak grows", () => {
+  const t = 1_800_000_000_000;
+  const log = P.noteHandoff([], t);
+  const quick = P.onBack(t + 20_000, log, P.NO_HOLD);         // the shell saw no esc-ready in 20 s
+  assert.equal(quick.quick, true);
+  assert.equal(quick.log[0].back, false, "a failed hand-off is not a clean return");
+  assert.deepEqual(quick.hold, { backAt: t + 20_000, fails: 1, loopUntil: null });
+  const again = P.onBack(t + 200_000, P.noteHandoff(quick.log, t + 180_000), quick.hold);
+  assert.equal(again.hold.fails, 2);
+  // A slow back (the alert ended: clear 60 s + thanks 15 s + inactive 5 s at the least) is clean.
+  const clean = P.onBack(t + 300_000, P.noteHandoff(again.log, t + 200_000), again.hold);
+  assert.equal(clean.quick, false);
+  assert.equal(clean.log[clean.log.length - 1].back, true);
+  assert.equal(clean.hold.fails, 0, "a clean return ends the streak");
+  // An old streak is forgotten: a failure 31 minutes after the last back starts at one.
+  const later = P.onBack(t + 31 * 60_000 + 300_000, P.noteHandoff([], t + 31 * 60_000 + 290_000), { ...again.hold });
+  assert.equal(later.hold.fails, 1);
+  // A back with no hand-off on record (storage cleared) is clean.
+  assert.equal(P.onBack(t, [], P.NO_HOLD).quick, false);
 });
 
 test("a keeper reopen cannot loop: a third hand-off in 10 minutes needs a clean ?unbooked=back first", () => {
   const t = 1_800_000_000_000;
   let log = [];
-  assert.equal(P.handoffBlocked(t, null, log), null);
+  assert.equal(P.handoffBlocked(t, P.NO_HOLD, log), null);
   log = P.noteHandoff(log, t);                              // 1st, then firetv-keeper reopens: no ?unbooked=back
-  assert.equal(P.handoffBlocked(t + 60_000, null, log), null, "one re-hand-off after an unclean return is allowed (tv-keeper's hourly reload)");
+  assert.equal(P.handoffBlocked(t + 60_000, P.NO_HOLD, log), null, "one re-hand-off after an unclean return is allowed (tv-keeper's hourly reload)");
   log = P.noteHandoff(log, t + 60_000);                     // 2nd, reopened again
-  assert.equal(P.handoffBlocked(t + 120_000, null, log), "loop");
-  assert.equal(P.handoffBlocked(t + 9 * 60_000, null, log), "loop");
-  assert.equal(P.handoffBlocked(t + 60_000 + 10 * 60_000, null, log), null, "the window passes");
+  assert.equal(P.handoffBlocked(t + 120_000, P.NO_HOLD, log), "loop");
+  assert.equal(P.handoffBlocked(t + 9 * 60_000, P.NO_HOLD, log), "loop");
   // The shell sends it back cleanly: the hold applies, then it may go again.
   const back = P.noteBack(log);
   assert.equal(back[back.length - 1].back, true);
-  assert.equal(P.handoffBlocked(t + 120_000, t + 110_000, back), "back-hold");
-  assert.equal(P.handoffBlocked(t + 240_000, t + 110_000, back), null);
+  assert.equal(P.handoffBlocked(t + 120_000, held(t + 110_000), back), "back-hold");
+  assert.equal(P.handoffBlocked(t + 240_000, held(t + 110_000), back), null);
+});
+
+test("once the loop guard trips, the TV stays off the shell for the rest of the alert (30 minutes)", () => {
+  const t = 1_800_000_000_000;
+  const log = P.noteHandoff(P.noteHandoff([], t), t + 60_000);
+  const d = P.decideHandoff(t + 120_000, P.NO_HOLD, log);
+  assert.equal(d.go, false);
+  assert.equal(d.why, "loop");
+  assert.equal(d.hold.loopUntil, t + 120_000 + P.UNBOOKED_LOOP_HOLD_MS);
+  // The 10-minute window has passed, but the stored loop hold still refuses.
+  assert.equal(P.handoffBlocked(t + 60_000 + 10 * 60_000, d.hold, log), "loop-hold");
+  assert.equal(P.handoffBlocked(t + 120_000 + 30 * 60_000, d.hold, log), null, "and then it ends");
+  // A loop hold further ahead than its own length (a TV clock set back) is not believed.
+  assert.equal(P.handoffBlocked(t, held(null, 0, t + 31 * 60_000), []), null);
+  const go = P.decideHandoff(t, P.NO_HOLD, []);
+  assert.equal(go.go, true);
+  assert.deepEqual(go.log, [{ at: t, back: false }]);
+});
+
+test("the stored holds are read defensively", () => {
+  assert.deepEqual(P.parseHold(null, null, null), P.NO_HOLD);
+  assert.deepEqual(P.parseHold("1800000000000", "3", "1800000600000"), { backAt: 1_800_000_000_000, fails: 3, loopUntil: 1_800_000_600_000 });
+  assert.deepEqual(P.parseHold("nope", "-1", "0"), P.NO_HOLD);
+  assert.deepEqual(P.parseHold("", "2.5", "Infinity"), P.NO_HOLD);
+  assert.equal(P.parseHold(null, "999", null).fails, 20);
+});
+
+/* A whole 30-minute alert (MAX_SHOW), through the same functions UnbookedHandoff calls, with the
+   stored state round-tripped through JSON each time as localStorage would. The board draws layout
+   B throughout; the TV checks HANDOFF_SETTLE_MS after each load and every 15 s after that.
+   `shell(t)` says how a hand-off at t ends: { after, back } — back true is ?unbooked=back, false
+   is a reload of the site's own URL (firetv-keeper's fullscreen reopen, tv-keeper's relaunch). */
+function simulate(shell, told = () => null) {
+  const T0 = 1_800_000_000_000;
+  const END = 30 * 60_000;
+  let raw = null;
+  let hold = P.NO_HOLD;
+  const handoffs = [];
+  let t = 0;
+  let nextCheck = P.HANDOFF_SETTLE_MS;
+  while (t <= END) {
+    if (t >= nextCheck) {
+      const now = T0 + t;
+      const d = P.decideHandoff(now, hold, P.parseHandoffLog(raw, now));
+      if (d.go) {
+        raw = JSON.stringify(d.log);
+        handoffs.push(t);
+        const { after, back } = shell(t);
+        t += after;
+        if (back) {
+          const r = P.onBack(T0 + t, P.parseHandoffLog(raw, T0 + t), hold, told());
+          raw = JSON.stringify(r.log);
+          hold = r.hold;
+        }
+        nextCheck = t + P.HANDOFF_SETTLE_MS;
+        continue;
+      }
+      hold = d.hold;
+      nextCheck = t + 15_000;
+    }
+    t += 1_000;
+  }
+  return handoffs.map((ms) => Math.round(ms / 1000));
+}
+
+test("a keeper that reopens the site 3 minutes after each hand-off gets two hand-offs in a 30-minute alert, not seven", () => {
+  const h = simulate(() => ({ after: 3 * 60_000, back: false }));
+  assert.equal(h.length, 2, `hand-offs at ${h.join(", ")} s`);
+});
+
+test("a shell that always goes back after 20 s (the frame never ready) gets two hand-offs in 30 minutes, not thirteen", () => {
+  const h = simulate(() => ({ after: 20_000, back: true }));
+  assert.equal(h.length, 2, `hand-offs at ${h.join(", ")} s`);
+});
+
+test("with the shell's reason (&why=, proposed): 'no tile picture for 60 s' is a failure too, past the 60 s timing", () => {
+  assert.equal(P.backReason("?unbooked=back&why=inactive&k=1"), "clean");
+  assert.equal(P.backReason("?unbooked=back&why=no-picture"), "failed");
+  assert.equal(P.backReason("?unbooked=back&why=never-ready"), "failed");
+  assert.equal(P.backReason("?unbooked=back"), null, "the box sends no reason today: the timing decides");
+  assert.equal(P.backReason("?why=%3Cscript%3E"), null);
+  assert.equal(P.backReason("?why="), null);
+  // Without a reason, a back 62 s after the hand-off reads clean: a shell whose tiles never
+  // load still bounces every 2 minutes. With the reason, two hand-offs and a loop hold.
+  assert.ok(simulate(() => ({ after: 62_000, back: true })).length > 5);
+  assert.equal(simulate(() => ({ after: 62_000, back: true }), () => "failed").length, 2);
+  // And a clean reason on a quick back (a desk booking stood the court down) is clean.
+  const t = 1_800_000_000_000;
+  assert.equal(P.onBack(t + 15_000, P.noteHandoff([], t), P.NO_HOLD, "clean").quick, false);
+});
+
+test("a clean alert still hands off every time: a 6-minute alert, a clean back, another alert later", () => {
+  // Alerts end cleanly after 6 minutes; the next is drawn at once (the worst case for holds).
+  const h = simulate(() => ({ after: 6 * 60_000, back: true }));
+  // Each clean back holds 2 minutes, then the TV goes again: about every 8 minutes.
+  assert.ok(h.length >= 4, `hand-offs at ${h.join(", ")} s`);
 });
 
 test("the stored log is read defensively", () => {
@@ -278,12 +409,19 @@ test("embed mode is ?embed=box AND framed; either alone is the normal page", () 
   assert.equal(P.isBoxEmbedFrom("?embed=1", true), false);
 });
 
-test("preview-only things never run on production or on the club's hostnames", () => {
+test("preview-only things run only on a preview or this machine: an allowlist that fails closed", () => {
   assert.equal(P.previewAllowed("production", "extonsports-v1-git-x.vercel.app"), false);
   assert.equal(P.previewAllowed(undefined, "www.extonsports.com"), false);
   assert.equal(P.previewAllowed("preview", "extonsports.com"), false);
+  assert.equal(P.previewAllowed("preview", "WWW.extonsports.com"), false);
   assert.equal(P.previewAllowed("preview", "extonsports-v1-git-x.vercel.app"), true);
+  // The variable unset (or anything but "preview"): production's own *.vercel.app aliases stay shut.
+  assert.equal(P.previewAllowed(undefined, "extonsports-v1.vercel.app"), false);
+  assert.equal(P.previewAllowed("development", "extonsports-v1-abc123.vercel.app"), false);
+  assert.equal(P.previewAllowed("", "extonsports-v1.vercel.app"), false);
   assert.equal(P.previewAllowed(undefined, "localhost"), true);
+  assert.equal(P.previewAllowed(undefined, "127.0.0.1"), true);
+  assert.equal(P.previewAllowed("production", "localhost"), false);
 });
 
 test("tiles go only to the box's origin, plus a dev origin on a preview", () => {
@@ -385,6 +523,113 @@ test("'No camera on booked courts' is said nowhere: the club records continuousl
   for (const f of walk(APP)) assert.doesNotMatch(codeOnly(readFileSync(f, "utf8")), /no camera on booked/i, f);
 });
 
+/* ── What a status means (outcomeOf, snapshotOutcome) ─────────────────────── */
+
+test("a poll's status: 200 parsed is ok; 401 and 429 are quiet; everything else is a miss", () => {
+  const p = P.parsePresence(example(), "badminton", "tv");
+  assert.deepEqual(P.outcomeOf(200, p, "tv"), { outcome: { kind: "ok", presence: p }, stop: false });
+  assert.deepEqual(P.outcomeOf(200, null, "tv"), { outcome: { kind: "miss" }, stop: false }, "a 200 that is not the contract");
+  assert.deepEqual(P.outcomeOf(429, null, "tv"), { outcome: { kind: "quiet" }, stop: false });
+  assert.deepEqual(P.outcomeOf(429, null, "viewer"), { outcome: { kind: "quiet" }, stop: false });
+  assert.deepEqual(P.outcomeOf(401, null, "tv"), { outcome: { kind: "quiet" }, stop: false }, "a TV keeps asking");
+  assert.deepEqual(P.outcomeOf(401, null, "viewer"), { outcome: { kind: "quiet" }, stop: true }, "a viewer token is dropped and polling ends");
+  for (const st of [0, 400, 403, 404, 500, 502, 503]) assert.deepEqual(P.outcomeOf(st, null, "viewer"), { outcome: { kind: "miss" }, stop: false }, String(st));
+  // A 503 with a body that would parse is still a miss: only a 200 is ever read.
+  assert.deepEqual(P.outcomeOf(503, p, "tv").outcome, { kind: "miss" });
+});
+
+test("an owner snapshot's status: a JPEG shows; 401 expires the token; anything else is no picture", () => {
+  assert.equal(P.snapshotOutcome(200, "image/jpeg"), "show");
+  assert.equal(P.snapshotOutcome(200, "IMAGE/JPEG; charset=binary"), "show");
+  assert.equal(P.snapshotOutcome(200, "application/json"), "none", "a 200 that is not a picture");
+  assert.equal(P.snapshotOutcome(200, null), "none");
+  assert.equal(P.snapshotOutcome(401, "application/json"), "expired");
+  for (const st of [0, 403, 404, 429, 503]) assert.equal(P.snapshotOutcome(st, "image/jpeg"), "none", String(st));
+});
+
+test("withDeadline: a hung request is cut off and its signal aborted, with or without AbortSignal.timeout", async () => {
+  let seen;
+  await assert.rejects(P.withDeadline(30, (signal) => { seen = signal; return new Promise(() => {}); }), /deadline/);
+  assert.equal(seen.aborted, true);
+  assert.equal(await P.withDeadline(1000, async () => 7), 7);
+  await assert.rejects(P.withDeadline(1000, async () => { throw new Error("boom"); }), /boom/);
+  // A browser with no AbortController at all still gets the deadline (the race).
+  const AC = globalThis.AbortController;
+  try {
+    globalThis.AbortController = undefined;
+    let sig = "unset";
+    await assert.rejects(P.withDeadline(20, (signal) => { sig = signal; return new Promise(() => {}); }), /deadline/);
+    assert.equal(sig, undefined);
+  } finally {
+    globalThis.AbortController = AC;
+  }
+  assert.equal(P.REQUEST_DEADLINE_MS, 8_000);
+});
+
+test("the poll loop: one request at a time, stale answers dropped, every request under the deadline", () => {
+  const src = read("app/components/useCourtPresence.ts").replace(/\/\*[\s\S]*?\*\//g, "");
+  assert.match(src, /if \(stopped \|\| dead \|\| inflight\) return;/, "a poll never starts while one is out");
+  assert.match(src, /document\.visibilityState !== "visible" \|\| stopped \|\| dead \|\| inflight\) return;/, "nor on becoming visible");
+  assert.match(src, /if \(stopped \|\| mine !== seq\) return;/, "an older answer is dropped");
+  assert.match(src, /withDeadline\(REQUEST_DEADLINE_MS,/);
+  assert.match(src, /outcomeOf\(status, parsed, as\)/, "the status mapping is presence-pure's, tested above");
+  assert.doesNotMatch(src, /AbortSignal\.timeout/);
+  const tile = read("app/reception/MediaTile.tsx").replace(/\/\*[\s\S]*?\*\//g, "");
+  assert.match(tile, /withDeadline\(REQUEST_DEADLINE_MS,/, "the snapshot fetch has the same deadline");
+  assert.match(tile, /snapshotOutcome\(res\.status, res\.headers\.get\("content-type"\)\)/);
+  assert.match(tile, /if \(got\.what === "expired"\) \{[\s\S]*?if \(source !== "fixture"\) dropViewerKey\(\);[\s\S]*?return;/, "a 401 forgets the token and stops the tile");
+});
+
+/* ── A booked court's card ──────────────────────────────────────────────── */
+
+test("a card says UP NEXT only inside the 10-minute pre-booking guard; otherwise it is plain", () => {
+  const today = "2026-12-12";
+  const e = (from, to, courts, date = today) => ({ date, from, to, courts, who: "PRIVATE" });
+  const panel = { now: [e(750, 870, ["1"])], upNext: [e(1170, 1290, ["2"])], upcoming: [e(1300, 1360, ["3"]), e(600, 660, ["4"], "2026-12-13")] };
+  assert.deepEqual(P.cardEntry(panel, "1", today, 800), { e: panel.now[0], next: false }, "booked now");
+  assert.equal(P.cardEntry(panel, "2", today, 900), null, "7:30 PM is hours away: plain, never UP NEXT");
+  assert.deepEqual(P.cardEntry(panel, "2", today, 1160), { e: panel.upNext[0], next: true }, "10 minutes before");
+  assert.deepEqual(P.cardEntry(panel, "2", today, 1165), { e: panel.upNext[0], next: true });
+  assert.equal(P.cardEntry(panel, "2", today, 1159), null, "11 minutes before");
+  assert.equal(P.cardEntry(panel, "3", today, 1250), null, "50 minutes ahead");
+  assert.deepEqual(P.cardEntry(panel, "3", today, 1295), { e: panel.upcoming[0], next: true }, "COMING UP's rows count too");
+  assert.equal(P.cardEntry(panel, "4", today, 595), null, "tomorrow's 10 AM is never today's UP NEXT");
+  assert.equal(P.cardEntry(panel, "2", today, null), null, "before the first tick only a booking on now shows");
+  assert.equal(P.cardEntry(panel, null, today, 800), null);
+  assert.equal(P.PRE_GUARD_MIN, 10);
+});
+
+test("the owner's line does not call a guarded court booked", () => {
+  const c = { courtId: B1, label: "BADMINTON 1", sport: "badminton", state: "idle", stateS: 40, readable: true, persons: 2, emptyS: 0, watch: false };
+  assert.equal(P.ownerLine(c), "Court 1 (booked or guard): 2 people");
+});
+
+/* ── The box's own Phase-0 fixture ids ─────────────────────────────────────── */
+
+test("a fixture's cricket hole is also reported under the box's own fixture id, and only a fixture's", () => {
+  // Every alias is from one of the fixtures' real cricket ids to court-watch's synthetic one.
+  assert.deepEqual(Object.keys(F.BOX_FIXTURE_ALIAS).sort(), [...F.COURT_IDS.cricket].sort());
+  F.COURT_IDS.cricket.forEach((id, i) => assert.equal(F.BOX_FIXTURE_ALIAS[id], `c0c0c0c0-0000-4000-8000-00000000000${i + 1}`));
+  for (const id of F.COURT_IDS.badminton) assert.equal(F.BOX_FIXTURE_ALIAS[id], undefined, "the badminton ids already agree");
+  const tile = read("app/reception/MediaTile.tsx").replace(/\/\*[\s\S]*?\*\//g, "");
+  assert.match(tile, /data-esc-alias=\{source === "fixture" \? BOX_FIXTURE_ALIAS\[courtId\] : undefined\}/);
+  const prov = read("app/components/PresenceProvider.tsx").replace(/\/\*[\s\S]*?\*\//g, "");
+  assert.match(prov, /const alias = el\.dataset\.escAlias;/);
+  assert.match(prov, /attributeFilter: \["data-esc-tile", "data-esc-alias"\]/);
+  // The holes are re-reported when a web font lands (the banner re-fits) and when a hole resizes.
+  assert.match(prov, /document\.fonts\?\.addEventListener\?\.\("loadingdone", soon\)/);
+  assert.match(prov, /new ResizeObserver\(soon\)/);
+});
+
+/* ── The owner's strip ───────────────────────────────────────────────────── */
+
+test("the owner's strip never covers the header, and an expired token says so", () => {
+  const prov = read("app/components/PresenceProvider.tsx").replace(/\/\*[\s\S]*?\*\//g, "");
+  assert.match(prov, /<div data-presence-frame style=\{shift \?\? CONTENTS\}>/, "display:contents for everyone but the owner");
+  assert.match(prov, /transform: `translateY\(\$\{h\}px\) scale\(\$\{s\}\)`/);
+  assert.match(prov, /"Live view expired: open it again from \/admin\/tvs"/);
+});
+
 /* ── Fixtures ───────────────────────────────────────────────────────────── */
 
 test("every fixture is a well-formed answer, for a TV and for the viewer, on every page", () => {
@@ -453,7 +698,9 @@ test("the hand-off is a top-level, keyed, TV-only navigation behind the platform
   const src = read("app/components/UnbookedHandoff.tsx").replace(/\/\*[\s\S]*?\*\//g, "");
   assert.match(src, /presence\.source === "tv" && presence\.handoff && drawn/);
   assert.match(src, /if \(!ready \|\| isFramed\(\) \|\| isBoxEmbed\(\)\) return;/);
-  assert.match(src, /handoffBlocked\(now, hold\.backAt, log\)/);
+  assert.match(src, /decideHandoff\(now, st\.hold, parseHandoffLog\(st\.raw, now\)\)/);
+  assert.match(src, /if \(d\.why === "loop"\) \{ try \{ writeHold\(d\.hold\); \}/, "a loop trip is stored as a hold");
+  assert.match(src, /onBack\(now, parseHandoffLog\(st\.raw, now\), st\.hold, backReason\(u\.search\)\)/, "a quick back is a failure");
   assert.match(src, /UNBOOKED_BACK_KEY/);
   assert.doesNotMatch(src, /exton-replay-back-at/);
   assert.doesNotMatch(src, /readViewerKey/, "a viewer token never moves anything");
@@ -504,9 +751,17 @@ test("viewer-key: #v= is kept under exton-viewer-key, never exton-board-key, and
     assert.equal(w.store["exton-board-key"], undefined);
     assert.equal(w.location.hash, "");
     assert.equal(w.location.search, "?k=1760753163885", "the launch tag survives");
+    let told = 0;
+    const off = V.onViewerExpired(() => { told++; });
+    assert.equal(V.viewerExpired(), false);
     V.dropViewerKey();
     assert.equal(V.readViewerKey(), null);
     assert.equal(w.store["exton-viewer-key"], undefined);
+    assert.equal(V.viewerExpired(), true, "the page can say the live view expired");
+    assert.equal(told, 1);
+    V.dropViewerKey();
+    assert.equal(told, 1, "said once");
+    off();
   } finally {
     delete globalThis.window;
   }

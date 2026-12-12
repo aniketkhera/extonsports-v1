@@ -6,7 +6,8 @@ import { readViewerKey, dropViewerKey } from "./viewer-key";
 import { isBoxEmbed, onPreview } from "./embed";
 import { fixtureBody } from "./presence-fixtures";
 import {
-  EMBED_POLL_MS, NO_POLL, PAGE_SPORTS, POLL_MS, currentPresence, drawnSport, holdMs, nextChangeMs, nextPoll, parsePresence, presenceUrl,
+  EMBED_POLL_MS, NO_POLL, PAGE_SPORTS, POLL_MS, REQUEST_DEADLINE_MS, currentPresence, drawnSport, holdMs, nextChangeMs, nextPoll, outcomeOf,
+  parsePresence, presenceUrl, withDeadline,
   type DrawnSport, type PollOutcome, type PollState, type Presence, type PresenceAs, type PresencePage, type PresenceSport,
 } from "./presence-pure";
 
@@ -17,8 +18,13 @@ import {
      2. a paired TV: its board key (readKey), Authorization: Bearer;
      3. the owner's browser: his viewer token (#v=, viewer-key.ts), Authorization: Viewer;
      4. anybody else: NOTHING. No request, null, and the page is exactly what it was.
-   Every 10 s (5 s inside the box shell) while the page is visible, each request time-limited,
-   one at a time. A 401 from a viewer token forgets it (expired or revoked) and stops.
+   Every 10 s (5 s inside the box shell) while the page is visible, ONE REQUEST AT A TIME: a
+   tab coming back into view while a request is out waits for it, and an answer older than
+   the newest one asked is dropped (a sequence number), so an old layout B can never land
+   over a newer normal. Each request, body included, is cut off at 8 s (withDeadline, which
+   needs no AbortSignal.timeout). What a status means is presence-pure.ts outcomeOf: 401 or
+   429 normal at once, anything else a miss; a 401 from a viewer token forgets it (expired or
+   revoked) and stops.
 
    The result is what to DRAW, already decided (the two strikes, the thank-you's end), so the
    boards read a plain value: every sport normal unless a fresh, well-formed answer says
@@ -39,8 +45,6 @@ export type PresenceView = {
   paused: Presence["paused"];
   owner: Presence["owner"];
 };
-
-const FETCH_TIMEOUT_MS = 8_000;
 
 type Who =
   | { kind: "tv"; key: string }
@@ -91,6 +95,10 @@ export default function useCourtPresence(page: PresencePage | null): PresenceVie
     let pollTimer: ReturnType<typeof setTimeout> | undefined;
     let dueTimer: ReturnType<typeof setTimeout> | undefined;
     let shown = "null";
+    /** A request is out: nothing else asks until it is back. */
+    let inflight = false;
+    /** The newest request's number; an answer to an older one is dropped. */
+    let seq = 0;
 
     /** Draw what the state says now, and come back when something ends on its own. */
     const redraw = () => {
@@ -111,33 +119,44 @@ export default function useCourtPresence(page: PresencePage | null): PresenceVie
         return p ? { kind: "ok", presence: p } : { kind: "miss" };
       }
       const as: PresenceAs = who.kind === "tv" ? "tv" : "viewer";
+      let status = 0;
+      let parsed: Presence | null = null;
       try {
-        const res = await fetch(presenceUrl(PLATFORM, page), {
-          cache: "no-store", credentials: "omit", referrerPolicy: "no-referrer",
-          headers: { Authorization: who.kind === "tv" ? `Bearer ${who.key}` : `Viewer ${who.token}` },
-          signal: typeof AbortSignal !== "undefined" && typeof AbortSignal.timeout === "function" ? AbortSignal.timeout(FETCH_TIMEOUT_MS) : undefined,
+        await withDeadline(REQUEST_DEADLINE_MS, async (signal) => {
+          const res = await fetch(presenceUrl(PLATFORM, page), {
+            cache: "no-store", credentials: "omit", referrerPolicy: "no-referrer",
+            headers: { Authorization: who.kind === "tv" ? `Bearer ${who.key}` : `Viewer ${who.token}` },
+            signal,
+          });
+          // The body is read only on a 200, inside the same deadline.
+          parsed = res.status === 200 ? parsePresence(await res.json(), page, as) : null;
+          status = res.status;
         });
-        if (res.status === 200) {
-          const p = parsePresence(await res.json(), page, as);
-          return p ? { kind: "ok", presence: p } : { kind: "miss" };
-        }
-        if (res.status === 401 && who.kind === "viewer") {
-          // Expired or revoked: forget it here; the owner taps "Open my live view" again.
-          dropViewerKey();
-          dead = true;
-        }
-        if (res.status === 401 || res.status === 429) return { kind: "quiet" };
-        return { kind: "miss" };
       } catch {
-        return { kind: "miss" };
+        status = 0; // a network error, a body that is not JSON, or the deadline: a miss
+        parsed = null;
       }
+      const { outcome, stop } = outcomeOf(status, parsed, as);
+      if (stop) {
+        // Expired or revoked: forget it here; the owner taps "Open my live view" again.
+        dropViewerKey();
+        dead = true;
+      }
+      return outcome;
     };
 
     const poll = async () => {
-      if (stopped || dead) return;
+      if (stopped || dead || inflight) return;
       if (typeof document !== "undefined" && document.visibilityState === "hidden") return schedule();
-      const outcome = await ask();
-      if (stopped) return;
+      inflight = true;
+      const mine = ++seq;
+      let outcome: PollOutcome;
+      try {
+        outcome = await ask();
+      } finally {
+        inflight = false;
+      }
+      if (stopped || mine !== seq) return;
       state = nextPoll(state, outcome, performance.now());
       redraw();
       schedule();
@@ -147,7 +166,8 @@ export default function useCourtPresence(page: PresencePage | null): PresenceVie
       if (!stopped && !dead) pollTimer = setTimeout(poll, pollMs);
     };
     const onVisible = () => {
-      if (document.visibilityState !== "visible" || stopped || dead) return;
+      // A request already out answers soon enough, and schedules the next itself.
+      if (document.visibilityState !== "visible" || stopped || dead || inflight) return;
       clearTimeout(pollTimer);
       pollTimer = setTimeout(poll, 0);
     };

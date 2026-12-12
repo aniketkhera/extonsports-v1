@@ -15,7 +15,13 @@ import { isBoxEmbedFrom, previewAllowed, shellOrigins } from "./presence-pure";
    Under embed: no heartbeat (the shell beats for this TV, and two pages on one key would trip
    the watchdog), no Silk full screen, no replay or unbooked hand-off (a frame never navigates
    the TV), and presence is polled every 5 s instead of 10 so the 15 s thank-you is seen.
-   Everything else runs: the chime, announcements, extend codes, the interlude, the band. */
+   Everything else runs: the extend codes, the interlude, the band, and the chime and
+   announcement code. ⚠️ NOT VERIFIED THAT THEY ARE HEARD: on Silk (the cricket Fire TV) the
+   audio unlocks only after a key press inside the page, and firetv-keeper's key presses land
+   on the shell's top document, which does not pass that activation into a cross-origin frame.
+   So the TIME UP chime and the announcements may be SILENT while the TV is on the shell. That
+   is the open Phase-0 test item (override 13; orangish-cameras court-watch README,
+   orangish-app docs/court-presence.md), to be checked on the set before switch-on. */
 
 let memo: boolean | undefined;
 

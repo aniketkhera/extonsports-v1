@@ -29,7 +29,7 @@ import { UnbookedReceptionBody, ThanksFace } from "./UnbookedCourts";
  *  On the wall clock's quarter minutes since 2026-10-25 (ticker.ts), so it lands on
  *  the second a booking ends — the OFF COURT countdown's TIME UP and the next group's
  *  ON NOW change together, not up to 15 s apart. */
-const quarterMinuteTicker = makeTicker(15_000, { align: true });
+export const quarterMinuteTicker = makeTicker(15_000, { align: true });
 
 /* The reception desk screen — the 55" M55Q6-L4 at 10.1.10.72.
    ──────────────────────────────────────────────────────────────────────────
@@ -515,13 +515,16 @@ export function FitLine({ style, children }: { style: CSSProperties; children: R
     el.style.setProperty("--fit", "1");
     /* Measured again after each shrink (2026-12-12): hinted glyph advances do not scale exactly
        with the font size, so one proportional step can leave a long line a few px over (the
-       unbooked banner's 48-character line was 7 px over after one). At most four steps; an
-       ordinary line fits at the first measure and takes none. */
+       unbooked banner's 48-character line was 7 px over after one). At most four steps, and a
+       further step only while the line is still more than 1 px over: an ordinary line fits at
+       the first measure and takes none. (This is every board's FitLine, the public /reception,
+       /badminton and /cricket pages' too: a line that fitted before draws exactly as before.) */
     let f = 1;
     for (let i = 0; i < 4; i++) {
-      const over = el.scrollWidth / Math.max(1, el.clientWidth);
-      if (over <= 1.001) break;
-      f = Math.floor((f * 1000) / over) / 1000 - (i ? 0.004 : 0);
+      const sw = el.scrollWidth;
+      const cw = Math.max(1, el.clientWidth);
+      if (sw - cw <= (i ? 1 : cw * 0.001)) break;
+      f = Math.floor((f * 1000 * cw) / sw) / 1000 - (i ? 0.004 : 0);
       el.style.setProperty("--fit", String(f));
     }
   };
@@ -752,9 +755,17 @@ function NudgedFoot({
    only (`move`). Always at the compact entry size: at the big one the line ran 45 px past
    the 862 px NOW column at 1080p (scripts/tv-fit movedPaidBig, 2026-11-03); at the compact
    size it fits, "AT 10:30" included (movedPaidBigLate). The entry only gets shorter for it. */
-function EntryFoot({
-  e, sport, labels, big, face, nudge,
-}: { e: Entry; sport: string; labels: string[]; big: boolean; face: NudgeFace; nudge?: EntryNudge }) {
+/** What an entry's time line and its note say this second (2026-12-12: out of EntryFoot, so
+ *  the unbooked takeover's booked cards and reception's ON NOW strip tell a group exactly
+ *  what the NOW area would: MOVE TO COURT 3 AT 2:00, never TIME UP, to a group that paid to
+ *  carry on elsewhere; NEXT GROUP AT 7 PM or FREE AFTER beside it). `tight`: the line at the
+ *  compact size even in a big entry (the move only). `alarm`: the courts somebody is waiting
+ *  for, edged in OFF_COURT. `scan` false leaves "SCAN TO EXTEND" off the note: the takeover
+ *  never draws beside the codes (an offer on screen defers it), and its copy has no arrows.
+ *  EntryFoot draws exactly what it drew before. */
+export function footFace(e: Entry, sport: string, face: NudgeFace, nudge?: EntryNudge, { scan = true }: { scan?: boolean } = {}): {
+  line: ReactNode; ink: string; tight: boolean; note: string; noteInk: string; alarm: string[];
+} {
   const noun = sport === "Cricket" ? "LANE" : "COURT";
   const showing = face.kind !== "none" ? nudge : undefined;
   /* Only some of this entry's courts? Then say which, beside the boxes. */
@@ -762,7 +773,6 @@ function EntryFoot({
     ? `${noun}${nudge.courts.length > 1 ? "S" : ""} ${nudge.courts.join(", ")}` : "";
   let line: ReactNode = span(e.from, e.to);
   let ink = INK;
-  /** The line at the compact size even in a big entry: MOVE TO COURT 3 AT 2:00 only. */
   let tight = false;
   let note = "";
   if (showing) {
@@ -790,9 +800,16 @@ function EntryFoot({
     }
     note = showing.kind === "next"
       ? `${which ? `${which} · ` : ""}NEXT GROUP AT ${clock(showing.nextAt ?? 0)}`
-      : `${which ? `${which} ` : ""}FREE AFTER${showing.scan ? " · SCAN TO EXTEND →" : ""}`;
+      : `${which ? `${which} ` : ""}FREE AFTER${showing.scan && scan ? " · SCAN TO EXTEND →" : ""}`;
   }
   const alarm = showing?.kind === "next" ? showing.courts : [];
+  return { line, ink, tight, note, noteInk: showing?.kind === "next" ? INK : EMBER, alarm };
+}
+
+function EntryFoot({
+  e, sport, labels, big, face, nudge,
+}: { e: Entry; sport: string; labels: string[]; big: boolean; face: NudgeFace; nudge?: EntryNudge }) {
+  const { line, ink, tight, note, noteInk, alarm } = footFace(e, sport, face, nudge);
   /* NOW_SCALE on reception's NOW area, 1 elsewhere (2026-11-15); FitLine shrinks the
      rare line that would still be wider than the column. */
   const scale = useContext(NowScale);
@@ -810,7 +827,7 @@ function EntryFoot({
             className="text-cond"
             style={{
               fontSize: big ? "calc(1.2 * var(--vw))" : "calc(0.95 * var(--vw))", letterSpacing: "0.06em", lineHeight: 1.05,
-              color: showing?.kind === "next" ? INK : EMBER, minWidth: 0,
+              color: noteInk, minWidth: 0,
             }}
           >
             {note}
