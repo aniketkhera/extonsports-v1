@@ -340,9 +340,11 @@ export function ExtendCell({ p, today, stale, style }: { p: Panel; today: string
  *  the Main Door speaker page (band-face.ts), on this same tick, each face's code held back
  *  for its first 1.5 s (`faceCode`; read only with a face). With the panel up the face is
  *  "book" and showBookQr false, so the band shows no code at all and the extension's codes
- *  have the wall to themselves. */
-export function ExtendBand({ p, stale, stamp, music = false }: { p: Panel | undefined; stale: boolean; stamp?: ReactNode; music?: boolean }) {
+ *  have the wall to themselves.
+ *  `pin` (2026-12-12): the unbooked-court takeover is drawn (SportBoard.tsx), so the band keeps
+ *  the booking face and its code (band-face.ts), which its banner's "scan the code" means. */
+export function ExtendBand({ p, stale, stamp, music = false, pin = false }: { p: Panel | undefined; stale: boolean; stamp?: ReactNode; music?: boolean; pin?: boolean }) {
   const ms = useTick(secondTicker);
   const up = !!(p?.extend && ms && drawnOffers(p.extend.view, ms, stale).length);
-  return <BookingBand showBookQr={!up} stamp={stamp} face={music ? bandFace(ms, up) : undefined} faceCode={bandCode(ms, up)} />;
+  return <BookingBand showBookQr={!up} stamp={stamp} face={music ? bandFace(ms, up, pin) : undefined} faceCode={bandCode(ms, up, pin)} />;
 }

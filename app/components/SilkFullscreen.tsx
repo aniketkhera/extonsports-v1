@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
+import { isBoxEmbed } from "./embed";
 
 /* FULL SCREEN ON THE FIRE TV, ON ONE PRESS OF OK (2026-10-29).
    ──────────────────────────────────────────────────────────────────────────
@@ -22,6 +23,10 @@ import { useEffect } from "react";
 export default function SilkFullscreen() {
   useEffect(() => {
     if (!/\bSilk\//.test(navigator.userAgent)) return;
+    /* Inside the N95's unbooked shell (2026-12-12) the shell owns full screen, on the top
+       document where firetv-keeper's press lands; a frame asking for it would cover the
+       shell's tiles. */
+    if (isBoxEmbed()) return;
     const ask = () => {
       if (document.fullscreenElement || !document.fullscreenEnabled) return;
       document.documentElement.requestFullscreen().catch(() => {});

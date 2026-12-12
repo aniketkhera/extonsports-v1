@@ -17,6 +17,10 @@ import {
 import {
   parseExtend, forSport, drawnOffers, liveMoves, offerForEntry, pollLoop, hm, EXTEND_FAST_POLL_MS, type ExtendView,
 } from "../board/extend-feed";
+import { usePresence, useReportUnbookedDrawn } from "../components/PresenceProvider";
+import { useHoldInterlude } from "../components/Interlude";
+import { presenceSportOf, type DrawnSport } from "../components/presence-pure";
+import { UnbookedReceptionBody, ThanksFace } from "./UnbookedCourts";
 
 /* The clock is an external store, shared with /comingsoon — see
    app/components/ticker.ts for why it is not useState + useEffect. The visible
@@ -25,7 +29,7 @@ import {
  *  On the wall clock's quarter minutes since 2026-10-25 (ticker.ts), so it lands on
  *  the second a booking ends — the OFF COURT countdown's TIME UP and the next group's
  *  ON NOW change together, not up to 15 s apart. */
-const quarterMinuteTicker = makeTicker(15_000, { align: true });
+export const quarterMinuteTicker = makeTicker(15_000, { align: true });
 
 /* The reception desk screen — the 55" M55Q6-L4 at 10.1.10.72.
    ──────────────────────────────────────────────────────────────────────────
@@ -103,7 +107,7 @@ const SESSION_GOLD = "#FFC43D";
    this board: redder and far more saturated than SESSION_ORANGE (JUNIOR COACHING, the
    lights' countdown), nowhere near SESSION_GOLD or the lights' yellow, and ⛔ never
    GREEN, which means a court is free. ~5.6:1 on BG, for type this size. */
-const OFF_COURT = "#FF5B45";
+export const OFF_COURT = "#FF5B45";
 export const PANEL_SHADOW = [
   "0 calc(1.7 * var(--vh)) calc(3.8 * var(--vh)) rgba(0,0,0,0.66)",            // the box sits off the wall
   "0 calc(0.5 * var(--vh)) calc(1.1 * var(--vh)) rgba(0,0,0,0.45)",            // the contact shadow under it
@@ -188,6 +192,9 @@ export type Panel = {
    *  this second — ExtendPanel.tsx decides that on its own clock. `label` names a
    *  courtId. Absent everywhere else. */
   extend?: { view: ExtendView; label: Record<string, string> };
+  /** Court id -> its label ("2"), for every court of the sport (2026-12-12): the unbooked
+   *  takeover joins the platform's courts (by id) to this board's bookings (by label). */
+  ids: Record<string, string>;
 };
 
 /* How many bookings to list under the live one. Five on 8 Oct 2026, then ten
@@ -350,14 +357,16 @@ function dayDiff(a: string, b: string): number {
    under about 0.75 alpha reads grey from the desk. The words survive as the
    aria-label (courtsLabel below). */
 export function CourtBoxes({
-  sport, labels, taken, big, alarm = [],
-}: { sport: string; labels: string[]; taken: string[]; big?: boolean; alarm?: string[] }) {
+  sport, labels, taken, big, alarm = [], size: sizeOverride,
+}: { sport: string; labels: string[]; taken: string[]; big?: boolean; alarm?: string[]; size?: string }) {
   const on = new Set(taken);
   /* The courts another party is waiting for, while OFF COURT counts down (2026-10-25):
      edged and washed in OFF_COURT, so a group on court 2 of three can tell from the
      court that the line is about them. */
   const hot = new Set(alarm);
-  const size = big ? "calc(2.1 * var(--vw))" : "calc(1.02 * var(--vw))";
+  /* `size` (2026-12-12): the unbooked takeover's ON NOW strip on reception draws them at its
+     own line's size (UnbookedCourts.tsx). Unset everywhere else. */
+  const size = sizeOverride ?? (big ? "calc(2.1 * var(--vw))" : "calc(1.02 * var(--vw))");
   return (
     <span
       role="img"
@@ -483,6 +492,14 @@ function courtsLabel(sport: string, labels: string[]): string {
 export const NOW_SCALE = 1.35;
 const NowScale = createContext(1);
 
+/* A NARROW BOX (2026-12-12): while the unbooked takeover widens one sport's box on reception
+   (2.2fr against 1fr, or 1.5 / 1.5 / 1), the other boxes are about two thirds of their usual
+   width. There a partner's lockup and its session tag would run past the column on one line
+   (CCCA's with JUNIOR COACHING is 499 px at 1x), so the row may WRAP, the tag under the
+   lockup, and the NOW area draws at 1x, not NOW_SCALE. Nothing else changes; false
+   everywhere else, so every other box is the markup it was. */
+const Narrow = createContext(false);
+
 /* One line that SHRINKS TO FIT its width rather than run past it (2026-11-15). The
    NOW area's time line is nowrap in a column that clips, so a long one — a booking
    across noon, "OFF COURT IN 10 MIN" at the larger reception size — would lose its
@@ -490,14 +507,26 @@ const NowScale = createContext(1);
    through --fit (1 when it fits, which is every ordinary line). Measured on every
    render, because the countdown changes the words each second, and again when the
    column resizes or the web font arrives. */
-function FitLine({ style, children }: { style: CSSProperties; children: ReactNode }) {
+export function FitLine({ style, children }: { style: CSSProperties; children: ReactNode }) {
   const ref = useRef<HTMLDivElement>(null);
   const fit = () => {
     const el = ref.current;
     if (!el) return;
     el.style.setProperty("--fit", "1");
-    const over = el.scrollWidth / Math.max(1, el.clientWidth);
-    if (over > 1.001) el.style.setProperty("--fit", String(Math.floor(1000 / over) / 1000));
+    /* Measured again after each shrink (2026-12-12): hinted glyph advances do not scale exactly
+       with the font size, so one proportional step can leave a long line a few px over (the
+       unbooked banner's 48-character line was 7 px over after one). At most four steps, and a
+       further step only while the line is still more than 1 px over: an ordinary line fits at
+       the first measure and takes none. (This is every board's FitLine, the public /reception,
+       /badminton and /cricket pages' too: a line that fitted before draws exactly as before.) */
+    let f = 1;
+    for (let i = 0; i < 4; i++) {
+      const sw = el.scrollWidth;
+      const cw = Math.max(1, el.clientWidth);
+      if (sw - cw <= (i ? 1 : cw * 0.001)) break;
+      f = Math.floor((f * 1000 * cw) / sw) / 1000 - (i ? 0.004 : 0);
+      el.style.setProperty("--fit", String(f));
+    }
   };
   useLayoutEffect(fit);
   useEffect(() => {
@@ -506,7 +535,11 @@ function FitLine({ style, children }: { style: CSSProperties; children: ReactNod
     const ro = new ResizeObserver(fit);
     ro.observe(el);
     document.fonts?.ready.then(fit).catch(() => {});
-    return () => ro.disconnect();
+    /* And whenever a face finishes loading (2026-12-12): a weight first used after the page
+       settled (the unbooked banner's Barlow 600) arrives after fonts.ready, and swapping it in
+       changes the width without resizing the box, so neither of the above sees it. */
+    document.fonts?.addEventListener?.("loadingdone", fit);
+    return () => { ro.disconnect(); document.fonts?.removeEventListener?.("loadingdone", fit); };
   }, []);
   return <div ref={ref} className="text-cond" style={{ ...style, whiteSpace: "nowrap", overflow: "hidden" }}>{children}</div>;
 }
@@ -662,9 +695,10 @@ function BigEntry({
      floor — 1.9vw still clears a session tag — the time drops to 2.6vw, and the gap
      between entries to 0.7vh: 152px an entry becomes ~118 for a private hire,
      measured, and three fit. A partner's two-line lockup keeps its own height. */
+  const narrow = useContext(Narrow);
   return (
     <div style={{ marginBottom: last ? 0 : big ? "calc(1.2 * var(--vh))" : "calc(0.7 * var(--vh))" }}>
-      <div style={{ minHeight: big ? "calc(3.2 * var(--vw))" : "calc(1.9 * var(--vw))", display: "flex", alignItems: "center", gap: "calc(0.8 * var(--vw))", marginBottom: "calc(0.4 * var(--vh))" }}>
+      <div style={{ minHeight: big ? "calc(3.2 * var(--vw))" : "calc(1.9 * var(--vw))", display: "flex", alignItems: "center", gap: "calc(0.8 * var(--vw))", marginBottom: "calc(0.4 * var(--vh))", ...(narrow ? { flexWrap: "wrap" as const, rowGap: "calc(0.5 * var(--vh))" } : {}) }}>
         <Lockup brand={e.brand} who={e.who} />
         {e.session && <SessionTag session={e.session} />}
       </div>
@@ -721,9 +755,17 @@ function NudgedFoot({
    only (`move`). Always at the compact entry size: at the big one the line ran 45 px past
    the 862 px NOW column at 1080p (scripts/tv-fit movedPaidBig, 2026-11-03); at the compact
    size it fits, "AT 10:30" included (movedPaidBigLate). The entry only gets shorter for it. */
-function EntryFoot({
-  e, sport, labels, big, face, nudge,
-}: { e: Entry; sport: string; labels: string[]; big: boolean; face: NudgeFace; nudge?: EntryNudge }) {
+/** What an entry's time line and its note say this second (2026-12-12: out of EntryFoot, so
+ *  the unbooked takeover's booked cards and reception's ON NOW strip tell a group exactly
+ *  what the NOW area would: MOVE TO COURT 3 AT 2:00, never TIME UP, to a group that paid to
+ *  carry on elsewhere; NEXT GROUP AT 7 PM or FREE AFTER beside it). `tight`: the line at the
+ *  compact size even in a big entry (the move only). `alarm`: the courts somebody is waiting
+ *  for, edged in OFF_COURT. `scan` false leaves "SCAN TO EXTEND" off the note: the takeover
+ *  never draws beside the codes (an offer on screen defers it), and its copy has no arrows.
+ *  EntryFoot draws exactly what it drew before. */
+export function footFace(e: Entry, sport: string, face: NudgeFace, nudge?: EntryNudge, { scan = true }: { scan?: boolean } = {}): {
+  line: ReactNode; ink: string; tight: boolean; note: string; noteInk: string; alarm: string[];
+} {
   const noun = sport === "Cricket" ? "LANE" : "COURT";
   const showing = face.kind !== "none" ? nudge : undefined;
   /* Only some of this entry's courts? Then say which, beside the boxes. */
@@ -731,7 +773,6 @@ function EntryFoot({
     ? `${noun}${nudge.courts.length > 1 ? "S" : ""} ${nudge.courts.join(", ")}` : "";
   let line: ReactNode = span(e.from, e.to);
   let ink = INK;
-  /** The line at the compact size even in a big entry: MOVE TO COURT 3 AT 2:00 only. */
   let tight = false;
   let note = "";
   if (showing) {
@@ -759,9 +800,16 @@ function EntryFoot({
     }
     note = showing.kind === "next"
       ? `${which ? `${which} · ` : ""}NEXT GROUP AT ${clock(showing.nextAt ?? 0)}`
-      : `${which ? `${which} ` : ""}FREE AFTER${showing.scan ? " · SCAN TO EXTEND →" : ""}`;
+      : `${which ? `${which} ` : ""}FREE AFTER${showing.scan && scan ? " · SCAN TO EXTEND →" : ""}`;
   }
   const alarm = showing?.kind === "next" ? showing.courts : [];
+  return { line, ink, tight, note, noteInk: showing?.kind === "next" ? INK : EMBER, alarm };
+}
+
+function EntryFoot({
+  e, sport, labels, big, face, nudge,
+}: { e: Entry; sport: string; labels: string[]; big: boolean; face: NudgeFace; nudge?: EntryNudge }) {
+  const { line, ink, tight, note, noteInk, alarm } = footFace(e, sport, face, nudge);
   /* NOW_SCALE on reception's NOW area, 1 elsewhere (2026-11-15); FitLine shrinks the
      rare line that would still be wider than the column. */
   const scale = useContext(NowScale);
@@ -779,7 +827,7 @@ function EntryFoot({
             className="text-cond"
             style={{
               fontSize: big ? "calc(1.2 * var(--vw))" : "calc(0.95 * var(--vw))", letterSpacing: "0.06em", lineHeight: 1.05,
-              color: showing?.kind === "next" ? INK : EMBER, minWidth: 0,
+              color: noteInk, minWidth: 0,
             }}
           >
             {note}
@@ -1205,6 +1253,7 @@ export function useCourtPanels({ upcoming, upNextMax, currentOnly = false, nudge
            the count honest from the last good payload. */
         light: lightChip(sport, data.lights, tick),
         ...(sportExt ? { extend: { view: sportExt, label: Object.fromEntries(label) } } : {}),
+        ids: Object.fromEntries(label),
       };
     });
 
@@ -1424,6 +1473,8 @@ export function ComingUp({ p, today, style }: { p: Panel; today: string; style?:
   );
 }
 
+const NORMAL_VIEW: DrawnSport = { view: "normal" };
+
 export default function ReceptionBoard() {
   useReloadOnDeploy();
   /* NO HEARTBEAT HERE, on purpose (2026-10-20). The alive-and-drawing beat goes in
@@ -1435,6 +1486,27 @@ export default function ReceptionBoard() {
   /* nudges: the OFF COURT countdown (2026-10-25) — this is the TV players can see
      from the courts (Aniket, asked that day which screen faces them). */
   const { panels, today, stale } = useCourtPanels({ upcoming: UPCOMING_COUNT, upNextMax: UP_NEXT_MAX, nudges: true });
+
+  /* THE UNBOOKED-COURT TAKEOVER (2026-12-12, Aniket: "the affected sport's box turns into live
+     tiles of the not-booked courts; cricket/squash boxes stay"). Only on the reception TV with
+     its key, or the owner's viewer token (PresenceProvider); for everyone else `presence` is
+     null, every sport is normal, and this board is the markup it was. Reception has no extend
+     offers to defer it. While a sport draws layout B or its thank-you face its box widens
+     (2.2fr against 1fr; both: 1.5 / 1.5 / 1, squash keeping only its NOW area), and the others
+     go narrow (Narrow above). */
+  const presence = usePresence();
+  const views: DrawnSport[] = panels.map((p) => {
+    const k = presenceSportOf(p.sport);
+    return (k && presence?.sports[k]) || NORMAL_VIEW;
+  });
+  const wide = views.map((v) => v.view !== "normal");
+  const nWide = wide.filter(Boolean).length;
+  useReportUnbookedDrawn(views.some((v) => v.view === "layout_b"));
+  /* No slide over the takeover (C7.4). Reception has no interlude today; this is its only caller. */
+  useHoldInterlude(nWide > 0);
+  const columns = nWide === 0
+    ? `repeat(${Math.max(panels.length, 1)}, 1fr)`
+    : wide.map((w) => `minmax(0, ${w ? (nWide > 1 ? "1.5fr" : "2.2fr") : "1fr"})`).join(" ");
 
   /* 16:9, ALWAYS (2026-10-18): one 16:9 picture scaled to fit, letterboxed on the
      ground colour, with every size in --vw / --vh. BOX and why it exists are in
@@ -1463,14 +1535,36 @@ export default function ReceptionBoard() {
           court boxes pushed all three panels — and their last COMING UP rows —
           off the bottom of the screen. Now the row is the screen's, and the NOW
           area's own overflow:hidden is what gives. */}
-      <div style={{ flex: 1, display: "grid", gridTemplateColumns: `repeat(${Math.max(panels.length, 1)}, 1fr)`, gridTemplateRows: "minmax(0, 1fr)", gap: "calc(1.4 * var(--vw))", minHeight: 0 }}>
-        {panels.map((p) => (
-          <div key={p.sport} style={PANEL_BOX}>
-            <PanelTitle p={p} />
-            <NowArea p={p} today={today} scale={NOW_SCALE} />
-            <ComingUp p={p} today={today} />
-          </div>
-        ))}
+      <div style={{ flex: 1, display: "grid", gridTemplateColumns: columns, gridTemplateRows: "minmax(0, 1fr)", gap: "calc(1.4 * var(--vw))", minHeight: 0 }}>
+        {panels.map((p, i) => {
+          const v = views[i];
+          const k = presenceSportOf(p.sport);
+          if (k && v.view === "layout_b") {
+            return (
+              <div key={p.sport} style={PANEL_BOX}>
+                <PanelTitle p={p} />
+                <UnbookedReceptionBody sport={k} banner={v.banner} courts={v.courts} p={p} today={today} />
+              </div>
+            );
+          }
+          if (k && v.view === "thank_you") {
+            return (
+              <div key={p.sport} style={PANEL_BOX}>
+                <PanelTitle p={p} />
+                <ThanksFace unit={0.6} wrap />
+              </div>
+            );
+          }
+          return (
+            <Narrow.Provider key={p.sport} value={nWide > 0}>
+              <div style={PANEL_BOX}>
+                <PanelTitle p={p} />
+                <NowArea p={p} today={today} scale={nWide > 0 ? 1 : NOW_SCALE} />
+                {nWide < 2 && <ComingUp p={p} today={today} />}
+              </div>
+            </Narrow.Provider>
+          );
+        })}
       </div>
 
       {/* The booking band — the same one /exit shows (components/ScreenChrome,

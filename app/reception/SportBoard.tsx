@@ -1,6 +1,6 @@
 "use client";
 
-import type { CSSProperties } from "react";
+import { useSyncExternalStore, type CSSProperties } from "react";
 import useReloadOnDeploy from "../components/useReloadOnDeploy";
 import { ScreenHeader, BookingBand, BAND_GAP, BOOK_BAND, BAND_STAMP } from "../components/ScreenChrome";
 import ScreenStamp from "../components/ScreenStamp";
@@ -15,6 +15,9 @@ import { secondTicker } from "../components/ScreenChrome";
 import { nudgeFace } from "../board/board-lib";
 import { drawnOffers } from "../board/extend-feed";
 import type { Panel } from "./ReceptionBoard";
+import { usePresence, useReportUnbookedDrawn } from "../components/PresenceProvider";
+import { presenceSportOf, type DrawnSport } from "../components/presence-pure";
+import { UnbookedCourts, ThanksFace } from "./UnbookedCourts";
 
 /* ONE SPORT'S SCREEN — the badminton and cricket TVs (2026-10-28).
    ──────────────────────────────────────────────────────────────────────────
@@ -84,6 +87,21 @@ export default function SportBoard({ sport, extend = false, music = false, birth
      tv-screens.ts entry lists the sport in `announce`. */
   useCourtAnnouncements(sport, p?.now ?? NO_ENTRIES, p?.upNext ?? NO_ENTRIES, p?.upcoming ?? NO_ENTRIES);
 
+  /* THE UNBOOKED-COURT TAKEOVER (2026-12-12; presence-pure.ts, UnbookedCourts.tsx). Aniket:
+     the whole screen between the header and the band, for any court of this sport played
+     with no booking: the banner and every court in numeric order, booked ones as their
+     booking, the rest live. Then the thank-you face. Only for this TV with its key, or the
+     owner's viewer token; `presence` is null for everyone else and this board is unchanged.
+     AN EXTEND OFFER ON SCREEN WINS (C7.4): while one is drawn the normal board stays, with the
+     offer, and the hand-off waits (useReportUnbookedDrawn says so). The header, the band, the
+     chime and the announcements are this component's and stay up throughout. */
+  const presence = usePresence();
+  const key = presenceSportOf(sport);
+  const asked: DrawnSport = (key && presence?.sports[key]) || NORMAL_VIEW;
+  const offerUp = useOfferUp(p, stale);
+  const draw: DrawnSport = p && asked.view !== "normal" && !offerUp ? asked : NORMAL_VIEW;
+  useReportUnbookedDrawn(draw.view === "layout_b");
+
   return (
     <div style={{ position: "absolute", inset: 0, background: BG }}>
     <div
@@ -97,10 +115,21 @@ export default function SportBoard({ sport, extend = false, music = false, birth
       }}
     >
       <ScreenHeader stale={stale} />
-      <HoldInterlude p={p} stale={stale} />
+      <HoldInterlude p={p} stale={stale} drawn={draw.view !== "normal"} />
 
       <div style={{ flex: 1, minHeight: 0, display: "flex" }}>
-        {p && (
+        {p && key && draw.view === "layout_b" && (
+          <UnbookedCourts sport={key} banner={draw.banner} courts={draw.courts} p={p} today={today} />
+        )}
+        {p && draw.view === "thank_you" && (
+          /* The box keeps its title row and lights chip; the face is drawn in the box's
+             unscaled units (1 / SCALE of its --vw), as the approved mock-up. */
+          <div style={{ ...PANEL_BOX, ...SCALED, flex: 1, minHeight: 0 }}>
+            <PanelTitle p={p} />
+            <ThanksFace unit={1 / SCALE} />
+          </div>
+        )}
+        {p && draw.view === "normal" && (
           <div style={{ ...PANEL_BOX, ...SCALED, flex: 1, minHeight: 0 }}>
             {greet
               ? <div style={{ position: "relative" }}><PanelTitle p={p} /><BirthdayLine /></div>
@@ -130,7 +159,7 @@ export default function SportBoard({ sport, extend = false, music = false, birth
       </div>
 
       {extend
-        ? <ExtendBand p={p} stale={stale} stamp={<ScreenStamp style={BAND_STAMP} />} music={music} />
+        ? <ExtendBand p={p} stale={stale} stamp={<ScreenStamp style={BAND_STAMP} />} music={music} pin={draw.view === "layout_b"} />
         : <BookingBand stamp={<ScreenStamp style={BAND_STAMP} />} />}
     </div>
     </div>
@@ -142,10 +171,29 @@ export default function SportBoard({ sport, extend = false, music = false, birth
    one. Decided on the header clock's second, as ExtendBand and the countdown are, in a
    component of its own that draws nothing, so the board itself is not re-rendered every
    second. On a TV without a slide it does nothing. */
-function HoldInterlude({ p, stale }: { p: Panel | undefined; stale: boolean }) {
+function HoldInterlude({ p, stale, drawn }: { p: Panel | undefined; stale: boolean; drawn: boolean }) {
   const ms = useTick(secondTicker);
   const counting = !!p && !!ms && [...p.now, ...p.upNext].some((e) => e.nudge && nudgeFace(e.nudge.kind, e.nudge.endMs - ms).kind !== "none");
   const offering = !!(p?.extend && ms && drawnOffers(p.extend.view, ms, stale).length);
-  useHoldInterlude(counting || offering);
+  /* `drawn` (2026-12-12): the unbooked takeover or its thank-you face is up. The one setter
+     (Interlude.tsx): ORed in here, never a second caller. */
+  useHoldInterlude(counting || offering || drawn);
   return null;
+}
+
+const NORMAL_VIEW: DrawnSport = { view: "normal" };
+
+/* Is an extend offer drawn this second? The same predicate as HoldInterlude and ExtendCell
+   (drawnOffers), read off the header clock's ticker as a yes/no, so the board re-renders only
+   when the answer changes, never every second. */
+function useOfferUp(p: Panel | undefined, stale: boolean): boolean {
+  const view = p?.extend?.view;
+  return useSyncExternalStore(
+    secondTicker.subscribe,
+    () => {
+      const ms = secondTicker.get();
+      return !!(view && ms && drawnOffers(view, ms, stale).length);
+    },
+    () => false,
+  );
 }

@@ -206,3 +206,68 @@ export function payload(name, s, qrFor) {
     },
   }
 }
+
+// ── THE UNBOOKED-COURT TAKEOVER (2026-12-12): layout B and reception's weighted grid ──────────
+// Measured by unbooked.mjs (not fit.mjs, which is the extend panel's). Each is a page, a frozen
+// club-local clock, the keyed court board's blocks, and a ?presenceFixture= (app/components/
+// presence-fixtures.ts: the platform's C4 answer, built against the page's own clock and read
+// through the same strict parser as a real one; fixtures run only on a preview or on this machine).
+// Court ids are Exton's real ones (the public court feed, 2026-12-12).
+
+export const C1 = '93a05cd1-a78a-42d7-930e-06910ed14ace'
+export const C2 = '60aded5f-54b7-41ae-b5c9-4cb0d9a7f0e7'
+export const C3 = 'c1ffc1ac-62c3-4e10-9b01-ebd033c2049d'
+const Q = ['88dd30a9-80d7-4aba-b8e5-1749e502f600', '3ab5b393-add2-4987-9d75-67bdf17c8c46', '03b23661-f53d-4bfa-a9fa-94fcb5029503', '963c71e7-d734-409a-bdbb-d368ac328e05']
+export const ALL_COURTS = [
+  ...COURTS,
+  ...[C1, C2, C3].map((id, i) => ({ id, sport: 'Cricket', sportId: 'cricket-sport', name: `CRICKET ${i + 1}`, label: String(i + 1) })),
+  ...Q.map((id, i) => ({ id, sport: 'Squash', sportId: 'squash-sport', name: `SQUASH ${i + 1}`, label: String(i + 1) })),
+]
+const ccca = (day, court, from, to) => ({ date: day, courtId: court, from, to, kind: 'programme', org: 'ccca', session: 'junior-coaching', who: 'Chester County Cricket Academy' })
+const st = (day, court, from, to) => ({ date: day, courtId: court, from, to, kind: 'programme', org: 'squashtigers', session: 'junior-coaching', who: 'SquashTigers' })
+// December 2026 is EST too, so `at` above holds.
+const SAT = '2026-12-12', MON = '2026-12-14'
+const satBlocks = [bk(SAT, B1, m(12, 30), m(14, 30)), bk(SAT, B2, m(17), m(18)), bk(SAT, Q[0], m(13), m(14)), st(SAT, Q[1], m(13), m(14, 30)), bk(SAT, C1, m(15), m(16))]
+const monBlocks = [bk(MON, C1, m(19, 30), m(21)), bk(MON, C2, m(19), m(20)), bk(MON, C3, m(21), m(22)), bk(MON, B1, m(19), m(21)), ccca(MON, C1, m(21), m(22)), bk(MON, Q[2], m(19, 30), m(20, 30))]
+// Lane 1's booking ends at 8:15 with another group next on it: OFF LANE IN 4 MIN at 8:11.
+const monNudgeBlocks = [bk(MON, C1, m(19, 15), m(20, 15)), bk(MON, C1, m(20, 15), m(21, 15)), bk(MON, C2, m(19), m(20)), bk(MON, B1, m(19), m(21))]
+// Court 2's group paid to carry on on Court 3 from 2:00; the next group is on Court 2 (§9e E4).
+const moveBlocks2 = [bk(SUN, B2, m(13), m(14)), bk(SUN, B2, m(14), m(15)), bk(SUN, B3, m(14), m(15))]
+
+/** name → { path, fixture, day, clock, blocks, moves?, expect? } */
+export const UNBOOKED = {
+  // The approved mock-up: Badminton 1 booked, people on 2 and 3.
+  badmintonMockup: { path: '/badminton', fixture: 'badminton-b2-b3', day: SAT, clock: [13, 11], blocks: satBlocks, expect: ['These courts aren’t booked right now', 'BOOKED', '12:30 – 2:30 PM'] },
+  badmintonStatic: { path: '/badminton', fixture: 'badminton-b2', day: SAT, clock: [13, 11], blocks: satBlocks },
+  badmintonAll3: { path: '/badminton', fixture: 'badminton-all-3', day: SAT, clock: [16, 40], blocks: [] },
+  badmintonMixed: { path: '/badminton', fixture: 'badminton-mixed', day: SAT, clock: [13, 11], blocks: satBlocks, expect: ['More courts are in use than are booked right now'] },
+  // The card of the group that paid to move says where to go, never TIME UP.
+  badmintonMove: { path: '/badminton', fixture: 'badminton-b1', day: SUN, clock: [14, 2], blocks: moveBlocks2, moves: [{ date: SUN, at: m(14), from: B2, to: B3 }], expect: ['MOVE TO COURT 3 AT 2:00', 'NEXT GROUP AT 2 PM'], refuse: ['TIME UP'] },
+  badmintonThanks: { path: '/badminton', fixture: 'thank-you', day: SAT, clock: [13, 11], blocks: satBlocks, expect: ['THANK YOU', 'for respecting your time slot'] },
+  cricketOverstay: { path: '/cricket', fixture: 'cricket-overstay-lane2', day: MON, clock: [20, 8], blocks: monBlocks, expect: ['Lane 2’s time ended at 8:00 PM', 'TIME ENDED 8:00 PM'] },
+  cricketOverstay2: { path: '/cricket', fixture: 'cricket-overstay-2', day: MON, clock: [20, 9], blocks: monBlocks },
+  cricketMixed: { path: '/cricket', fixture: 'cricket-mixed', day: MON, clock: [20, 8], blocks: monBlocks },
+  cricketWalkin: { path: '/cricket', fixture: 'cricket-overstay-and-walkin', day: MON, clock: [20, 7], blocks: monBlocks },
+  // Lane 3 is a card with its booking 52 minutes away: a plain card, never "UP NEXT".
+  cricketPlainCard: { path: '/cricket', fixture: 'cricket-not-booked', day: MON, clock: [20, 8], blocks: monBlocks, refuse: ['UP NEXT'] },
+  receptionBadminton: { path: '/reception', fixture: 'reception-badminton', day: SAT, clock: [13, 11], blocks: satBlocks },
+  receptionCricket: { path: '/reception', fixture: 'reception-cricket', day: MON, clock: [20, 8], blocks: monBlocks },
+  // The cricket box's ON NOW strip keeps the board's countdown through layout B (design 8.3).
+  receptionCricketNudge: { path: '/reception', fixture: 'reception-cricket', day: MON, clock: [20, 11], blocks: monNudgeBlocks, expect: ['OFF LANE IN 4 MIN'] },
+  receptionBoth: { path: '/reception', fixture: 'reception-both', day: MON, clock: [20, 8], blocks: [...monBlocks, bk(MON, B2, m(20), m(21))] },
+  receptionThanks: { path: '/reception', fixture: 'thank-you', day: MON, clock: [20, 8], blocks: monBlocks },
+}
+
+/** The keyed court board's answer for an UNBOOKED scenario (lights and paid moves as the keyed
+ *  feed carries them; no offers, so nothing defers layout B). */
+export function unbookedBoard(s) {
+  const now = new Date(instantOf(s)).toISOString()
+  return {
+    timeZone: 'America/New_York',
+    days: [s.day],
+    courts: ALL_COURTS,
+    blocks: s.blocks,
+    lights: { sports: ['badminton'], now, windows: [], bridge: { reported_at: now, zones: [{ zone: 'badminton', on: true, override: null }] } },
+    extend: { now, offers: [], moves: s.moves ?? [] },
+  }
+}

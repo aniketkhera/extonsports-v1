@@ -38,18 +38,25 @@ export const BAND_GAP_MS = 1_500;
 
 export type BandFace = "book" | "music";
 
+/* PINNED TO THE BOOKING CODE (`pin`, 2026-12-12): while the board draws the unbooked-court
+   takeover (SportBoard.tsx, layout B), whose banner says "or scan the code", the band keeps
+   the BOOKING face with its code, steadily, so that code never turns into the music page's.
+   The extend panel still wins (no code at all with the panel up); the two never show at once,
+   because an offer on screen defers layout B. */
+
 /** The face at `ms` (epoch milliseconds, the second tick's value; 0 before the first
  *  tick), given whether the extend panel is up. Even 15-second slots are the booking
  *  code's, odd ones the music code's. */
-export function bandFace(ms: number, up: boolean): BandFace {
-  if (up || !Number.isFinite(ms) || ms <= 0) return "book";
+export function bandFace(ms: number, up: boolean, pin = false): BandFace {
+  if (up || pin || !Number.isFinite(ms) || ms <= 0) return "book";
   return Math.floor(ms / BAND_ROTATE_MS) % 2 === 1 ? "music" : "book";
 }
 
 /** Whether the face's code is drawn at `ms`: not with the panel up, not in the first
  *  BAND_GAP_MS of a face; yes before the first tick (the band's first paint). */
-export function bandCode(ms: number, up: boolean): boolean {
+export function bandCode(ms: number, up: boolean, pin = false): boolean {
   if (up) return false;
+  if (pin) return true;
   if (!Number.isFinite(ms) || ms <= 0) return true;
   return ms % BAND_ROTATE_MS >= BAND_GAP_MS;
 }
