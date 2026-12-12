@@ -56,19 +56,14 @@ export function InterludeProvider({ children }: { children: ReactNode }) {
  *  "i want it to be 1, 2, 3, 1, 2, 3" (it was screen, first, screen, second over 40 s).
  *  Still CSS only, a keyframe each (interlude.module.css): the first comes up over the
  *  screen, the second fades in OVER the first (later in the DOM, so on top) and the first
- *  drops out behind it, so the screen never shows between them. tv-screens.ts allows up to three. */
+ *  drops out behind it, so the screen never shows between them. tv-screens.ts allows two. */
 export function InterludeSlide({ slides }: { slides: readonly ReactNode[] }) {
   const held = useContext(HeldContext);
-  const shown = slides.slice(0, 3);
-  /* THREE SLIDES (2026-12-11, the birthday greeting on the exit-door TV beside open play and
-     the league): the same, one more turn — screen, first, second, third, 10 s each, a 40 s
-     round (interlude.module.css .first3 etc.). */
-  const turns: readonly string[] =
-    shown.length === 3 ? [s.first3, s.second3, s.third3] : shown.length === 2 ? [s.first, s.second] : [s.turn];
+  const two = slides.length > 1;
   return (
     <div className={held ? `${s.frame} ${s.held}` : s.frame}>
-      {shown.map((slide, i) => (
-        <div key={i} className={turns[i]}>
+      {slides.slice(0, 2).map((slide, i) => (
+        <div key={i} className={two ? (i === 0 ? s.first : s.second) : s.turn}>
           {slide}
         </div>
       ))}
