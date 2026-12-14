@@ -672,7 +672,18 @@ function RosterDetail({
   const c = STUDIO_CLASSES.find((x) => x.name === id);
   if (!c) return null;
   const live = schedule.find((p) => p.program === c.name);
-  return <ClassDetail c={c} schedule={live ?? localSchedule(c) ?? null} />;
+  const base: DetailSchedule | null = live ?? localSchedule(c) ?? null;
+  /* The class's current notices lead the schedule column, where `status` already renders
+     in ember. Only over a schedule that exists: a notice is no timetable of its own. */
+  const notice = currentNotices(c.notices);
+  return <ClassDetail c={c} schedule={base && notice ? { ...base, status: base.status ?? notice } : base} />;
+}
+
+/* A studio class's notices still in date, as one line ("" when none). Same shape as
+   pbaScheduleOn and rosterIntro: today is read by the helper, not in the component. */
+function currentNotices(notices: { text: string; until: string }[] | undefined, now: Date = new Date()): string {
+  const t = now.getTime();
+  return (notices ?? []).filter((n) => Date.parse(n.until) > t).map((n) => n.text).join(" · ");
 }
 
 /* Blurb and schedule SIDE BY SIDE, not stacked.
@@ -2303,6 +2314,10 @@ const STUDIO_CLASSES: {
       app.orangish.io set this. */
   registerHref?: string
   schedule?: { startsOn?: string; when?: string; status?: string }
+  /** One-off changes to a running class (a makeup, a holiday break), shown in ember above
+      the times. Each hides itself once `until` has passed (checked in the browser), so a
+      stale notice never needs a redeploy to come down. Plain text. */
+  notices?: { text: string; until: string }[]
 }[] = [
   { name: "Bollywood Fitness",
     /* Renamed from "Bollywood Dance" on 2026-09-20 at the operator's request.
@@ -2351,6 +2366,14 @@ const STUDIO_CLASSES: {
        it here too would print two buttons to the same page. "Call to register"
        above is now shown only when online registration is off (ClassDetail). */
     registerHref: BOLLYWOOD_CLASS_URL,
+    /* Seema (SeRa Fitness), WhatsApp 13 Dec 2026 11:45 PM: an extra class Mon 14 Dec 7-8 PM
+       as a makeup for Thu 24 Dec, and no classes on 24, 29 and 31 Dec (trainers away). The
+       platform has the makeup and none of those three dates; classes resume Tue 5 Jan.
+       `until` is the moment each stops being news: the end of the class, then New Year. */
+    notices: [
+      { text: "Extra class Mon 14 Dec, 7 PM", until: "2026-12-14T20:00:00-05:00" },
+      { text: "No classes 24, 29 & 31 Dec · back Tue 5 Jan", until: "2027-01-01T00:00:00-05:00" },
+    ],
     /* A wordmark in the site's own materials rather than the flyer artwork: the
        flyer is a portrait raster with a photograph in it and would not survive
        being dropped into a dark panel at 84px. The script/caps split mirrors

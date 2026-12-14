@@ -213,9 +213,21 @@ async function fetchClubFacts(): Promise<ClubFacts> {
 function formatWhen(dates: Date[], tz: string): string | null {
   if (dates.length === 0) return null
 
+  // A weekday that comes up ONCE while another recurs is a one-off (a makeup class), not a
+  // weekly slot (2026-12-14: SeRa's makeup on Mon 14 Dec would have printed "Mondays, Tuesdays
+  // & Thursdays"). One-offs are announced by hand, through a class's `notices` in Hero.tsx. A
+  // programme where nothing recurs yet (its first week) keeps every day it has.
+  const perDay = new Map<string, number>()
+  for (const d of dates) {
+    const day = d.toLocaleDateString('en-US', { weekday: 'long', timeZone: tz })
+    perDay.set(day, (perDay.get(day) ?? 0) + 1)
+  }
+  const recurs = [...perDay.values()].some((n) => n >= 2)
+  const weekly = recurs ? dates.filter((d) => (perDay.get(d.toLocaleDateString('en-US', { weekday: 'long', timeZone: tz })) ?? 0) >= 2) : dates
+
   const days: string[] = []
   const times: string[] = []
-  for (const d of dates) {
+  for (const d of weekly) {
     const day = d.toLocaleDateString('en-US', { weekday: 'long', timeZone: tz })
     if (!days.includes(day)) days.push(day)
     const time = d.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', timeZone: tz })
