@@ -36,8 +36,8 @@ import css from "./flyer-video.module.css";
 import ShareButton from "./ShareButton";
 
 const VIDEO = { href: "/epl/video.mp4", bytes: 11_672_002 } as const;
-const FLYER_PDF = { href: "/epl/flyer.pdf", bytes: 1_335_126 } as const;
-const FLYER_PNG = { href: "/epl/flyer.png", bytes: 675_415 } as const;
+const FLYER_PDF = { href: "/epl/flyer.pdf", bytes: 1_335_154 } as const;
+const FLYER_PNG = { href: "/epl/flyer.png", bytes: 675_936 } as const;
 const POSTER = "/epl/video-poster.jpg";
 
 function size(bytes: number): string {

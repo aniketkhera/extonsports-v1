@@ -81,9 +81,10 @@ const nextConfig: NextConfig = {
       // flyers and under their QR codes (which encode https://www.extonsports.com/eptcl and
       // .../tcl), shown in the intro video and written in emails already sent, so they must
       // keep working for good, and each goes STRAIGHT to /epl, one hop. (A browser that kept
-      // the 308 of 10 to 15 Dec still goes /eptcl -> /tcl -> /epl.) Permanent (308): unlike
-      // /packs and /pay below, the target is this site's own page, so a browser that caches
-      // the 308 still asks /epl itself where to go if /epl ever moves. Next keeps the query,
+      // the 308 of 10 to 15 Dec still goes /eptcl -> /tcl -> /epl.) TEMPORARY (307), on purpose:
+      // the name changed three times in a week, and a browser that kept a 308 from /tcl to /epl
+      // would loop if the page ever went back to /tcl. Make them permanent once the league has
+      // started. The files below stay 308: their targets only ever move forward. Next keeps the query,
       // and a browser keeps the fragment, so /tcl#register lands on /epl#register.
       //
       // ⚠️ EXACTLY /tcl AND /eptcl, NEVER /tcl/:path* OR /eptcl/:path*. public/eptcl/ still
@@ -93,8 +94,8 @@ const nextConfig: NextConfig = {
       // Next's own trailing-slash 308 (/tcl/ -> /tcl) runs before this list. The QRs' www
       // addresses are one hop; a typed apex address is two (apex /tcl -> apex /epl -> www),
       // like /packs. lib/epl-redirect.test.mjs walks every one of these.
-      { source: '/tcl', destination: '/epl', permanent: true },
-      { source: '/eptcl', destination: '/epl', permanent: true },
+      { source: '/tcl', destination: '/epl', permanent: false },
+      { source: '/eptcl', destination: '/epl', permanent: false },
       // The files people have linked, downloaded or forwarded are in public/epl/ now, under
       // the new name, so an old link gets the current file: one exact rule each, and one per
       // folder for the draw pages and the venue photos, whose own names did not change (:file
