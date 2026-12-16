@@ -60,7 +60,7 @@ const PRIVATE_PATHS = ["/my-bookings", "/academies"];
 // S3 render check), and it leads away from the purchase to the card booking form. The
 // page's own "Already have a pack? Book a court" is its way to the form.
 //
-// /tcl (/eptcl until 2026-12-10), 2026-12-09 (the 2027 cricket league's page): the same
+// /epl (/eptcl, then /tcl, until 2026-12-15), 2026-12-09 (the 2027 cricket league's page): the same
 // reason — on a phone the bubble sits over the sign-up form's consent line and, on first
 // load, the fee card's deadline, and it leads away from signing up.
 const NO_BUBBLE_PATHS = [PACK_PATH, EPTCL_PATH];

@@ -1,7 +1,7 @@
 import type { MouseEvent } from "react";
 import { EPTCL_FEE_DOLLARS, EPTCL_SHORT, EPTCL_ZELLE, payNote } from "@/lib/eptcl";
 
-/* The two ways to pay the EPTCL 2027 entry fee, side by side (Aniket, 2026-12-09: "have a
+/* The two ways to pay the league's 2027 entry fee, side by side (Aniket, 2026-12-09: "have a
    link to pay via stripe, for zelle, show the zelle QR code"). Used twice: the page's
    "Pay the entry fee" section (through PayWithTeam, which asks for the team name first —
    "add a mandatory field for team name"), and the panel the form shows after a sign-up.
@@ -11,8 +11,8 @@ import { EPTCL_FEE_DOLLARS, EPTCL_SHORT, EPTCL_ZELLE, payNote } from "@/lib/eptc
    payment is recorded there against Exton. ZELLE → Exton Sports Center's own Zelle QR
    (lib/eptcl.ts EPTCL_ZELLE, the same one the pay page shows). A Zelle payment is matched by
    its memo, so the memo line is the one instruction that matters. It asks for the same text
-   the card payment carries, "EPTCL 2027 · <team>" (payNote), so both read alike when they
-   arrive (Aniket, 9 Dec: "when the $800 comes, do make a note of the team and that the
+   the card payment carries, "EPL 2027 · <team>" (payNote; "EPTCL 2027 · <team>" until
+   2026-12-15), so both read alike when they arrive (Aniket, 9 Dec: "when the $800 comes, do make a note of the team and that the
    payment is for EPTCL").
 
    No state of its own: PayWithTeam passes onCardClick (and cardBlocked) to stop the card

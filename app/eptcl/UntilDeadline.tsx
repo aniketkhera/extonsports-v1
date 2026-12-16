@@ -4,7 +4,7 @@ import { useEffect, useState, type ReactNode } from "react";
 
 /* Shows its children only while the SCREEN's own clock is before `until` (2026-12-09).
    ──────────────────────────────────────────────────────────────────────────
-   Aniket: "yes, hide it after Dec 31". The EPTCL TV slide says "Now registering", and a TV
+   Aniket: "yes, hide it after Dec 31". The league's TV slide says "Now registering", and a TV
    stays up for weeks between reloads (the TV routes are built once, at deploy), so a check
    at build time alone would leave it advertising after the deadline. As BirthdayLine.tsx
    does, it decides on the screen's clock, every 30 s.

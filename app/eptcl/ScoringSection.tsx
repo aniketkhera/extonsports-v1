@@ -1,6 +1,6 @@
-/* "Scored live on CricClubs" — the EPTCL page's live-scoring section.
+/* "Scored live on CricClubs" — the league page's live-scoring section (/epl).
 
-   Aniket, 9 Dec 2026: EPTCL 2027 is scored on CricClubs, with the live score overlaid on the
+   Aniket, 9 Dec 2026: the 2027 league is scored on CricClubs, with the live score overlaid on the
    league's livestream. This replaced the section built earlier the same day around our own
    scoring-app mock-ups, which went with that decision.
 

@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import PayOptions from "./PayOptions";
 import { LEGAL_NAME } from "@/lib/legal";
 
-/* The EPTCL 2027 sign-up form (app/eptcl/page.tsx). Posts same-origin to
+/* The 2027 league's sign-up form (app/epl/page.tsx). Posts same-origin to
    /api/eptcl/register, which records the sign-up (Exton Messages and a copy to the club)
    and emails the contact both ways to pay; on success this shows them as the next step.
    Client checks are guardrails only — the route re-validates every field.

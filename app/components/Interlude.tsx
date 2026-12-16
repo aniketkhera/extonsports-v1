@@ -51,7 +51,7 @@ export function InterludeProvider({ children }: { children: ReactNode }) {
  *  screen's bands: BetweenBands).
  *
  *  ONE SLIDE: 10 s the TV's own screen, 10 s the slide (a 20 s round), as since 2026-12-08.
- *  TWO SLIDES (2026-12-09, the EPTCL slide beside open play): one after the other, then the
+ *  TWO SLIDES (2026-12-09, the cricket league's slide beside open play): one after the other, then the
  *  screen — screen, first, second, screen, first, second, 10 s each, a 30 s round. Aniket:
  *  "i want it to be 1, 2, 3, 1, 2, 3" (it was screen, first, screen, second over 40 s).
  *  Still CSS only, a keyframe each (interlude.module.css): the first comes up over the

@@ -88,8 +88,9 @@
   margin-top: calc(18 * var(--px));
 }
 .a {
-  /* Exton Premier, a smaller line over the name (2026-12-10, Aniket: "reduce the size of
-     exton premier"; the name is TENNIS CRICKET / LEAGUE 2027, as on the /tcl page). */
+  /* Tennis Cricket, a smaller line over the name, EXTON PREMIER / LEAGUE 2027, as on the
+     crest and the /epl page since 2026-12-15 (from 10 Dec, Aniket: "reduce the size of exton
+     premier", it was Exton Premier over TENNIS CRICKET / LEAGUE 2027). */
   display: block;
   font-size: calc(54 * var(--px));
   color: #ffffff;
@@ -104,7 +105,7 @@
 }
 .winter {
   /* WINTER (2026-12-10): the season tile Aniket chose for the flyer (C_tile_after_2027), as
-     on the /tcl page (globals.css .tcl-winter-tile): icy blue, navy type, wide tracking, on
+     on the /epl page (globals.css .tcl-winter-tile): icy blue, navy type, wide tracking, on
      its own line under LEAGUE 2027 and left-aligned with it, its caps a third of that
      line's (39 of 117). Still, like everything here but the T-shirt box. The right padding
      is the left less the tracking after the last letter; the top a little less than the
@@ -259,9 +260,9 @@
   white-space: nowrap;
 }
 .qr {
-  /* No padding of its own since qr-tcl.svg (2026-12-10): the SVG carries the full 4-module
-     white quiet zone, so the code itself is nearly the size it was (qr-eptcl.svg had 2
-     modules, and this box added 12 px of white). */
+  /* No padding of its own since qr-tcl.svg (2026-12-10), and qr-epl.svg after it: the SVG
+     carries the full 4-module white quiet zone, so the code itself is nearly the size it was
+     (qr-eptcl.svg had 2 modules, and this box added 12 px of white). */
   width: calc(316 * var(--px));
   background: #ffffff;
   border: calc(4.5 * var(--px)) solid #f89b72;

@@ -1,9 +1,13 @@
-// Exton Premier Tennis Cricket League 2027 — the facts, the sign-up rules and the pay link,
-// in one place. 2026-12-09 (Aniket: "create a page extonsports.com/eptcl with the details
+// Exton Premier League 2027 (tennis cricket) — the facts, the sign-up rules and the pay link,
+// in one place. The name: "EPTCL" on 9 Dec, "Tennis Cricket League" (TCL) from 10 Dec, the
+// Exton Premier League (EPL) since 15 Dec (Aniket: "let's change this to EPL - exton premier
+// league"); the EPTCL_ names, app/eptcl/ and public/eptcl/ stayed, as code.
+//
+// 2026-12-09 (Aniket: "create a page extonsports.com/eptcl with the details
 // and a sign up form and payment link. Ask details of the team names, primary contact
 // person name, email and phone.").
 //
-// ONE SOURCE. The page (app/tcl/page.tsx since 2026-12-10; see EPTCL_PATH), its form, the
+// ONE SOURCE. The page (app/epl/page.tsx since 2026-12-15; see EPTCL_PATH), its form, the
 // sign-up route (app/api/eptcl/register/route.ts) and the confirmation email all read from
 // here, so the fee, the deadline and the pay link cannot disagree with each other. The
 // league facts are the 2027 flyer's (v7, 9 Dec): the schedule spreadsheet's 97 matches, with
@@ -22,13 +26,18 @@
 
 import { PAY_URL } from './booking'
 
-/** The league's page. /tcl since 2026-12-10 (Aniket: "change the url to extonsports.com/tcl");
- *  it was /eptcl, which flyers, QR codes, the intro video and sent emails still print, so
- *  next.config.ts keeps /eptcl as a permanent redirect to this (exactly /eptcl, never the
- *  images and PDFs under public/eptcl/). The EPTCL_ names stay: they are code, not the URL. */
-export const EPTCL_PATH = '/tcl'
-export const EPTCL_NAME = 'Exton Premier Tennis Cricket League 2027'
-export const EPTCL_SHORT = 'EPTCL 2027'
+/** The league's page. /epl since 2026-12-15 (the rename to the Exton Premier League). It was
+ *  /eptcl on 9 Dec and /tcl from 10 Dec, and flyers, QR codes, the intro video and sent emails
+ *  still print both, so next.config.ts keeps each as a permanent redirect straight to this
+ *  (exactly /eptcl and /tcl, never what is served under them). The EPTCL_ names stay: they are
+ *  code, not the URL. */
+export const EPTCL_PATH = '/epl'
+/** "Exton Premier League" alone does not say which sport, and "EPL" is football's to most
+ *  people, so wherever a reader may not know, EPTCL_SPORT (or "tennis-ball cricket") is beside
+ *  it: the small line over every heading, as on the crest, and the link previews and emails. */
+export const EPTCL_NAME = 'Exton Premier League 2027'
+export const EPTCL_SHORT = 'EPL 2027'
+export const EPTCL_SPORT = 'Tennis Cricket'
 
 export const EPTCL_FEE_DOLLARS = 600
 export const EPTCL_TEAMS = 20
@@ -130,9 +139,10 @@ export function parseRegistration(body: Record<string, unknown>):
 
 // ── Paying ───────────────────────────────────────────────────────────────────
 
-/** The pay page's "What it's for" (≤ 140 there; ≤ 73 here): "EPTCL 2027 · <team>", or just
- *  "EPTCL 2027 ·" for the general link, for the payer to finish with their team — never a
- *  placeholder sent as if it were a value (review, 9 Dec). */
+/** The pay page's "What it's for" (≤ 140 there; ≤ 71 here): "EPL 2027 · <team>", or just
+ *  "EPL 2027 ·" for the general link, for the payer to finish with their team — never a
+ *  placeholder sent as if it were a value (review, 9 Dec). Until 2026-12-15 it read
+ *  "EPTCL 2027 · <team>", as the Zelle line on the first flyers does: the same league. */
 export function payNote(team?: string): string {
   return team ? `${EPTCL_SHORT} · ${team}` : `${EPTCL_SHORT} ·`
 }

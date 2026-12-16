@@ -1,5 +1,5 @@
 import { BetweenBands } from "../components/ScreenChrome";
-import { EPTCL_DEADLINE_MS, EPTCL_FEE_DOLLARS, EPTCL_MAX_MATCHES, EPTCL_MIN_MATCHES, EPTCL_TEAMS } from "@/lib/eptcl";
+import { EPTCL_DEADLINE_MS, EPTCL_FEE_DOLLARS, EPTCL_MAX_MATCHES, EPTCL_MIN_MATCHES, EPTCL_SPORT, EPTCL_TEAMS } from "@/lib/eptcl";
 import UntilDeadline from "./UntilDeadline";
 import s from "./eptcl-slide.module.css";
 
@@ -11,11 +11,11 @@ import s from "./eptcl-slide.module.css";
    the details): the crest, the title, the season, the live stream, the free T-shirt, and the
    fee with the QR code to register. Facts from lib/eptcl.ts where they live there.
 
-   2026-12-10, with the page's move to /tcl (Aniket: "name it Tennis Cricket League",
-   "reduce the size of exton premier", "change the url to extonsports.com/tcl"): the name is
-   TENNIS CRICKET / LEAGUE 2027, with Exton Premier a smaller line above, as on the page; and
-   the QR is public/eptcl/qr-tcl.svg, which decodes to https://www.extonsports.com/tcl, under
-   the address it prints. The old qr-eptcl.svg stays (its address still redirects).
+   2026-12-15 (Aniket: "let's change this to EPL - exton premier league"): the name is EXTON
+   PREMIER / LEAGUE 2027, with Tennis Cricket a smaller line above, as on the crest and the
+   page (from 10 Dec it was TENNIS CRICKET / LEAGUE 2027 under a small Exton Premier); and the
+   QR is public/eptcl/qr-epl.svg, which decodes to https://www.extonsports.com/epl, over the
+   address it prints. The old qr-tcl.svg and qr-eptcl.svg stay (their addresses redirect).
 
    Drawn as OpenPlaySlide.tsx is: between the TV's own header and booking band
    (BetweenBands, ScreenChrome.tsx, since 2026-12-10, Aniket: "let's keep the top and bottom
@@ -33,8 +33,8 @@ import s from "./eptcl-slide.module.css";
    it out of a build made after the deadline or with EPTCL_REGISTRATION=closed (the TVs
    reload on every deploy). */
 
-const CREST = "/eptcl/eptcl-logo.svg";
-const QR = "/eptcl/qr-tcl.svg";
+const CREST = "/eptcl/epl-logo.svg";
+const QR = "/eptcl/qr-epl.svg";
 
 export default function EptclSlide() {
   return (
@@ -44,7 +44,7 @@ export default function EptclSlide() {
       <main className={s.body}>
         <div className={s.crestCol}>
           {/* eslint-disable-next-line @next/next/no-img-element -- a fixed asset on a TV page */}
-          <img className={s.crest} src={CREST} alt="TCL 2027 crest: Exton Premier Tennis Cricket League" width={400} height={500} />
+          <img className={s.crest} src={CREST} alt="EPL 2027 crest: Exton Premier League, tennis cricket" width={400} height={500} />
         </div>
 
         <div className={s.main}>
@@ -55,8 +55,8 @@ export default function EptclSlide() {
             </span>
           </div>
           <h1 className={s.title}>
-            <span className={s.a}>Exton Premier</span>{" "}
-            <span className={s.b}>Tennis Cricket</span>{" "}
+            <span className={s.a}>{EPTCL_SPORT}</span>{" "}
+            <span className={s.b}>Exton Premier</span>{" "}
             <span className={s.b}>League 2027</span>{" "}
             {/* WINTER (2026-12-10, Aniket: "add winter to the website and tv slide"): the tile
                from the flyer, under LEAGUE 2027 (eptcl-slide.module.css .winter). */}
@@ -113,10 +113,10 @@ export default function EptclSlide() {
           <div className={s.scan}>Scan to register</div>
           <div className={s.qr}>
             {/* eslint-disable-next-line @next/next/no-img-element -- as above */}
-            <img src={QR} alt="QR code: extonsports.com/tcl" width={370} height={370} />
+            <img src={QR} alt="QR code: extonsports.com/epl" width={370} height={370} />
           </div>
           <div className={s.url}>
-            extonsports.com/<span>tcl</span>
+            extonsports.com/<span>epl</span>
           </div>
         </div>
       </main>

@@ -1,15 +1,15 @@
 import { NextResponse } from 'next/server'
 import { Resend } from 'resend'
 import {
-  EPTCL_DEADLINE_LABEL, EPTCL_FEE_DOLLARS, EPTCL_NAME, EPTCL_SHORT, EPTCL_ZELLE,
+  EPTCL_DEADLINE_LABEL, EPTCL_FEE_DOLLARS, EPTCL_NAME, EPTCL_SHORT, EPTCL_SPORT, EPTCL_ZELLE,
   eptclPayUrl, formatUsPhone, parseRegistration, registrationOpen, type Registration,
   payNote,
 } from '@/lib/eptcl'
 import { CONTACT_EMAIL, CONTACT_PHONE } from '@/lib/legal'
 
-// POST /api/eptcl/register — a team signs up for the Exton Premier Tennis Cricket League
-// 2027 from extonsports.com/tcl (/eptcl until 2026-12-10, which now redirects there; this
-// route stayed where it was). 2026-12-09.
+// POST /api/eptcl/register — a team signs up for the Exton Premier League 2027 (tennis
+// cricket) from extonsports.com/epl (/eptcl from 9 Dec 2026, /tcl from 10 Dec: both now
+// redirect there; this route stayed where it was). 2026-12-09.
 //
 // WHAT HAPPENS, AND WHY IN THIS SHAPE:
 //
@@ -20,7 +20,7 @@ import { CONTACT_EMAIL, CONTACT_PHONE } from '@/lib/legal'
 //   2. RECORD IT TWICE, so no single failure can lose a team:
 //        a. through the platform's /api/public/enquiry, as the badminton "Learn more" form
 //           does (../../enquiry/route.ts): a thread in Exton Messages under the contact's
-//           number, marked "[Web enquiry · EPTCL 2027 · …]", and a text to the Exton handset;
+//           number, marked "[Web enquiry · EPL 2027 · …]", and a text to the Exton handset;
 //        b. a notice email to the club (EPTCL_NOTIFY_EMAIL, default aniket@extonsports.com).
 //      (b) exists because (a) can answer 200 with nothing filed: its per-phone limit allows 2
 //      enquiries an hour and then answers success silently (enquiry/route.ts) — and "Register
@@ -134,9 +134,10 @@ function confirmation(r: Registration, payUrl: string) {
   return {
     to: r.email,
     replyTo: CONTACT_EMAIL,
-    subject: `${EPTCL_SHORT}: registration received`,
+    // With the sport, or "EPL" reads as football in a list of mail.
+    subject: `${EPTCL_SHORT} ${EPTCL_SPORT.toLowerCase()}: registration received`,
     html: `<div style="max-width:600px;margin:0 auto;font-family:system-ui,-apple-system,sans-serif;color:#0A1019">
-    <p style="font:600 12px system-ui;letter-spacing:.14em;text-transform:uppercase;color:#CE5718;margin:0 0 6px">Exton Sports Center</p>
+    <p style="font:600 12px system-ui;letter-spacing:.14em;text-transform:uppercase;color:#CE5718;margin:0 0 6px">Exton Sports Center · ${esc(EPTCL_SPORT)}</p>
     <h1 style="font:700 22px system-ui;margin:0 0 14px">${esc(EPTCL_NAME)}: registration received</h1>
     <p style="font:15px/1.55 system-ui;margin:0 0 16px">Thanks, ${esc(r.name)}. We have your registration for <b>${esc(r.team)}</b>:</p>
     <table style="border-collapse:collapse;margin:0 0 20px">${table(rows)}</table>
@@ -152,7 +153,7 @@ function confirmation(r: Registration, payUrl: string) {
     <p style="font:14px/1.55 system-ui;color:#3E4A58;margin:0">Questions? Call or text ${esc(CONTACT_PHONE)}, or reply to this email.</p>
   </div>`,
     text: [
-      `${EPTCL_NAME}: registration received`,
+      `${EPTCL_NAME} (${EPTCL_SPORT.toLowerCase()}): registration received`,
       '',
       `Thanks, ${r.name}. We have your registration for ${r.team}.`,
       ...rows.map(([k, v]) => `${k}: ${v}`),
@@ -186,7 +187,7 @@ async function fileInInbox(r: Registration): Promise<Filing> {
         sport: EPTCL_SHORT,
         // The handset text shows name, phone and email from the template and cuts the rest at
         // 140 characters, so the team leads.
-        message: `Team: ${r.team}\n${EPTCL_SHORT} sign-up. Card link and Exton Zelle QR sent by email.`,
+        message: `Team: ${r.team}\n${EPTCL_SHORT} ${EPTCL_SPORT.toLowerCase()} sign-up. Card link and Exton Zelle QR sent by email.`,
         company: '',
       }),
       // This call sends a text, so a timeout is ambiguous — it may well have been filed.
