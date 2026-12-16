@@ -1,6 +1,7 @@
 "use client";
 
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
+import { useClosingUp } from "./ClosingScreen";
 import s from "./interlude.module.css";
 
 /* A SLIDE THAT TAKES ITS TURN OVER A TV'S OWN SCREEN (2026-12-08).
@@ -28,7 +29,9 @@ import s from "./interlude.module.css";
    HELD (useHoldInterlude): a screen can keep the slide away while it shows something a
    player must not miss. The badminton board does, while an OFF COURT countdown or TIME UP
    shows, and while its codes to extend a booking are up (SportBoard.tsx). Held, the slide
-   is hidden but its clock keeps time, so it comes back on the turn it would have.
+   is hidden but its clock keeps time, so it comes back on the turn it would have. The
+   closing screen (ClosingScreen.tsx, 2026-12-15) hides it on every TV while it is up; that
+   is read here, not set through the hook, which stays the content's own.
 
    Which TV shows which slide is that TV's `interlude:` line in tv-screens.ts. */
 
@@ -59,9 +62,10 @@ export function InterludeProvider({ children }: { children: ReactNode }) {
  *  drops out behind it, so the screen never shows between them. tv-screens.ts allows two. */
 export function InterludeSlide({ slides }: { slides: readonly ReactNode[] }) {
   const held = useContext(HeldContext);
+  const closing = useClosingUp();
   const two = slides.length > 1;
   return (
-    <div className={held ? `${s.frame} ${s.held}` : s.frame}>
+    <div className={held || closing ? `${s.frame} ${s.held}` : s.frame}>
       {slides.slice(0, 2).map((slide, i) => (
         <div key={i} className={two ? (i === 0 ? s.first : s.second) : s.turn}>
           {slide}

@@ -13,6 +13,7 @@ import SilkFullscreen from "./SilkFullscreen";
 import ReplayHandoff from "./ReplayHandoff";
 import UnbookedHandoff from "./UnbookedHandoff";
 import { PresenceProvider } from "./PresenceProvider";
+import ClosingScreen, { ClosingProvider } from "./ClosingScreen";
 import { presencePageOf } from "./presence-pure";
 import { ChimeSportsProvider, ChimeTest } from "./TimeUpChime";
 import { tvScreen, type TvContent, type TvEntry, type TvId, type TvInterlude } from "./tv-screens";
@@ -120,6 +121,10 @@ export default function TvScreen({ id }: { id: TvId }) {
   return (
     <ChimeSportsProvider sports={chimeOf(tv)} announce={announceOf(tv)}>
       <ChimeTest />
+      {/* 2026-12-15: around the last booking of the day every TV asks the last ones out to lock
+          up, with the lockbox code where the platform allows it (ClosingScreen.tsx). The provider
+          asks, with the TV's board key only; the screen is laid over the content below. */}
+      <ClosingProvider>
       <InterludeProvider>
       <PresenceProvider page={presence}>
       <SilkFullscreen />
@@ -136,8 +141,10 @@ export default function TvScreen({ id }: { id: TvId }) {
           held off while the content asks (useHoldInterlude). Two slides take turns with it
           (2026-12-09). No DOM without one. */}
       {slides.length > 0 && <InterludeSlide slides={slides.map((k) => <INTERLUDE_SLIDE key={k} k={k} />)} />}
+      <ClosingScreen />
       </PresenceProvider>
       </InterludeProvider>
+      </ClosingProvider>
     </ChimeSportsProvider>
   );
 }

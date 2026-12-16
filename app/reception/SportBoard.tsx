@@ -16,6 +16,7 @@ import { nudgeFace } from "../board/board-lib";
 import { drawnOffers } from "../board/extend-feed";
 import type { Panel } from "./ReceptionBoard";
 import { usePresence, useReportUnbookedDrawn } from "../components/PresenceProvider";
+import { useClosingUp } from "../components/ClosingScreen";
 import { presenceSportOf, type DrawnSport } from "../components/presence-pure";
 import { UnbookedCourts, ThanksFace } from "./UnbookedCourts";
 
@@ -94,12 +95,15 @@ export default function SportBoard({ sport, extend = false, music = false, birth
      owner's viewer token; `presence` is null for everyone else and this board is unchanged.
      AN EXTEND OFFER ON SCREEN WINS (C7.4): while one is drawn the normal board stays, with the
      offer, and the hand-off waits (useReportUnbookedDrawn says so). The header, the band, the
-     chime and the announcements are this component's and stay up throughout. */
+     chime and the announcements are this component's and stay up throughout. THE CLOSING
+     SCREEN WINS TOO (2026-12-15), the same way: it lies over this board, and the box shell
+     would draw its live tiles on top of it. */
   const presence = usePresence();
   const key = presenceSportOf(sport);
   const asked: DrawnSport = (key && presence?.sports[key]) || NORMAL_VIEW;
   const offerUp = useOfferUp(p, stale);
-  const draw: DrawnSport = p && asked.view !== "normal" && !offerUp ? asked : NORMAL_VIEW;
+  const closing = useClosingUp();
+  const draw: DrawnSport = p && asked.view !== "normal" && !offerUp && !closing ? asked : NORMAL_VIEW;
   useReportUnbookedDrawn(draw.view === "layout_b");
 
   return (

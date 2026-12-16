@@ -1,0 +1,462 @@
+/* The closing screen (ClosingScreen.tsx, 2026-12-15): the two pages of the mock-ups Aniket
+   approved that day. Same rules as the other TV pages, for the same VIZIO browsers: literal
+   colours (tv-palette.ts; the site defaults to light), every size the 1920x1080 design's pixels
+   times --px, only opacity animates, and no var() inside @keyframes.
+
+   THE ROOM is BetweenBands': 1836 x 816 of these pixels. The pages get 750 of the height and the
+   foot (which page is up, and the phone number) the rest. Nothing a person must read is under
+   30 px, which is 20 CSS px on these 1280-wide sets. */
+
+/* Over the interlude's slides (40), under the owner's strip (50). */
+.cover {
+  position: fixed;
+  inset: 0;
+  z-index: 45;
+  pointer-events: none;
+}
+.body {
+  --px: calc(var(--vw) / 19.2);
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  font-family: var(--font-body), system-ui, sans-serif;
+  font-weight: 600;
+  color: #ffffff;
+  white-space: nowrap;
+}
+/* The condensed capitals. */
+.now,
+.ask,
+.askAfter,
+.panelLabel,
+.digits,
+.where,
+.boxTag,
+.doorTag,
+.who,
+.stripLabel,
+.stripDigits,
+.stripWhere,
+.steps h2,
+.n,
+.marker {
+  font-family: var(--font-cond), "Arial Narrow", sans-serif;
+  text-transform: uppercase;
+}
+
+/* ── THE TURNS ────────────────────────────────────────────────────────────────
+   A 20 s round, each page up for 10: in over 0.8 s while the other goes out. CSS only, so a
+   stalled script cannot stop it. The first round starts with page 1 simply there, so the
+   screen never opens on an empty middle. The foot's two halves turn on the same clock. */
+.pages {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+}
+.page {
+  grid-area: 1 / 1;
+  min-width: 0;
+  min-height: 0;
+}
+.one {
+  animation: closing-first 20s linear 1 both, closing-turn 20s linear 20s infinite;
+}
+.two {
+  opacity: 0;
+  animation: closing-turn 20s linear 10s infinite both;
+}
+@keyframes closing-first {
+  0% { opacity: 1; }
+  50% { opacity: 1; }
+  54% { opacity: 0; }
+  100% { opacity: 0; }
+}
+@keyframes closing-turn {
+  0% { opacity: 0; }
+  4% { opacity: 1; }
+  50% { opacity: 1; }
+  54% { opacity: 0; }
+  100% { opacity: 0; }
+}
+
+/* ── PAGE 1 ── */
+.p1 {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) calc(909 * var(--px));
+  column-gap: calc(39 * var(--px));
+}
+/* Three blocks from the top of the code panel to its foot: what is happening, what to do (the
+   largest, its action in orange), and how to carry the code outside. */
+.say {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: calc(6 * var(--px)) 0 calc(3 * var(--px));
+}
+.now {
+  font-size: calc(79 * var(--px));
+  line-height: 1.16;
+}
+.lights {
+  font-size: calc(60 * var(--px));
+  line-height: 1.15;
+}
+.ask,
+.askAfter {
+  font-weight: 700;
+  margin-left: calc(-4 * var(--px));
+}
+.ask {
+  font-size: calc(129 * var(--px));
+  line-height: 1.08;
+}
+.askAfter {
+  font-size: calc(136 * var(--px));
+  line-height: 1;
+}
+.ask em,
+.askAfter em {
+  font-style: normal;
+  color: #f89b72;
+}
+.carry {
+  font-size: calc(57 * var(--px));
+  line-height: 1.18;
+}
+
+.panel {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  padding: calc(25 * var(--px)) 0;
+  background: #ffbe97;
+  color: #0b1623;
+  border-radius: calc(21 * var(--px));
+  text-align: center;
+}
+.panelLabel {
+  font-size: calc(69 * var(--px));
+  letter-spacing: 0.08em;
+  line-height: 1;
+}
+/* Oswald's figures are 0.83em tall: at 0.94 each line is the digits and a little air. Five of
+   its widest (00000) are 2.75em, so any code of four to nine digits fits the panel. */
+.digits {
+  margin-top: calc(-18 * var(--px));
+  font-size: calc(303 * var(--px));
+  font-weight: 700;
+  line-height: 0.94;
+  letter-spacing: 0.02em;
+}
+.digits span {
+  display: block;
+}
+/* No digits on this TV: where they are instead, as large as the words allow. */
+.where {
+  font-size: calc(164 * var(--px));
+  font-weight: 700;
+  line-height: 1.08;
+  margin: auto 0;
+}
+.place {
+  font-size: calc(55 * var(--px));
+  font-weight: 700;
+  line-height: 1;
+}
+
+/* ── PAGE 2 ── */
+.p2 {
+  display: grid;
+  grid-template-columns: calc(975 * var(--px)) minmax(0, 1fr);
+  column-gap: calc(42 * var(--px));
+}
+.left,
+.right {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  min-height: 0;
+}
+/* The photo (public/closing/lockbox.jpg, cut from the one in the key-box emails). --k is the
+   drawn size of one of ITS pixels, so what is laid on it is placed in the photo's own. */
+.photo {
+  --k: calc(0.96 * var(--px));
+  position: relative;
+  flex: none;
+  height: calc(633 * var(--px));
+  overflow: hidden;
+  border-radius: calc(15 * var(--px));
+  background: #16212e;
+}
+.scene {
+  position: absolute;
+  left: 0;
+  top: 0;
+  display: block;
+  width: calc(1016 * var(--k));
+  height: calc(660 * var(--k));
+  max-width: none;
+}
+/* Our own outline and labels, over the photo's smaller ones. LOCKBOX also covers the "open"
+   sign in the window. */
+.frame {
+  position: absolute;
+  left: calc(31 * var(--k));
+  top: calc(8 * var(--k));
+  width: calc(229 * var(--k));
+  height: calc(393 * var(--k));
+  border: calc(8 * var(--px)) solid #f89b72;
+  border-radius: calc(10 * var(--px));
+}
+.boxTag,
+.doorTag {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
+  letter-spacing: 0.04em;
+}
+.boxTag {
+  left: calc(258 * var(--k));
+  top: 0;
+  width: calc(364 * var(--k));
+  height: calc(121 * var(--k));
+  padding-bottom: calc(4 * var(--px));
+  border-bottom-right-radius: calc(12 * var(--px));
+  background: #f89b72;
+  color: #0b1623;
+  font-size: calc(75 * var(--px));
+}
+.doorTag {
+  left: calc(724 * var(--k));
+  top: calc(537 * var(--k));
+  width: calc(280 * var(--k));
+  height: calc(64 * var(--k));
+  padding-bottom: calc(3 * var(--px));
+  border-radius: calc(9 * var(--px));
+  background: #0b1623;
+  color: #ffffff;
+  font-size: calc(39 * var(--px));
+}
+/* The keypad, closer, and the button that opens the box. */
+.zoom {
+  position: absolute;
+  left: calc(15 * var(--px));
+  bottom: calc(13 * var(--px));
+  display: flex;
+  align-items: center;
+  column-gap: calc(15 * var(--px));
+  padding: calc(10 * var(--px));
+  border-radius: calc(12 * var(--px));
+  background: #0b1623;
+}
+.pad {
+  position: relative;
+  flex: none;
+  width: calc(198 * var(--px));
+  height: calc(208 * var(--px));
+}
+.pad img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: calc(6 * var(--px));
+}
+.ring {
+  position: absolute;
+  left: 76.9%;
+  top: 81.2%;
+  width: calc(57 * var(--px));
+  height: calc(57 * var(--px));
+  margin: calc(-28.5 * var(--px)) 0 0 calc(-28.5 * var(--px));
+  border: calc(9 * var(--px)) solid #f89b72;
+  border-radius: 50%;
+}
+.pointer {
+  position: absolute;
+  left: calc(76.9% + 27 * var(--px));
+  top: calc(81.2% - 4 * var(--px));
+  width: calc(42 * var(--px));
+  height: calc(8 * var(--px));
+  background: #f89b72;
+}
+.zoom p {
+  align-self: flex-end;
+  padding: 0 calc(18 * var(--px)) calc(6 * var(--px)) calc(21 * var(--px));
+  font-size: calc(37.5 * var(--px));
+  line-height: 1.12;
+}
+.zoom p b {
+  display: block;
+  font-weight: 600;
+  color: #f89b72;
+}
+.zoom p svg {
+  display: block;
+  width: calc(57 * var(--px));
+  height: calc(63 * var(--px));
+  margin-bottom: calc(6 * var(--px));
+}
+.others {
+  flex: none;
+  font-size: calc(42 * var(--px));
+  line-height: 1.16;
+}
+.others b {
+  font-weight: 600;
+  color: #ffbe97;
+}
+
+.who {
+  font-size: calc(60.5 * var(--px));
+  font-weight: 700;
+  line-height: 1;
+  color: #f89b72;
+}
+.strip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.stripLabel {
+  font-size: calc(41 * var(--px));
+  letter-spacing: 0.03em;
+  line-height: 1.1;
+}
+.until {
+  margin-top: calc(8 * var(--px));
+  font-size: calc(31.5 * var(--px));
+  line-height: 1;
+}
+/* Seven of the widest digits and the gap are 4.1em. A longer code is drawn smaller. */
+.stripDigits {
+  display: flex;
+  column-gap: 0.26em;
+  margin-right: -0.022em;
+  font-size: calc(129 * var(--px));
+  font-weight: 700;
+  line-height: 0.83;
+  color: #ffbe97;
+}
+.long {
+  font-size: calc(100 * var(--px));
+}
+.stripWhere {
+  font-size: calc(50 * var(--px));
+  line-height: 1.1;
+  color: #ffbe97;
+  text-align: right;
+}
+.stripWhere small {
+  display: block;
+  margin-top: calc(4 * var(--px));
+  font-family: var(--font-body), system-ui, sans-serif;
+  font-size: calc(36 * var(--px));
+  line-height: 1.1;
+  text-transform: none;
+  color: #ffffff;
+}
+.steps {
+  display: grid;
+  row-gap: calc(13 * var(--px));
+}
+.steps li {
+  display: grid;
+  grid-template-columns: calc(57 * var(--px)) minmax(0, 1fr);
+  column-gap: calc(20 * var(--px));
+}
+.steps h2 {
+  font-size: calc(51 * var(--px));
+  font-weight: 600;
+  line-height: 1.1;
+  letter-spacing: 0.01em;
+  color: #ffbe97;
+}
+.steps p {
+  font-size: calc(37.5 * var(--px));
+  line-height: 1.14;
+}
+.n {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: calc(57 * var(--px));
+  height: calc(57 * var(--px));
+  border-radius: 50%;
+  background: #f89b72;
+  color: #0b1623;
+  font-size: calc(37.5 * var(--px));
+  font-weight: 700;
+  line-height: 1;
+}
+
+/* ── THE FOOT, under both pages ── */
+.foot {
+  flex: none;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  /* Clear of the words above it, so the lit bar never reads as an underline; the 8 comes out
+     of the air over the band. */
+  margin: calc(24 * var(--px)) 0 calc(-8 * var(--px));
+}
+.marker {
+  display: grid;
+  grid-template-columns: repeat(2, calc(315 * var(--px)));
+  column-gap: calc(18 * var(--px));
+  font-weight: 500;
+}
+.part {
+  position: relative;
+  padding-top: calc(17 * var(--px));
+  text-align: center;
+  font-size: calc(31.5 * var(--px));
+  line-height: 1;
+  letter-spacing: 0.08em;
+  color: rgba(255, 255, 255, 0.66);
+}
+.part::before,
+.lit::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: calc(8 * var(--px));
+  border-radius: calc(4 * var(--px));
+  background: rgba(255, 255, 255, 0.28);
+}
+.lit {
+  position: absolute;
+  inset: 0;
+  padding-top: inherit;
+  color: #ffffff;
+  background: #0b1623;
+}
+.lit::before {
+  background: #f89b72;
+}
+.help {
+  font-size: calc(33 * var(--px));
+  line-height: 1;
+  color: rgba(255, 255, 255, 0.88);
+}
+.help b {
+  margin-left: 0.25em;
+  font-size: calc(39 * var(--px));
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  font-variant-numeric: tabular-nums;
+  color: #ffbe97;
+}
+
+/* Reduced motion: both pages are needed, so they still take turns, by a plain cut. */
+@media (prefers-reduced-motion: reduce) {
+  .one,
+  .two {
+    animation-timing-function: step-end;
+  }
+}
