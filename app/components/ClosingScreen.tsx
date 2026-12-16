@@ -172,12 +172,15 @@ function CodePage({ f }: { f: ClosingFace }) {
 }
 
 /* PAGE 2's steps say what the key-box emails say (orangish-app lib/lockbox-guide.ts): change one
-   and change the other. ⛔ The door does not lock by itself, and others may still be playing. */
+   and change the other. ⛔ The door does not lock by itself, and others may still be playing.
+   The box locks when its cover clicks shut, and then the key only goes back with the code typed
+   again. So step 2 says to leave it open. Until 16 Dec 2026 step 4 said "Box shut? Type the code
+   again." and Aniket asked why. */
 const STEPS: { title: string; line: ReactNode }[] = [
   { title: "Open the lockbox", line: <>Outside, on the wall left of the front doors.<br />Type the code, then press the unlock button.</> },
-  { title: "Take the key", line: "Pull the bottom cover down." },
+  { title: "Take the key", line: "Pull the bottom cover down. Leave it open." },
   { title: "Lock the front door", line: "Use the key. It does not lock by itself." },
-  { title: "Put the key back", line: <>Box shut? Type the code again.<br />Push the cover up until it clicks shut.</> },
+  { title: "Put the key back", line: "Push the cover up until it clicks shut." },
 ];
 
 /** PAGE 2: where the box is, which button, and the four steps. */
