@@ -318,9 +318,11 @@ test("the two pages turn by opacity alone, with no var() in a keyframe", () => {
 test("the steps are the key-box emails' (orangish-app lib/lockbox-guide.ts)", () => {
   const src = read("app/components/ClosingScreen.tsx");
   for (const line of [
-    "Outside, on the wall left of the front doors.", "Type the code, then press the unlock button.", "Pull the bottom cover down.",
+    "Outside, on the wall left of the front doors.", "Type the code, then press the unlock button.", "Pull the bottom cover down. Leave it open.",
     "Use the key. It does not lock by itself.", "Push the cover up until it clicks shut.", "If others are still playing,", "don’t lock up yet.",
   ]) assert.ok(src.includes(line), line);
+  // Left open, the box needs no second code: the steps never ask for one.
+  assert.doesNotMatch(src.slice(src.indexOf("const STEPS")), /code again|box shut/i);
 });
 
 /* ── The demo ──────────────────────────────────────────────────────────────── */
