@@ -1,0 +1,141 @@
+{
+  "_": "Shared by orangish-app and extonsports-v1 (closing screen, 2026-12-15). Keep both copies identical. Last booking ends 10:00 PM on 15 Dec, Exton time. 1234567 is made up.",
+  "nothing_soon": {
+    "v": 1,
+    "now": "2026-12-16T01:00:00.000Z",
+    "nextPollMs": 60000,
+    "closing": null
+  },
+  "reception_armed": {
+    "v": 1,
+    "now": "2026-12-16T02:54:00.000Z",
+    "nextPollMs": 15000,
+    "closing": {
+      "endsAt": "2026-12-16T03:00:00.000Z",
+      "from": "2026-12-16T02:55:00.000Z",
+      "until": "2026-12-16T03:15:00.000Z",
+      "lightsOffAt": "2026-12-16T03:15:00.000Z",
+      "code": null,
+      "codeWhere": "other_screen",
+      "tz": "America/New_York",
+      "phone": "(484) 252-2523"
+    }
+  },
+  "reception_before": {
+    "v": 1,
+    "now": "2026-12-16T02:55:00.500Z",
+    "nextPollMs": 15000,
+    "closing": {
+      "endsAt": "2026-12-16T03:00:00.000Z",
+      "from": "2026-12-16T02:55:00.000Z",
+      "until": "2026-12-16T03:15:00.000Z",
+      "lightsOffAt": "2026-12-16T03:15:00.000Z",
+      "code": {
+        "digits": "1234567",
+        "until": "2026-12-16T04:00:00.000Z"
+      },
+      "codeWhere": "here",
+      "tz": "America/New_York",
+      "phone": "(484) 252-2523"
+    }
+  },
+  "reception_after": {
+    "v": 1,
+    "now": "2026-12-16T03:01:08.000Z",
+    "nextPollMs": 15000,
+    "closing": {
+      "endsAt": "2026-12-16T03:00:00.000Z",
+      "from": "2026-12-16T02:55:00.000Z",
+      "until": "2026-12-16T03:15:00.000Z",
+      "lightsOffAt": "2026-12-16T03:15:00.000Z",
+      "code": {
+        "digits": "1234567",
+        "until": "2026-12-16T04:00:00.000Z"
+      },
+      "codeWhere": "here",
+      "tz": "America/New_York",
+      "phone": "(484) 252-2523"
+    }
+  },
+  "court_tv_before_the_end": {
+    "v": 1,
+    "now": "2026-12-16T02:57:00.000Z",
+    "nextPollMs": 15000,
+    "closing": {
+      "endsAt": "2026-12-16T03:00:00.000Z",
+      "from": "2026-12-16T03:00:00.000Z",
+      "until": "2026-12-16T03:15:00.000Z",
+      "lightsOffAt": "2026-12-16T03:15:00.000Z",
+      "code": null,
+      "codeWhere": "other_screen",
+      "tz": "America/New_York",
+      "phone": "(484) 252-2523"
+    }
+  },
+  "court_tv_after": {
+    "v": 1,
+    "now": "2026-12-16T03:00:00.500Z",
+    "nextPollMs": 15000,
+    "closing": {
+      "endsAt": "2026-12-16T03:00:00.000Z",
+      "from": "2026-12-16T03:00:00.000Z",
+      "until": "2026-12-16T03:15:00.000Z",
+      "lightsOffAt": "2026-12-16T03:15:00.000Z",
+      "code": {
+        "digits": "1234567",
+        "until": "2026-12-16T04:00:00.000Z"
+      },
+      "codeWhere": "here",
+      "tz": "America/New_York",
+      "phone": "(484) 252-2523"
+    }
+  },
+  "message_screen": {
+    "v": 1,
+    "now": "2026-12-16T02:56:00.000Z",
+    "nextPollMs": 15000,
+    "closing": {
+      "endsAt": "2026-12-16T03:00:00.000Z",
+      "from": "2026-12-16T02:55:00.000Z",
+      "until": "2026-12-16T03:15:00.000Z",
+      "lightsOffAt": "2026-12-16T03:15:00.000Z",
+      "code": null,
+      "codeWhere": "other_screen",
+      "tz": "America/New_York",
+      "phone": "(484) 252-2523"
+    }
+  },
+  "no_code_tonight": {
+    "v": 1,
+    "now": "2026-12-16T02:56:00.000Z",
+    "nextPollMs": 15000,
+    "closing": {
+      "endsAt": "2026-12-16T03:00:00.000Z",
+      "from": "2026-12-16T02:55:00.000Z",
+      "until": "2026-12-16T03:15:00.000Z",
+      "lightsOffAt": "2026-12-16T03:15:00.000Z",
+      "code": null,
+      "codeWhere": "none",
+      "tz": "America/New_York",
+      "phone": "(484) 252-2523"
+    }
+  },
+  "no_automatic_lights": {
+    "v": 1,
+    "now": "2026-12-16T03:01:08.000Z",
+    "nextPollMs": 15000,
+    "closing": {
+      "endsAt": "2026-12-16T03:00:00.000Z",
+      "from": "2026-12-16T02:55:00.000Z",
+      "until": "2026-12-16T03:15:00.000Z",
+      "lightsOffAt": null,
+      "code": {
+        "digits": "1234567",
+        "until": "2026-12-16T04:00:00.000Z"
+      },
+      "codeWhere": "here",
+      "tz": "America/New_York",
+      "phone": "(484) 252-2523"
+    }
+  }
+}

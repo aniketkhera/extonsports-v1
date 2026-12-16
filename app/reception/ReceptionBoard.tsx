@@ -19,6 +19,7 @@ import {
 } from "../board/extend-feed";
 import { usePresence, useReportUnbookedDrawn } from "../components/PresenceProvider";
 import { useHoldInterlude } from "../components/Interlude";
+import { useClosingUp } from "../components/ClosingScreen";
 import { presenceSportOf, type DrawnSport } from "../components/presence-pure";
 import { UnbookedReceptionBody, ThanksFace } from "./UnbookedCourts";
 
@@ -1493,11 +1494,13 @@ export default function ReceptionBoard() {
      null, every sport is normal, and this board is the markup it was. Reception has no extend
      offers to defer it. While a sport draws layout B or its thank-you face its box widens
      (2.2fr against 1fr; both: 1.5 / 1.5 / 1, squash keeping only its NOW area), and the others
-     go narrow (Narrow above). */
+     go narrow (Narrow above). Under the closing screen every sport is normal (2026-12-15), so
+     the box shell has no hole to draw a live tile in on top of it. */
   const presence = usePresence();
+  const closing = useClosingUp();
   const views: DrawnSport[] = panels.map((p) => {
     const k = presenceSportOf(p.sport);
-    return (k && presence?.sports[k]) || NORMAL_VIEW;
+    return (!closing && k && presence?.sports[k]) || NORMAL_VIEW;
   });
   const wide = views.map((v) => v.view !== "normal");
   const nWide = wide.filter(Boolean).length;
