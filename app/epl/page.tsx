@@ -10,48 +10,56 @@ import FeatureIconSvg from "../eptcl/FeatureIcons";
 import FlyerVideoSection from "./FlyerVideoSection";
 import VenueGallery from "./VenueGallery";
 import {
-  EPTCL_DEADLINE_LABEL, EPTCL_FACTS, EPTCL_FEE_DOLLARS, EPTCL_MAX_MATCHES, EPTCL_MIN_MATCHES, EPTCL_NAME, EPTCL_PATH, EPTCL_TEAMS,
+  EPTCL_DEADLINE_LABEL, EPTCL_FACTS, EPTCL_FEE_DOLLARS, EPTCL_MAX_MATCHES, EPTCL_MIN_MATCHES, EPTCL_NAME, EPTCL_PATH, EPTCL_SPORT, EPTCL_TEAMS,
   registrationOpen,
 } from "@/lib/eptcl";
 import { CONTACT_PHONE, CONTACT_PHONE_E164 } from "@/lib/legal";
 
-// www.extonsports.com/tcl — the Exton Premier Tennis Cricket League 2027: the details, a
+// www.extonsports.com/epl — the Exton Premier League 2027 (tennis cricket): the details, a
 // sign-up form and the pay link. 2026-12-09 (Aniket). Every fact is lib/eptcl.ts's, which
 // carries the 2027 flyer's (v7); the form posts to /api/eptcl/register.
 //
-// /tcl since 2026-12-10 (Aniket: "change the url to extonsports.com/tcl"). It was /eptcl,
-// and the flyers, the QR codes, the intro video and the emails already sent all print that,
-// so /eptcl stays a permanent redirect here (next.config.ts; lib/tcl-redirect.test.mjs).
+// /epl since 2026-12-15, with the new name (Aniket: "let's change this to EPL - exton premier
+// league"). It was /eptcl on 9 Dec and /tcl from 10 Dec (Aniket: "change the url to
+// extonsports.com/tcl"), and flyers, QR codes, the intro video and emails already sent print
+// both, so each stays a permanent redirect here (next.config.ts; lib/epl-redirect.test.mjs).
 // Only the page moved: the sections it is built from are still in app/eptcl/ beside the TV
-// slide, and the images and PDFs stay in public/eptcl/, which the redirect never touches.
+// slide. Everything a visitor opens, downloads or shares (the flyer, the video, the draws, the
+// venue photos, the share picture) is in public/epl/, so its address matches the page's
+// (Aniket, 11 Dec, on links that still said eptcl: "change to /tcl/"), and every old file
+// address redirects. The crest, the QR codes, the Zelle QR that sent emails show and the
+// stream picture are only shown, never linked: they stay in public/eptcl/.
 //
 // Contact is Exton Sports only (Aniket, 9 Dec: "just Exton Sports"). Payment is the club's
-// own pay page, prefilled; the draw is the image generated from the schedule spreadsheet
-// (public/eptcl/, with the full-size PDF beside it).
+// own pay page, prefilled; the draws are the pages generated from the schedule spreadsheet
+// (public/epl/draws/, with the PDFs beside them).
 //
 // Rebuilt at most hourly, like the home page, so the form switches to "closed" within the
 // hour after the deadline; the route enforces the deadline to the second regardless.
 
 export const revalidate = 3600;
 
-/** The link preview (WhatsApp, iMessage, Facebook, X) for extonsports.com/tcl: a 1200x630
- *  card made for it on 2026-12-10, the TCL crest beside the new name (with the WINTER tile
- *  under LEAGUE 2027, as in the hero, since that evening), the dates, the venue, 20 teams,
- *  9–11 matches, the fee and the address. It was the draw poster (alt "EPTCL 2027
- *  draw"), whose detail a preview shrinks past reading. Everything that matters sits clear
- *  of the edges, so X's 2:1 crop loses nothing. A JPEG (~155 KB), well under the ~300 KB
- *  WhatsApp is reported to allow for a preview image. One object for both blocks below, so
- *  the two previews cannot drift apart; lib/tcl-share-card.test.mjs checks the file and the
- *  wiring. */
+/** The link preview (WhatsApp, iMessage, Facebook, X) for extonsports.com/epl: a 1200x630
+ *  card made for it, the EPL crest beside the name (with the WINTER tile under LEAGUE 2027,
+ *  as in the hero), the dates, the venue, 20 teams, 9–11 matches, the fee and the address.
+ *  Until 2026-12-10 it was the draw poster, whose detail a preview shrinks past reading.
+ *  Everything that matters sits clear of the edges, so X's 2:1 crop loses nothing. A JPEG
+ *  (~155 KB), well under the ~300 KB WhatsApp is reported to allow for a preview image. A new
+ *  picture gets a NEW FILE NAME, as it did on 2026-12-15: the apps keep a preview by the
+ *  image's address. One object for both blocks below, so the two previews cannot drift apart;
+ *  lib/epl-share-card.test.mjs checks the file and the wiring. */
 const SHARE_IMAGE = {
-  url: "/eptcl/tcl-2027-share.jpg",
+  url: "/epl/epl-2027-share.jpg",
   width: 1200,
   height: 630,
-  alt: "Tennis Cricket League 2027 at Exton Sports Center",
+  alt: "Exton Premier League 2027: tennis cricket at Exton Sports Center",
 };
 
+/** The preview's second line. It leads with the sport: the name does not say it. */
+const SHARE_DESCRIPTION = `Tennis-ball cricket · 20 teams · 97 matches · every match streamed live · $${EPTCL_FEE_DOLLARS} per team · register by December 31, 2026.`;
+
 export const metadata: Metadata = {
-  title: { absolute: `${EPTCL_NAME} · Exton Sports Center` },
+  title: { absolute: `${EPTCL_NAME} · ${EPTCL_SPORT} · Exton Sports Center` },
   description:
     `20-team indoor tennis-ball cricket league in Exton, PA. $${EPTCL_FEE_DOLLARS} per team, register by Dec 31, 2026. Weekends Jan 16–Mar 21, every match streamed live.`,
   alternates: { canonical: EPTCL_PATH },
@@ -59,8 +67,8 @@ export const metadata: Metadata = {
   // openGraph replaces the layout's whole block (site name, type, locale), and without a
   // twitter block X shows the home page's card.
   openGraph: {
-    title: EPTCL_NAME,
-    description: `20 teams · 97 matches · every match streamed live · $${EPTCL_FEE_DOLLARS} per team · register by December 31, 2026.`,
+    title: `${EPTCL_NAME} · ${EPTCL_SPORT}`,
+    description: SHARE_DESCRIPTION,
     url: `https://www.extonsports.com${EPTCL_PATH}`,
     siteName: "Exton Sports Center",
     type: "website",
@@ -69,8 +77,8 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: EPTCL_NAME,
-    description: `20 teams · 97 matches · every match streamed live · $${EPTCL_FEE_DOLLARS} per team · register by December 31, 2026.`,
+    title: `${EPTCL_NAME} · ${EPTCL_SPORT}`,
+    description: SHARE_DESCRIPTION,
     images: [SHARE_IMAGE],
   },
 };
@@ -121,12 +129,14 @@ export default function EptclPage() {
              the fee card's bottom meets the buttons'. */}
           <div className="grid gap-10 lg:grid-cols-[1fr_320px] items-end lg:items-stretch">
             <div>
-              {/* The TCL 2027 crest (v4, 2026-12-10: "just TCL (not EPTCL)" in the bold centre,
-                 EXTON PREMIER smaller above it). Still public/eptcl/eptcl-logo.svg, so the home-page
-                 band and the TV slide pick it up too; text outlined, so it needs no font. On a
-                 phone it heads the page; on a desktop it sits above the fee card instead (below). */}
+              {/* The EPL 2027 crest (2026-12-15, Aniket: "option A"): EPL in the bold centre,
+                 TENNIS CRICKET small above it, EXTON PREMIER LEAGUE below. A new file name with
+                 the new crest (public/eptcl/epl-logo.svg; the old eptcl-logo.svg redirects to
+                 it), shared with the home-page band and the TV slide; text outlined, so it needs
+                 no font. On a phone it heads the page; on a desktop it sits above the fee card
+                 instead (below). */}
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src="/eptcl/eptcl-logo.svg" width={400} height={500} alt="TCL 2027 crest: Exton Premier Tennis Cricket League" className="eptcl-crest lg:hidden w-[124px] h-auto mb-7" />
+              <img src="/eptcl/epl-logo.svg" width={400} height={500} alt="EPL 2027 crest: Exton Premier League, tennis cricket" className="eptcl-crest lg:hidden w-[124px] h-auto mb-7" />
               <div className="flex flex-wrap gap-2">
                 <span className="inline-block bg-[var(--color-ember)] text-black text-mono text-[0.66rem] px-3 py-1.5">
                   {EPTCL_TEAMS}-team indoor championship · 2027
@@ -139,22 +149,23 @@ export default function EptclPage() {
                   {EPTCL_MIN_MATCHES}–{EPTCL_MAX_MATCHES} matches guaranteed per team
                 </span>
               </div>
-              {/* The name is TENNIS CRICKET LEAGUE 2027, with Exton Premier a smaller line above it
-                 (Aniket, 10 Dec: "name it Tennis Cricket League", "reduce the size of exton
-                 premier"). The two big lines are larger than the old three equal ones, so the
-                 heading keeps its height and the column still ends level with the fee card.
-                 Below lg the size follows the screen (13.5vw: "TENNIS CRICKET" fills a phone
-                 without wrapping, down to 320 px); from lg it follows the column (9.6vw, which
-                 still fits the 600 px column at 1024 px). The spaces between the lines keep the
-                 heading's text "Exton Premier Tennis Cricket League 2027". The WINTER tile
-                 under it (below) makes the column taller; on a desktop the fee card's column
-                 stretches with it, so the two still end level. */}
+              {/* The name is EXTON PREMIER LEAGUE 2027, with Tennis Cricket a smaller line above it,
+                 as on the crest (Aniket, 15 Dec: "let's change this to EPL - exton premier
+                 league"). The layout is 10 Dec's, when the big lines were TENNIS CRICKET /
+                 LEAGUE 2027 under a small Exton Premier (Aniket: "reduce the size of exton
+                 premier"); EXTON PREMIER is a little narrower than TENNIS CRICKET, so the sizes
+                 chosen for that still fit. Below lg the size follows the screen (13.5vw: the
+                 longer line nearly fills a phone without wrapping, down to 320 px); from lg it
+                 follows the column (9.6vw, which still fits the 600 px column at 1024 px). The
+                 spaces between the lines keep the heading's text "Tennis Cricket Exton Premier
+                 League 2027". The WINTER tile under it (below) makes the column taller; on a
+                 desktop the fee card's column stretches with it, so the two still end level. */}
               <h1 className="text-cond text-white uppercase mt-5">
                 <span className="block text-[clamp(1.55rem,6.2vw,2.6rem)]" style={{ fontWeight: 500, letterSpacing: "0.05em", lineHeight: 1 }}>
-                  Exton Premier
+                  {EPTCL_SPORT}
                 </span>{" "}
                 <span className="block mt-2.5 text-[clamp(2.6rem,13.5vw,6.6rem)] lg:text-[min(6.6rem,9.6vw)]" style={{ lineHeight: 0.9 }}>
-                  Tennis Cricket{" "}
+                  Exton Premier{" "}
                   <br />
                   <span className="text-[var(--ember-ink)]">League 2027</span>{" "}
                   {/* WINTER (2026-12-10, Aniket: "add winter to the website and tv slide"): the
@@ -201,7 +212,7 @@ export default function EptclPage() {
             </div>
             <div className="flex flex-col items-center justify-between gap-5">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/eptcl/eptcl-logo.svg" width={400} height={500} alt="TCL 2027 crest: Exton Premier Tennis Cricket League" className="eptcl-crest hidden lg:block w-[160px] h-auto" />
+            <img src="/eptcl/epl-logo.svg" width={400} height={500} alt="EPL 2027 crest: Exton Premier League, tennis cricket" className="eptcl-crest hidden lg:block w-[160px] h-auto" />
             <div className="w-full border-2 border-[var(--color-ember)] bg-[var(--color-ink)] p-6 text-center">
               <p className="text-mono text-[0.62rem] text-[var(--ember-ink)]">Entry fee</p>
               <p className="text-cond text-white" style={{ fontSize: "4.2rem", lineHeight: 1 }}>${EPTCL_FEE_DOLLARS}</p>
@@ -299,15 +310,15 @@ export default function EptclPage() {
         </section>
 
         {/* ── The venue (2026-12-11, Aniket: "See if you can do a collage of these and put it
-           up extonsports.com/tcl page as the venue pics"): his eight photos of the lanes as a
+           up extonsports.com/tcl page as the venue pics", now /epl): his eight photos of the lanes as a
            mosaic, each opening larger (VenueGallery.tsx, venue-photos.ts). Here, straight after
            the league's facts, so a captain deciding whether to enter sees where the matches
            are played before the share materials and the draws; first in "On this page" to
            match. "Used together as one field": Aniket, 10 Dec ("for tcl, we will use all 3
            lanes together, so no individual lanes"). ──────────────── */}
-        <section id="venue" className="scroll-mt-24 mx-auto max-w-[1180px] px-5 sm:px-8 pb-16" aria-labelledby="tcl-venue">
+        <section id="venue" className="scroll-mt-24 mx-auto max-w-[1180px] px-5 sm:px-8 pb-16" aria-labelledby="epl-venue">
           <Label>Where you&rsquo;ll play</Label>
-          <H2 id="tcl-venue">The venue</H2>
+          <H2 id="epl-venue">The venue</H2>
           <p className="text-white/70 text-[1rem] mt-3 max-w-[720px]">
             Every match is played on the indoor cricket turf at Exton Sports Center: the three netted
             lanes you see here, used together as one field for the league.
@@ -316,7 +327,7 @@ export default function EptclPage() {
         </section>
 
         {/* ── Flyer & video (2026-12-10, Aniket: "put the video and flyer on extonsports.com/tcl
-           (put up links to download or see there)"): FlyerVideoSection.tsx. Here, after the
+           (put up links to download or see there)", now /epl): FlyerVideoSection.tsx. Here, after the
            facts the flyer repeats and the venue, and before the draws, so a visitor who has
            read what the league is finds the things to share it with next. ──── */}
         <FlyerVideoSection />

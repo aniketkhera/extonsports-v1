@@ -19,7 +19,7 @@ import { CONTACT_EMAIL, CONTACT_PHONE, CONTACT_PHONE_E164, LEGAL_NAME } from "..
 type PanelKey = "academies" | "recreation";
 
 /* marginTop 64 (below) clears the fixed nav, at every width. From 9 to 11 Dec 2026 a
-   `clearNav` prop dropped it while the EPTCL band sat under the nav and took that space; the
+   `clearNav` prop dropped it while the league's band sat under the nav and took that space; the
    band is pinned to the foot of the screen since 11 Dec (EptclBand.tsx), so the prop went and
    the hero always clears the nav itself again. */
 export default function Hero() {

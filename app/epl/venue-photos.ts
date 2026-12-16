@@ -1,12 +1,15 @@
-/* The venue photos on extonsports.com/tcl, 2026-12-11.
+/* The venue photos on extonsports.com/epl (/tcl until 2026-12-15), 2026-12-11.
 
    Aniket, 11 Dec: "attaching some pictures. See if you can do a collage of these and put it up
    extonsports.com/tcl page as the venue pics." Eight phone photos of the cricket lanes (his
-   17.jpg-24.jpg; no people in any of them), re-encoded into public/tcl/venue/ as two JPEGs
+   17.jpg-24.jpg; no people in any of them), re-encoded into public/epl/venue/ as two JPEGs
    each: -lg (long edge 1440, for the lightbox) and -sm (long edge 800, for the mosaic tiles).
    1440, not 1600: the netting and the turf grain are all fine detail, and at 1600 they only
    fitted ~250 KB below quality 60. Every -lg is under 250,000 bytes and every -sm under
-   110,000; sRGB, no metadata (lib/tcl-venue.test.mjs checks all of it).
+   110,000; sRGB, no metadata (lib/epl-venue.test.mjs checks all of it).
+   They moved here from public/tcl/venue/ with the page, 2026-12-15 (each tile is a link, and
+   Aniket wants the page's links at the page's address, 11 Dec); next.config.ts sends the old
+   addresses on.
 
    No imports, so node:test reads this file directly.
 
@@ -51,12 +54,12 @@ export type VenuePhoto = {
 };
 
 const L = (name: string) => ({
-  lg: { src: `/tcl/venue/${name}-lg.jpg`, w: 1440, h: 1080 },
-  sm: { src: `/tcl/venue/${name}-sm.jpg`, w: 800, h: 600 },
+  lg: { src: `/epl/venue/${name}-lg.jpg`, w: 1440, h: 1080 },
+  sm: { src: `/epl/venue/${name}-sm.jpg`, w: 800, h: 600 },
 });
 const P = (name: string) => ({
-  lg: { src: `/tcl/venue/${name}-lg.jpg`, w: 1080, h: 1440 },
-  sm: { src: `/tcl/venue/${name}-sm.jpg`, w: 600, h: 800 },
+  lg: { src: `/epl/venue/${name}-lg.jpg`, w: 1080, h: 1440 },
+  sm: { src: `/epl/venue/${name}-sm.jpg`, w: 600, h: 800 },
 });
 
 export const VENUE_PHOTOS: readonly VenuePhoto[] = [

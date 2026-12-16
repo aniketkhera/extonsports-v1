@@ -11,7 +11,7 @@ import { bookingOpensLabel } from "../../lib/opening";
 // that have one, and drops to the normal bottom-right corner, 24px up, on pages that don't
 // (e.g. /privacy, /terms).
 //
-// What is pinned there is marked data-fab-park: since 2026-12-11 that is the home page's TCL
+// What is pinned there is marked data-fab-park: since 2026-12-11 that is the home page's league
 // band (EptclBandDock.tsx), fixed to the foot of the screen at every width. Until that day it
 // was the mailing-list bar, found by id="waitlist"; the sign-up is now an ordinary section
 // that keeps the id for its #waitlist links, so the id must not move the bubble any more.

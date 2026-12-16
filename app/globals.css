@@ -49,7 +49,7 @@ html { scroll-behavior: smooth; }
 
    clip, where the browser has it (Chrome 90, Safari 16), since 2026-12-10: `hidden` made
    the wrapper a scroll container of its own, one that never scrolls, so position:sticky
-   inside it (then the home page's EPTCL band on phones, .eptcl-band-dock) never stuck. clip
+   inside it (then the home page's league band on phones, .eptcl-band-dock) never stuck. clip
    cuts the sideways overflow the same way without being a scroll container. flow-root keeps
    the block formatting context `hidden` used to give, so margins collapse exactly as before.
    Older browsers keep `hidden`. The band itself is fixed to the foot of the screen since
@@ -696,8 +696,8 @@ html { scroll-behavior: smooth; }
   .live-sub .live-dot { animation: none; }
 }
 
-/* ── The EPTCL crest's glow ───────────────────────────────────────
-   /eptcl, 2026-12-09 (Aniket: "make it glow, or add some animation to the crest"). An ember
+/* ── The league crest's glow ──────────────────────────────────────
+   /epl (/eptcl then), 2026-12-09 (Aniket: "make it glow, or add some animation to the crest"). An ember
    glow that breathes every 3.6 s with a 4 px float; the navy shadow under it keeps the crest
    lifted on the white theme too. Filter and transform only, so it stays on the compositor.
    A visitor who asks for less motion gets the glow held still. */
@@ -723,7 +723,7 @@ html { scroll-behavior: smooth; }
 }
 
 /* ── The "Free T-shirt" chip's flip ───────────────────────────────
-   /eptcl fee card, 2026-12-09 (Aniket: "rotate along the horizontal axis 'Free T-shirt' on
+   /epl fee card (/eptcl then), 2026-12-09 (Aniket: "rotate along the horizontal axis 'Free T-shirt' on
    the website"). A full turn about the horizontal axis, like a scoreboard card, then about
    3.5 s at rest; transform only. Still for visitors who ask for less motion. */
 @keyframes eptcl-tee-flip {
@@ -738,7 +738,7 @@ html { scroll-behavior: smooth; }
   .eptcl-tee-flip { animation: none; }
 }
 
-/* /eptcl's "9–11 matches guaranteed per team" chip (2026-12-09, Aniket: "glow this too on
+/* /epl's "9–11 matches guaranteed per team" chip (2026-12-09, Aniket: "glow this too on
    the website, or make it a differnt color"): both — a navy badge with ember type, as the
    home-page band and the TV slide, and an ember glow that breathes in time with the crest
    (3.6 s, .eptcl-crest). Literal colours, so it reads the same in both themes. Still for
@@ -767,7 +767,7 @@ html { scroll-behavior: smooth; }
    card and the TV slide (eptcl-slide.module.css .winter) draw the same tile. Every size is in
    em of the text it follows, so it scales with that text. Literal colours: it reads the same
    in both themes. Not animated.
-   .tcl-winter-tile: on its own line under LEAGUE 2027 in the /tcl hero heading, left-aligned
+   .tcl-winter-tile: on its own line under LEAGUE 2027 in the /epl hero heading, left-aligned
    with it, its caps about a third of that line's. The right padding is the left less the
    tracking after the last letter, so the word sits centred; the top padding is a little less
    than the bottom because Oswald's caps sit low in a line-height-1 box.
@@ -797,7 +797,7 @@ html { scroll-behavior: smooth; }
   vertical-align: 0.26em;
 }
 
-/* ── The home page's EPTCL band (EptclBand.tsx, 2026-12-09) ────────
+/* ── The home page's league band (EptclBand.tsx, 2026-12-09) ───────
    A soft light sweeps across the band every 7 s; "INTRODUCING" breathes with it. No arrows. Transform/opacity only. Still for prefers-reduced-motion. */
 .eptcl-band-sweep {
   background: linear-gradient(100deg, transparent 0%, rgba(248, 155, 114, 0.16) 45%, rgba(255, 255, 255, 0.18) 50%, rgba(248, 155, 114, 0.16) 55%, transparent 100%);
@@ -811,6 +811,9 @@ html { scroll-behavior: smooth; }
   100% { transform: translateX(450%); opacity: 0; }
 }
 .eptcl-band-kicker { animation: eptcl-band-kicker 7s ease-in-out infinite; }
+/* Wide tracking from sm up. On a phone "Introducing · Tennis Cricket" (since 2026-12-15) keeps
+   .text-mono's own, so it stays on one line from 360px. */
+@media (width >= 40rem) { .eptcl-band-kicker { letter-spacing: 0.32em; } }
 @keyframes eptcl-band-kicker {
   0%, 55%, 100% { opacity: 0.85; }
   75% { opacity: 1; text-shadow: 0 0 12px rgba(248, 155, 114, 0.7); }
@@ -840,8 +843,8 @@ html { scroll-behavior: smooth; }
    bottom padding of exactly the band's height (--eptcl-band-h, measured by
    EptclBandDock), so at the end of the page the footer's last line sits above the band's
    top edge, never behind it. Before that measurement runs (first paint, or no JS), a
-   fallback a little over the band's tallest in that range (measured 11 Dec: 81.75px below
-   sm, 67px from 375; 101.5px sm to md; up to 116px from 768 to about 885, where the facts
+   fallback a little over the band's tallest in that range (measured 15 Dec: 80.7px below
+   360px wide, 67px from there; 101.5px sm to md; up to 116px from 768 to about 885, where the facts
    line wraps, and 101.5 to 102.2px from 900; 67px on a short screen, below). When
    registration closes the band and the class go together, and the page has no bottom
    padding at all.

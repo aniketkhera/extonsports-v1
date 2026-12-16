@@ -1,4 +1,4 @@
-/* Small line graphics for the EPTCL page's feature strips (Aniket, 2026-12-09: "add small
+/* Small line graphics for the league page's feature strips (Aniket, 2026-12-09: "add small
    graphics with 100 feet lane, 18 feet height, etc.." and "with LIVE SCORES, REPLAYS, etc
    too"). One stroke weight, round ends, drawn in currentColor so each strip sets the colour
    (ember-ink: the deeper ember on the light theme). Decorative: the text beside each says

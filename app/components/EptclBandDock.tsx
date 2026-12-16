@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, type ReactNode } from "react";
 
-/* The EPTCL band's wrapper (EptclBand.tsx). Since 2026-12-11 the band is pinned to the
+/* The league band's wrapper (EptclBand.tsx). Since 2026-12-11 the band is pinned to the
    bottom of the screen at every width (globals.css, .eptcl-band-dock), and this is the
    fixed element. Three jobs:
 
@@ -14,7 +14,7 @@ import { useEffect, useRef, type ReactNode } from "react";
    - It publishes the band's real height as --eptcl-band-h on <html>. The home page's bottom
      reserve (.eptcl-band-room) and the bottom scroll-padding use it, so the footer's last
      line and anything scrolled into view stop above the band. Measured, not assumed: the
-     title wraps to two lines at 390 and three at 320, and further with larger text.
+     title wraps to two lines at 390, the small line over it too at 320, and more with larger text.
      Removed again if the band goes (registration closes, or a client-side navigation). */
 export default function EptclBandDock({ children }: { children: ReactNode }) {
   const ref = useRef<HTMLElement>(null);

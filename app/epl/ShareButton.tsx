@@ -1,6 +1,6 @@
 "use client";
 
-/* "Share the video" / "Share the flyer" on extonsports.com/tcl, 2026-12-10.
+/* "Share the video" / "Share the flyer" on extonsports.com/epl (/tcl until 2026-12-15), 2026-12-10.
    ──────────────────────────────────────────────────────────────────────────────────
    Aniket, 10 Dec: "with the download buttons for flyer and video, can we also add SHARE
    buttons on the website?" So teams can pass the league on, on WhatsApp or anywhere. One

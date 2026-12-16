@@ -26,7 +26,7 @@ export const metadata: Metadata = {
 export const revalidate = 3600
 
 export default function Home() {
-  // The EPTCL 2027 band, while registration is open (EptclBand.tsx). Since 2026-12-11 it is
+  // The 2027 cricket league's band, while registration is open (EptclBand.tsx). Since 2026-12-11 it is
   // pinned to the foot of the screen at every width, where the mailing-list bar used to be,
   // and .eptcl-band-room pads the page's foot by exactly its height (globals.css), so the
   // footer ends above it; below md it also gives the footer room at its foot for the booking

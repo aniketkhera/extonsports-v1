@@ -74,24 +74,44 @@ const nextConfig: NextConfig = {
       { source: '/5-pack', destination: '/court-packs', permanent: true },
       { source: '/5-pack/terms', destination: '/court-packs/terms', permanent: true },
 
-      // ── /eptcl → /tcl (2026-12-10) ─────────────────────────────────────────
-      // The 2027 cricket league's page moved (lib/eptcl.ts EPTCL_PATH). Aniket, 10 Dec:
-      // "name it Tennis Cricket League", "change the url to extonsports.com/tcl". The old
-      // address is printed on the flyers and under their QR codes (which encode
-      // https://www.extonsports.com/eptcl), said in the intro video and written in emails
-      // already sent, so it must keep working for good. Permanent (308): unlike /packs and
-      // /pay below, the target is this site's own page, so a browser that caches the 308
-      // still asks /tcl itself where to go if /tcl ever moves. Next keeps the query, and a
-      // browser keeps the fragment, so /eptcl#register lands on /tcl#register.
+      // ── /tcl and /eptcl → /epl (2026-12-15) ────────────────────────────────
+      // The 2027 cricket league's page (lib/eptcl.ts EPTCL_PATH): /eptcl on 9 Dec, /tcl from
+      // 10 Dec (Aniket: "change the url to extonsports.com/tcl"), /epl since 15 Dec (Aniket:
+      // "let's change this to EPL - exton premier league"). Both old addresses are printed on
+      // flyers and under their QR codes (which encode https://www.extonsports.com/eptcl and
+      // .../tcl), shown in the intro video and written in emails already sent, so they must
+      // keep working for good, and each goes STRAIGHT to /epl, one hop. (A browser that kept
+      // the 308 of 10 to 15 Dec still goes /eptcl -> /tcl -> /epl.) Permanent (308): unlike
+      // /packs and /pay below, the target is this site's own page, so a browser that caches
+      // the 308 still asks /epl itself where to go if /epl ever moves. Next keeps the query,
+      // and a browser keeps the fragment, so /tcl#register lands on /epl#register.
       //
-      // ⚠️ EXACTLY /eptcl, NEVER /eptcl/:path*. public/eptcl/ holds the crest, the QR codes,
-      // the Zelle QR the confirmation email shows, the draw images and the draw PDFs, all
-      // served at /eptcl/<file>; redirects run before the filesystem, so a wildcard here would
-      // send every one of them to a 404 under /tcl/. /eptcl/ needs no rule: Next's own
-      // trailing-slash 308 (/eptcl/ -> /eptcl) runs before this list. The QR's www address is
-      // one hop; a typed apex address is two (apex /eptcl -> apex /tcl -> www), like /packs.
-      // lib/tcl-redirect.test.mjs walks every one of these.
-      { source: '/eptcl', destination: '/tcl', permanent: true },
+      // ⚠️ EXACTLY /tcl AND /eptcl, NEVER /tcl/:path* OR /eptcl/:path*. public/eptcl/ still
+      // serves the crest, the QR codes, the stream picture and the Zelle QR that confirmation
+      // emails already sent show; redirects run before the filesystem, so a wildcard here
+      // would send every one of them to a 404 under /epl/. /tcl/ and /eptcl/ need no rule:
+      // Next's own trailing-slash 308 (/tcl/ -> /tcl) runs before this list. The QRs' www
+      // addresses are one hop; a typed apex address is two (apex /tcl -> apex /epl -> www),
+      // like /packs. lib/epl-redirect.test.mjs walks every one of these.
+      { source: '/tcl', destination: '/epl', permanent: true },
+      { source: '/eptcl', destination: '/epl', permanent: true },
+      // The files people have linked, downloaded or forwarded are in public/epl/ now, under
+      // the new name, so an old link gets the current file: one exact rule each, and one per
+      // folder for the draw pages and the venue photos, whose own names did not change (:file
+      // is a single segment). The share picture's address is what an app re-reads for an old
+      // link preview; the crest's was on the pages still open in browsers and on the TVs when
+      // the new one went up.
+      { source: '/tcl/flyer.pdf', destination: '/epl/flyer.pdf', permanent: true },
+      { source: '/tcl/flyer.png', destination: '/epl/flyer.png', permanent: true },
+      { source: '/tcl/video.mp4', destination: '/epl/video.mp4', permanent: true },
+      { source: '/tcl/video-poster.jpg', destination: '/epl/video-poster.jpg', permanent: true },
+      { source: '/tcl/venue/:file', destination: '/epl/venue/:file', permanent: true },
+      { source: '/eptcl/draws/:file', destination: '/epl/draws/:file', permanent: true },
+      { source: '/eptcl/eptcl-2027-draw.pdf', destination: '/epl/epl-2027-draw.pdf', permanent: true },
+      { source: '/eptcl/eptcl-2027-draws.pdf', destination: '/epl/epl-2027-draws.pdf', permanent: true },
+      { source: '/eptcl/eptcl-2027-draw.webp', destination: '/epl/epl-2027-draw.webp', permanent: true },
+      { source: '/eptcl/tcl-2027-share.jpg', destination: '/epl/epl-2027-share.jpg', permanent: true },
+      { source: '/eptcl/eptcl-logo.svg', destination: '/eptcl/epl-logo.svg', permanent: true },
 
       // ── /packs → /court-packs (2026-10-26) ─────────────────────────────────
       // The short address printed under the court-packs flyer's QR. Aniket, 2026-10-26: the

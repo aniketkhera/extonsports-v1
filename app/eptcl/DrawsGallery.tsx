@@ -2,24 +2,25 @@
 
 import { useRef, useState } from "react";
 
-/* The EPTCL 2027 draws, as tabs (Aniket, 2026-12-09: "add the draws page to the
-   extonsports.com/eptcl page too"). Each tab is one page of the draws booklet
-   (public/eptcl/draws/p1..p7.webp, generated from the schedule spreadsheet with the 15-minute
-   warm-up break), plus the one-page poster. Tap a page to open it full size; both PDFs are
-   linked underneath.
+/* The league's 2027 draws, as tabs (Aniket, 2026-12-09: "add the draws page to the
+   extonsports.com/eptcl page too"; the page is /epl now). Each tab is one page of the draws
+   booklet (public/epl/draws/p1..p7.webp, generated from the schedule spreadsheet with the
+   15-minute warm-up break), plus the one-page poster. Tap a page to open it full size; both
+   PDFs are linked underneath. All of them moved from public/eptcl/ with the page on
+   2026-12-15; their old addresses redirect to them (next.config.ts).
 
    A proper tab list: arrow keys, Home and End move between tabs, and only the selected
    panel is in the page, so only its image is fetched. */
 
 const PAGES = [
-  { id: "overview", label: "Overview", src: "/eptcl/draws/p1.webp", w: 2112, h: 1632, alt: "Overview: the four groups, where each finishing place goes, the road to each final and the 10-weekend season." },
-  { id: "a", label: "Group A", src: "/eptcl/draws/p2.webp", w: 2112, h: 1632, alt: "Group A: who plays whom in both legs, match days and every seed's 8 fixtures, with match numbers, dates and times." },
-  { id: "b", label: "Group B", src: "/eptcl/draws/p3.webp", w: 2112, h: 1632, alt: "Group B: who plays whom in both legs, match days and every seed's 8 fixtures, with match numbers, dates and times." },
-  { id: "c", label: "Group C", src: "/eptcl/draws/p4.webp", w: 2112, h: 1632, alt: "Group C: who plays whom in both legs, match days and every seed's 8 fixtures, with match numbers, dates and times." },
-  { id: "d", label: "Group D", src: "/eptcl/draws/p5.webp", w: 2112, h: 1632, alt: "Group D: who plays whom in both legs, match days and every seed's 8 fixtures, with match numbers, dates and times." },
-  { id: "cup", label: "Cup", src: "/eptcl/draws/p6.webp", w: 2112, h: 1632, alt: "Cup, bracket 1: quarter-finals on March 6 and 7, semi-finals on March 14, Grand Final and awards on Sunday March 21 at 2:00 PM." },
-  { id: "plate-bowl", label: "Plate & Bowl", src: "/eptcl/draws/p7.webp", w: 2112, h: 1632, alt: "Plate, bracket 2, and Bowl, bracket 3: quarter-finals and semi-finals through to both finals on Saturday March 20." },
-  { id: "poster", label: "Poster", src: "/eptcl/eptcl-2027-draw.webp", w: 2400, h: 1553, alt: "The whole draw on one poster: groups, the Cup, Plate and Bowl brackets, and the season at a glance." },
+  { id: "overview", label: "Overview", src: "/epl/draws/p1.webp", w: 2112, h: 1632, alt: "Overview: the four groups, where each finishing place goes, the road to each final and the 10-weekend season." },
+  { id: "a", label: "Group A", src: "/epl/draws/p2.webp", w: 2112, h: 1632, alt: "Group A: who plays whom in both legs, match days and every seed's 8 fixtures, with match numbers, dates and times." },
+  { id: "b", label: "Group B", src: "/epl/draws/p3.webp", w: 2112, h: 1632, alt: "Group B: who plays whom in both legs, match days and every seed's 8 fixtures, with match numbers, dates and times." },
+  { id: "c", label: "Group C", src: "/epl/draws/p4.webp", w: 2112, h: 1632, alt: "Group C: who plays whom in both legs, match days and every seed's 8 fixtures, with match numbers, dates and times." },
+  { id: "d", label: "Group D", src: "/epl/draws/p5.webp", w: 2112, h: 1632, alt: "Group D: who plays whom in both legs, match days and every seed's 8 fixtures, with match numbers, dates and times." },
+  { id: "cup", label: "Cup", src: "/epl/draws/p6.webp", w: 2112, h: 1632, alt: "Cup, bracket 1: quarter-finals on March 6 and 7, semi-finals on March 14, Grand Final and awards on Sunday March 21 at 2:00 PM." },
+  { id: "plate-bowl", label: "Plate & Bowl", src: "/epl/draws/p7.webp", w: 2112, h: 1632, alt: "Plate, bracket 2, and Bowl, bracket 3: quarter-finals and semi-finals through to both finals on Saturday March 20." },
+  { id: "poster", label: "Poster", src: "/epl/epl-2027-draw.webp", w: 2400, h: 1553, alt: "The whole draw on one poster: groups, the Cup, Plate and Bowl brackets, and the season at a glance." },
 ] as const;
 
 export default function DrawsGallery() {
@@ -37,7 +38,7 @@ export default function DrawsGallery() {
     <div className="mt-6">
       <div
         role="tablist"
-        aria-label="Tennis Cricket League 2027 draws"
+        aria-label="Exton Premier League 2027 draws"
         className="flex gap-1.5 overflow-x-auto pb-2 -mx-1 px-1"
         onKeyDown={(e) => {
           if (e.key === "ArrowRight") { e.preventDefault(); go(active + 1); }
@@ -92,10 +93,10 @@ export default function DrawsGallery() {
       </div>
 
       <div className="flex flex-wrap gap-x-6 gap-y-2 mt-4 text-[0.92rem]">
-        <a href="/eptcl/eptcl-2027-draws.pdf" target="_blank" rel="noreferrer" className="text-[var(--ember-ink)] underline">
+        <a href="/epl/epl-2027-draws.pdf" target="_blank" rel="noreferrer" className="text-[var(--ember-ink)] underline">
           Download all the draws (PDF, 7 pages, Letter)
         </a>
-        <a href="/eptcl/eptcl-2027-draw.pdf" target="_blank" rel="noreferrer" className="text-white/70 underline hover:text-[var(--ember-ink)]">
+        <a href="/epl/epl-2027-draw.pdf" target="_blank" rel="noreferrer" className="text-white/70 underline hover:text-[var(--ember-ink)]">
           The poster (PDF, 17 × 11 in)
         </a>
       </div>

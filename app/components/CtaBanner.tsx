@@ -7,7 +7,7 @@ import { useEffect, useRef, useState } from "react";
    AN ORDINARY SECTION SINCE 2026-12-11 (Aniket: "unpin the bottom band with "Join our
    mailing list". Move that to an approprioate section on the main page."). Until then it
    was a bar fixed to the foot of every home-page screen (z-40), whose heading folded away
-   on phones while scrolling up; the TCL band (EptclBand.tsx) took that place. Now it is the
+   on phones while scrolling up; the league's band (EptclBand.tsx) took that place. Now it is the
    last section of <main> (app/page.tsx), after About and right above the footer, where a
    reader who has reached the end of the page looks for a sign-up. Nothing in it is fixed,
    sticky or scroll-driven any more, so the scroll-direction hook and the collapsing copy

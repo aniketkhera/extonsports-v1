@@ -5,7 +5,7 @@ import type { CSSProperties, KeyboardEvent, MouseEvent, TouchEvent } from "react
 import css from "./venue.module.css";
 import { VENUE_PHOTOS, gridLine } from "./venue-photos";
 
-/* "The venue" on extonsports.com/tcl, 2026-12-11: the eight photos as a mosaic, each opening
+/* "The venue" on extonsports.com/epl, 2026-12-11: the eight photos as a mosaic, each opening
    larger in a lightbox. The photos, their alt text and where each sits in the mosaic are
    venue-photos.ts's; the layout is venue.module.css's.
 

@@ -9,11 +9,11 @@ import { TEAM_MAX, cleanTeamName, eptclPayUrl } from "@/lib/eptcl";
    no team: "also add a mandatory field for team name").
 
    The card link is only live once the name passes the sign-up's own rules (lib/eptcl.ts
-   cleanTeamName); it then opens the pay page with "EPTCL 2027 · <team>" in "What it's for".
+   cleanTeamName); it then opens the pay page with "EPL 2027 · <team>" in "What it's for".
    Until then the button is dimmed, and pressing it says what is missing and puts the cursor
    in the field. The Zelle memo line names the team as it is typed.
 
-   This governs the path from /eptcl. The pay page itself (orangish-app /pay/exton-sports)
+   This governs the path from /epl. The pay page itself (orangish-app /pay/exton-sports)
    is shared by every kind of Exton payment and keeps "What it's for" optional. */
 
 const INPUT =
