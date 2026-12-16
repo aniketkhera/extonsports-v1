@@ -31,16 +31,23 @@ export const TVS = {
 }
 
 /** The evening: a private hire on cricket lane 2 is the last thing, to 10 PM. record.mjs and
- *  check.mjs change it while a page is up. */
-export const evening = () => ({ endsAt: at(22), digits: '1234567', lights: true, closing: true, unbooked: false })
+ *  check.mjs change it while a page is up. Two ways for it to go wrong, by TV: `off`, a screen
+ *  whose closing screen is switched off on the platform, as a newly made key's is; `refused`, one
+ *  the platform keeps the digits from because it could not write down that it was shown them. */
+export const evening = () => ({ endsAt: at(22), digits: '1234567', lights: true, closing: true, unbooked: false, off: [], refused: [] })
 
 export function closingAnswer(tv, now, e) {
-  const start = e.endsAt - tv.leadMin * MIN
+  const among = (ids) => ids.some((id) => TVS[id] === tv)
+  const from = (t) => e.endsAt - t.leadMin * MIN
+  const start = from(tv)
   const until = e.endsAt + 15 * MIN
   const none = { v: 1, now: iso(now), nextPollMs: 60_000, closing: null }
-  if (!e.closing || tv.mode === 'off' || now < e.endsAt - 20 * MIN || now >= until) return none
+  if (!e.closing || among(e.off) || now < e.endsAt - 20 * MIN || now >= until) return none
   const live = !!e.digits && now >= e.endsAt - 12 * MIN
-  const here = live && tv.mode === 'code' && now >= start
+  const here = live && tv.mode === 'code' && now >= start && !among(e.refused)
+  // As the platform counts it: another TV has been given the digits, or will be on by this one's start.
+  const elsewhere = live && Object.entries(TVS).some(([id, t]) => t.mode === 'code' && !e.off.includes(id)
+    && (now >= start ? t !== tv && from(t) <= now && !e.refused.includes(id) : from(t) <= start))
   return {
     ...none,
     nextPollMs: now >= start - 5 * MIN ? 15_000 : 60_000,
@@ -49,7 +56,7 @@ export function closingAnswer(tv, now, e) {
       lightsOffAt: e.lights ? iso(until) : null,
       // Codes end on whole hours: up to the hour after the end + 45 minutes.
       code: here ? { digits: e.digits, until: iso(Math.ceil((e.endsAt + 45 * MIN) / (60 * MIN)) * 60 * MIN) } : null,
-      codeWhere: here ? 'here' : live ? 'other_screen' : 'none',
+      codeWhere: here ? 'here' : elsewhere ? 'other_screen' : 'none',
       tz: 'America/New_York', phone: '(484) 252-2523',
     },
   }

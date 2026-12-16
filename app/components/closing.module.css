@@ -160,6 +160,10 @@
   line-height: 1.08;
   margin: auto 0;
 }
+/* More than one TV to name: "BADMINTON AND" is the longest line, on up to four of them. */
+.several {
+  font-size: calc(124 * var(--px));
+}
 .place {
   font-size: calc(55 * var(--px));
   font-weight: 700;
@@ -358,6 +362,15 @@
   line-height: 1.1;
   text-transform: none;
   color: #ffffff;
+}
+/* The names of several TVs take two lines, and the four steps under them need the height. */
+.stripSeveral {
+  font-size: calc(43 * var(--px));
+  line-height: 1.06;
+}
+.stripSeveral small {
+  margin-top: calc(1 * var(--px));
+  font-size: calc(33 * var(--px));
 }
 .steps {
   display: grid;

@@ -27,6 +27,7 @@ registerHooks({
 });
 
 const C = await import("./closing-pure.ts");
+const { TV_SCREENS } = await import("./tv-screens.ts");
 const { relaySlots } = await import("../../lib/court-slots-relay.ts");
 const stub = await import("../../scripts/closing-demo/stub.mjs");
 
@@ -44,7 +45,9 @@ const taken = (body, extra = {}) => {
   assert.ok(answer, "the answer does not parse");
   return { answer, sent: mark(0), got: mark(0), missed: false, ...extra };
 };
-const faceAt = (body, ms = 0, extra) => C.closingFace(taken(body, extra), mark(ms));
+const faceAt = (body, ms = 0, extra) => C.closingFace(taken(body, extra), mark(ms), "reception");
+/** The same on another TV, which matters only to what it says about where the code is. */
+const faceOn = (tv, body, ms = 0) => C.closingFace(taken(body), mark(ms), tv);
 const withClosing = (name, change) => ({ ...FX[name], closing: { ...FX[name].closing, ...change } });
 
 /* ── The contract ──────────────────────────────────────────────────────────── */
@@ -57,13 +60,13 @@ test("every answer in the shared fixture is read", () => {
 test("nothing soon, and an armed screen, draw nothing", () => {
   assert.equal(faceAt(FX.nothing_soon), null);
   assert.equal(faceAt(FX.reception_armed), null);
-  assert.equal(faceAt(FX.court_tv_before_the_end), null); // its extend codes are up until the end
+  assert.equal(faceOn("cricket", FX.court_tv_before_the_end), null); // it starts at the end
 });
 
 test("reception before the end: the time, and the digits in two groups", () => {
   assert.deepEqual(faceAt(FX.reception_before), {
     after: false, endsAt: "10:00 PM", lightsOffAt: "10:15 PM",
-    code: { groups: ["123", "4567"], until: "11:00 PM" }, onReception: false, phone: "(484) 252-2523",
+    code: { groups: ["123", "4567"], until: "11:00 PM" }, onTvs: null, phone: "(484) 252-2523",
   });
 });
 
@@ -76,12 +79,38 @@ test("after the end, on reception and on a court TV", () => {
 });
 
 test("a TV without digits says where the code is, and has none to draw", () => {
-  const message = faceAt(FX.message_screen);
+  const message = faceOn("vestibule", FX.message_screen);
   assert.equal(message.code, null);
-  assert.equal(message.onReception, true);
+  assert.deepEqual(message.onTvs, ["On the", "reception", "TV"]);
   const none = faceAt(FX.no_code_tonight);
   assert.equal(none.code, null);
-  assert.equal(none.onReception, false);
+  assert.equal(none.onTvs, null);
+});
+
+/* "other_screen" says that another TV has the code, not which. Once the booking has ended the
+   badminton and cricket TVs alone are enough for that, so "on the reception TV" could send the
+   last people out to a TV with no code (review, 16 Dec). */
+test("after the end the words name all three TVs that may have the code, not reception alone", () => {
+  const after = { ...FX.message_screen, now: FX.reception_after.now };
+  for (const tv of ["vestibule", "outside"]) {
+    assert.equal(faceOn(tv, after).onTvs.join(" "), "On the reception, badminton and cricket TVs", tv);
+    // The same answer, drawn across the end on the TV's own clock.
+    const last = { ...FX.message_screen, now: new Date(at(21, 59, 50)).toISOString() };
+    assert.equal(faceOn(tv, last, 9_000).onTvs.join(" "), "On the reception TV", tv);
+    assert.equal(faceOn(tv, last, 10_000).onTvs.join(" "), "On the reception, badminton and cricket TVs", tv);
+  }
+});
+
+test("a TV never sends people to itself", () => {
+  // Reception, badminton or cricket with no digits of its own: its showing could not be recorded.
+  const after = { ...FX.message_screen, now: FX.reception_after.now };
+  assert.equal(faceOn("reception", after).onTvs.join(" "), "On the badminton and cricket TVs");
+  assert.equal(faceOn("badminton", after).onTvs.join(" "), "On the reception and cricket TVs");
+  assert.equal(faceOn("cricket", after).onTvs.join(" "), "On the reception and badminton TVs");
+  // Before the end too, should a court TV ever be set to start early.
+  for (const { id } of TV_SCREENS) {
+    for (const body of [FX.message_screen, after]) assert.ok(!faceOn(id, body).onTvs.join(" ").includes(id), id);
+  }
 });
 
 test("no automatic lights: no line about them", () => {
@@ -104,12 +133,23 @@ test("anything that is not the contract is not an answer", () => {
     withClosing("reception_before", { code: { digits: "", until: FX.reception_before.closing.code.until } }),
     withClosing("reception_before", { code: { digits: "1234567", until: null } }),
     withClosing("reception_before", { tz: "Exton" }),
-    withClosing("reception_before", { phone: "<b>call</b>" }),
   ];
   bad.forEach((b, i) => assert.equal(C.parseClosing(b), null, `bad answer ${i}`));
   // A key nobody here knows is ignored.
   assert.ok(C.parseClosing({ ...withClosing("reception_before", { more: 1 }), more: 1 }));
-  assert.ok(C.parseClosing(withClosing("reception_before", { phone: null })));
+});
+
+/* The phone is typed by hand in the club's settings. It is one line of the page; the digits and
+   the rest of the answer do not go with it (review, 16 Dec: an "ext 2" in that box kept every TV
+   dark all evening). */
+test("a phone number this page cannot draw costs the phone line, and nothing else", () => {
+  const good = faceAt(FX.reception_before);
+  assert.equal(good.phone, "(484) 252-2523");
+  for (const phone of ["(484) 252-2523 ext 2", "484-252-2523 or 2524, ask for Sam", "<b>call</b>", "", "12", 4842522523, undefined, null, {}]) {
+    const body = withClosing("reception_before", { phone });
+    assert.ok(C.parseClosing(body), `${JSON.stringify(phone)} threw the answer away`);
+    assert.deepEqual(faceAt(body), { ...good, phone: null }, JSON.stringify(phone));
+  }
 });
 
 /* ── The clock ─────────────────────────────────────────────────────────────── */
@@ -129,14 +169,14 @@ test("the page turns from before to after at the end, and comes down at `until`,
 
 test("an answer older than 90 s is not shown, by either of the TV's clocks", () => {
   const t = taken(FX.reception_before);
-  assert.ok(C.closingFace(t, mark(90_000)));
-  assert.equal(C.closingFace(t, mark(90_001)), null);
+  assert.ok(C.closingFace(t, mark(90_000), "reception"));
+  assert.equal(C.closingFace(t, mark(90_001), "reception"), null);
   // The set slept: its steady clock stood still, its date did not.
-  assert.equal(C.closingFace(t, { perf: 10, wall: mark(0).wall + 3_600_000 }), null);
+  assert.equal(C.closingFace(t, { perf: 10, wall: mark(0).wall + 3_600_000 }, "reception"), null);
   // Its date was put back an hour: the steady clock still counts.
-  assert.equal(C.closingFace(t, { perf: 90_001, wall: mark(0).wall - 3_600_000 }), null);
+  assert.equal(C.closingFace(t, { perf: 90_001, wall: mark(0).wall - 3_600_000 }, "reception"), null);
   // Age is counted from the asking, so a slow answer is not fresher than it is.
-  assert.equal(C.closingFace({ ...t, sent: mark(-8_000) }, mark(82_001)), null);
+  assert.equal(C.closingFace({ ...t, sent: mark(-8_000) }, mark(82_001), "reception"), null);
 });
 
 test("the digits go when their own time is up, even if the page has not", () => {
@@ -147,16 +187,16 @@ test("the digits go when their own time is up, even if the page has not", () => 
 
 test("at `from`: wait for the answer that may carry the digits, unless that poll fails", () => {
   const t = taken(FX.reception_armed); // 9:54:00, 60 s before `from`; says the code is on another screen
-  assert.equal(C.closingFace(t, mark(59_999)), null);
-  assert.equal(C.closingFace(t, mark(60_500)), null);
+  assert.equal(C.closingFace(t, mark(59_999), "reception"), null);
+  assert.equal(C.closingFace(t, mark(60_500), "reception"), null);
   const missed = C.afterPoll(t, 0, null, mark(60_000), mark(61_000)).taken;
-  const f = C.closingFace(missed, mark(61_000));
+  const f = C.closingFace(missed, mark(61_000), "reception");
   assert.equal(f.code, null);
-  assert.equal(f.onReception, false, "this may BE the reception TV");
+  assert.equal(f.onTvs, null, "nobody has said yet where the code is");
   // One that failed before `from` changes nothing: still the poll at `from`, still the wait for it.
   const before = C.afterPoll(t, 0, null, mark(50_000), mark(51_000));
   assert.equal(before.waitMs, 9_000);
-  assert.equal(C.closingFace(before.taken, mark(60_500)), null);
+  assert.equal(C.closingFace(before.taken, mark(60_500), "reception"), null);
 });
 
 /* ── The polls ─────────────────────────────────────────────────────────────── */
@@ -183,7 +223,7 @@ test("a refusal takes it down at once; a failed poll leaves it to age", () => {
   }
   // Withdrawn (a late booking, an extension, a cancellation): the next answer is the whole truth.
   const gone = C.afterPoll(t, 200, C.parseClosing(FX.nothing_soon), mark(1), mark(2)).taken;
-  assert.equal(C.closingFace(gone, mark(3)), null);
+  assert.equal(C.closingFace(gone, mark(3), "reception"), null);
 });
 
 test("times are the club's, on a TV in any zone, past midnight too", () => {
@@ -248,7 +288,7 @@ test("only a paired TV asks, straight from the platform, with its key in the hea
 
 test("it is laid over every TV, between the bands, and puts the rest away", () => {
   const tv = read("app/components/TvScreen.tsx");
-  const order = ["<ClosingProvider>", "<InterludeProvider>", "{RENDER[tv.shows](tv)}", "<InterludeSlide ", "<ClosingScreen />", "</ClosingProvider>"].map((x) => tv.indexOf(x));
+  const order = ["<ClosingProvider tv={tv.id}>", "<InterludeProvider>", "{RENDER[tv.shows](tv)}", "<InterludeSlide ", "<ClosingScreen />", "</ClosingProvider>"].map((x) => tv.indexOf(x));
   assert.ok(order.every((i, n) => i > 0 && (n === 0 || i > order[n - 1])), `out of order in TvScreen.tsx: ${order}`);
   const src = read("app/components/ClosingScreen.tsx");
   assert.ok(src.includes("<BetweenBands>") && !/<(ScreenHeader|BookingBand)[\s/>]/.test(src));
@@ -256,6 +296,15 @@ test("it is laid over every TV, between the bands, and puts the rest away", () =
   assert.match(read("app/components/Interlude.tsx"), /held \|\| closing \? /);
   assert.match(read("app/reception/SportBoard.tsx"), /&& !closing \? asked : NORMAL_VIEW/);
   assert.match(read("app/reception/ReceptionBoard.tsx"), /\(!closing && k && presence\?\.sports\[k\]\) \|\| NORMAL_VIEW/);
+});
+
+/* A partner's session (Philadelphia Badminton, the cricket academy) is often the last thing, and
+   its people have no booking email (review, 16 Dec). */
+test("no code tonight: both pages also give the number to call, when there is one", () => {
+  const src = read("app/components/ClosingScreen.tsx");
+  const pages = [...src.matchAll(/In your(?:<br \/>| )booking(?:<br \/>| )email/g)].map((m) => src.slice(m.index, m.index + 220));
+  assert.equal(pages.length, 2);
+  for (const p of pages) assert.match(p, /\{f\.phone && <(\w+)[^>]*>No email\? Call \{f\.phone\}<\/\1>\}/);
 });
 
 test("the two pages turn by opacity alone, with no var() in a keyframe", () => {
@@ -288,4 +337,14 @@ test("the demo's stand-in for the platform gives the contract's own answers", ()
   give("vestibule", "message_screen");
   give("reception", "no_code_tonight", { digits: null });
   give("reception", "no_automatic_lights", { lights: false });
+});
+
+test("the demo's bad evenings: reception switched off, and reception refused the digits", () => {
+  const before = Date.parse(FX.message_screen.now), after = Date.parse(FX.reception_after.now);
+  const on = (tv, t, change) => stub.closingAnswer(stub.TVS[tv], t, { ...stub.evening(), ...change }).closing;
+  assert.equal(on("reception", after, { off: ["reception"] }), null);
+  assert.equal(on("vestibule", before, { off: ["reception"] }).codeWhere, "none");
+  assert.equal(on("vestibule", after, { off: ["reception"] }).codeWhere, "other_screen");
+  for (const tv of ["reception", "vestibule"]) assert.equal(on(tv, before, { refused: ["reception"] }).codeWhere, "none", tv);
+  assert.deepEqual([on("reception", after, { refused: ["reception"] })].map((c) => [c.code, c.codeWhere]), [[null, "other_screen"]]);
 });

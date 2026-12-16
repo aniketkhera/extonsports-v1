@@ -36,6 +36,10 @@ const STILLS = {
   'vestibule-before-1': ['vestibule', at(21, 55, 6), 1],
   'vestibule-before-2': ['vestibule', at(21, 55, 16), 2],
   'exit-door-after-1': ['outside', at(22, 1, 6), 1],
+  'exit-door-after-2': ['outside', at(22, 1, 16), 2],
+  // Reception, kept from the digits: it sends people to the other two TVs.
+  'reception-no-digits-1': ['reception', at(22, 1, 6), 1, { refused: ['reception'] }],
+  'reception-no-digits-2': ['reception', at(22, 1, 16), 2, { refused: ['reception'] }],
   'no-code-tonight-1': ['reception', at(21, 56), 1, { digits: null }],
   'no-code-tonight-2': ['reception', at(21, 56), 2, { digits: null }],
   'no-automatic-lights-1': ['reception', at(22, 1, 6), 1, { lights: false }],

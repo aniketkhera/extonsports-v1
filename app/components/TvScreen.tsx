@@ -124,7 +124,7 @@ export default function TvScreen({ id }: { id: TvId }) {
       {/* 2026-12-15: around the last booking of the day every TV asks the last ones out to lock
           up, with the lockbox code where the platform allows it (ClosingScreen.tsx). The provider
           asks, with the TV's board key only; the screen is laid over the content below. */}
-      <ClosingProvider>
+      <ClosingProvider tv={tv.id}>
       <InterludeProvider>
       <PresenceProvider page={presence}>
       <SilkFullscreen />

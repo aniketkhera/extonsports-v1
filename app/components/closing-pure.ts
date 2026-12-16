@@ -1,4 +1,5 @@
 import { instantMs } from "./presence-pure";
+import type { TvId } from "./tv-screens";
 
 /* THE CLOSING SCREEN, THE PURE HALF (2026-12-15).
    ──────────────────────────────────────────────────────────────────────────
@@ -11,10 +12,15 @@ import { instantMs } from "./presence-pure";
    THE PLATFORM DECIDES, THIS SITE DRAWS. app.orangish.io works out which booking is the last
    one, makes a code for the evening and answers GET /api/public/closing-screen to a TV's own
    board key (orangish-app docs/lockbox-codes.md). When a TV starts (5 minutes before the end;
-   the badminton and cricket TVs only AT the end, because their codes to extend a booking are
-   up until then) and whether it may show the digits at all are that screen's own settings
-   there. closing-screen.fixture.json is the contract; both repos keep the same copy and test
-   against it.
+   the badminton and cricket TVs only AT the end, so as not to cover their codes to extend a
+   booking) and whether it may show the digits at all are that screen's own settings there.
+   closing-screen.fixture.json is the contract; both repos keep the same copy and test against
+   it.
+
+   ⚠️ THE EXTEND CODES DO NOT STOP AT THE END. For 10 minutes after it the court TV's board says
+   "YOUR TIME IS UP. Scan now to keep playing" (extend-feed.ts closesAt), and they can still be
+   paid for. After the last booking of the day this screen covers them: found in review on
+   16 Dec, and Aniket's to decide before it is switched on.
 
    ⛔ THE DIGITS OPEN THE BUILDING. So, here:
      · an answer older than MAX_AGE_MS is not shown, digits included. Every other feed on
@@ -66,10 +72,12 @@ function parseOne(v: unknown): Closing | null {
   }
   // Digits and "here" come together or not at all.
   if ((code !== null) !== (where === "here")) return null;
-  if (v.phone !== null && (typeof v.phone !== "string" || !/^[0-9+() .-]{7,24}$/.test(v.phone))) return null;
+  /* Typed by hand in the club's settings: "(484) 252-2523 ext 2" costs the line with the number
+     on it, never the rest of the answer. */
+  const phone = typeof v.phone === "string" && /^[0-9+() .-]{7,24}$/.test(v.phone) ? v.phone : null;
   if (typeof v.tz !== "string") return null;
   try { new Intl.DateTimeFormat("en-US", { timeZone: v.tz }); } catch { return null; }
-  return { endsAtMs, fromMs, untilMs, lightsOffAtMs, code, codeWhere: where, tz: v.tz, phone: v.phone };
+  return { endsAtMs, fromMs, untilMs, lightsOffAtMs, code, codeWhere: where, tz: v.tz, phone };
 }
 
 /** The platform's answer, checked field by field; null for anything that is not the contract.
@@ -142,8 +150,9 @@ export type ClosingFace = {
   lightsOffAt: string | null;
   /** The digits as they are drawn, in two groups, and the hour the code stops working. */
   code: { groups: [string, string]; until: string } | null;
-  /** Without digits: is the code on the reception TV, or only in the booking email? */
-  onReception: boolean;
+  /** Without digits: the TVs to read them on, "On the reception TV" a line at a time; null when
+   *  the code is only in the booking email. */
+  onTvs: string[] | null;
   phone: string | null;
 };
 
@@ -159,8 +168,24 @@ export function groups(digits: string): [string, string] {
   return [digits.slice(0, cut), digits.slice(cut)];
 }
 
-/** What to draw now, or null: nothing, the TV's own screen. */
-export function closingFace(t: Taken | null, at: Mark): ClosingFace | null {
+/** The TVs Aniket chose to show the digits (15 Dec): reception from before the end, the two at the
+ *  courts and lanes from the end. The platform holds the setting; this is only for the words. */
+const CODE_TVS: readonly TvId[] = ["reception", "badminton", "cricket"];
+
+/** "other_screen", in words, on this TV. The answer says that another TV has the code, not which,
+ *  so these name every one it can be, and never the TV they are read on: before the end that is
+ *  reception alone; after it, any of the three may be the only one (reception's key was made
+ *  again, say, and its new row starts switched off). */
+function onTvs(tv: TvId, after: boolean): string[] {
+  const all = CODE_TVS.filter((x) => x !== tv);
+  const at = after || tv === "reception" ? all : all.slice(0, 1);
+  const last = at.length - 1;
+  if (last === 0) return ["On the", at[0], "TV"];
+  return ["On the", ...at.map((x, i) => (i === last ? `${x} TVs` : i === last - 1 ? `${x} and` : `${x},`))];
+}
+
+/** What to draw now on this TV, or null: nothing, the TV's own screen. */
+export function closingFace(t: Taken | null, at: Mark, tv: TvId): ClosingFace | null {
   const c = t?.answer.closing;
   if (!t || !c || since(t.sent, at) > MAX_AGE_MS) return null;
   const now = clockOf(t, at);
@@ -172,12 +197,13 @@ export function closingFace(t: Taken | null, at: Mark): ClosingFace | null {
   const early = t.answer.nowMs < c.fromMs;
   if (early && !t.missed) return null;
   const code = !early && c.code && now < c.code.untilMs ? c.code : null;
+  const after = now >= c.endsAtMs;
   return {
-    after: now >= c.endsAtMs,
+    after,
     endsAt: clubTime(c.endsAtMs, c.tz),
     lightsOffAt: c.lightsOffAtMs === null ? null : clubTime(c.lightsOffAtMs, c.tz),
     code: code && { groups: groups(code.digits), until: clubTime(code.untilMs, c.tz) },
-    onReception: !early && c.codeWhere === "other_screen",
+    onTvs: !early && c.codeWhere === "other_screen" ? onTvs(tv, after) : null,
     phone: c.phone,
   };
 }

@@ -1,6 +1,6 @@
 // Does the closing screen keep its rules in a real browser? (2026-12-15) The pure half is held by
 // app/components/closing-pure.test.mjs; this is the rest, on the pages themselves: who asks, what is
-// covered, what is left behind. Takes about six minutes.
+// covered, what is left behind. Takes about nine minutes.
 //
 //   node scripts/closing-demo/check.mjs [--base http://localhost:3141]
 import { at, evening } from './stub.mjs'
@@ -22,12 +22,48 @@ const tv = (o) => openTv(browser, { base, ...o })
 const gone = (t, ms) => t.page.locator('[data-closing]').waitFor({ state: 'detached', timeout: ms }).then(() => true, () => false)
 const up = (t, ms) => t.page.locator('[data-closing]').waitFor({ timeout: ms }).then(() => true, () => false)
 
+/** Every word of both pages is 20 CSS px or more, inside its own column, and on top of no other.
+ *  (3 px at the sides: the headline and the strip's digits hang 2.7 and 1.9 px over the edge on
+ *  purpose, so that their letters, not their boxes, line up with what is around them.) */
+async function fits(what, t) {
+  const bad = await t.page.evaluate(() => {
+    const out = []
+    for (const page of document.querySelectorAll('[data-closing] section')) {
+      const words = []
+      const walk = document.createTreeWalker(page, NodeFilter.SHOW_TEXT)
+      for (let n; (n = walk.nextNode());) {
+        if (!n.textContent.trim()) continue
+        const r = document.createRange()
+        r.selectNodeContents(n)
+        const column = [...page.children].find((c) => c.contains(n)).getBoundingClientRect()
+        const size = parseFloat(getComputedStyle(n.parentElement).fontSize)
+        for (const b of r.getClientRects()) {
+          // The letters themselves: a line's box is taller than the capitals drawn in it.
+          const w = { text: n.textContent, l: b.left, r: b.right, t: (b.top + b.bottom) / 2 - size * 0.42, b: (b.top + b.bottom) / 2 + size * 0.42 }
+          if (size < 20) out.push(`small: ${w.text}`)
+          if (w.l < column.left - 3 || w.r > column.right + 3 || w.t < column.top - 1 || w.b > column.bottom + 1) out.push(`outside: ${w.text}`)
+          for (const o of words) if (w.l < o.r - 1 && o.l < w.r - 1 && w.t < o.b - 1 && o.t < w.b - 1) out.push(`over each other: ${o.text} / ${w.text}`)
+          words.push(w)
+        }
+      }
+    }
+    return out
+  })
+  ok(`${what}: every word fits`, !bad.length, bad.join(' | '))
+}
+
 // ── Nobody but a paired TV ──────────────────────────────────────────────────
 for (const id of ['reception', 'vestibule', 'outside', 'badminton', 'cricket']) {
   const t = await tv({ tv: id, start: at(22, 1), keyed: false })
   await t.page.waitForTimeout(3_000)
-  const pictures = await t.page.evaluate(() => performance.getEntriesByType('resource').filter((r) => r.name.includes('/closing/')).length)
-  ok(`/${id} without a key: no request, no picture, no closing screen`, !t.log.length && !pictures && !(await closing(t)), JSON.stringify(t.log))
+  ok(`/${id} without a key: no request, no picture, no closing screen`, !t.log.length && !t.pictures.length && !(await closing(t)), JSON.stringify([t.log, t.pictures]))
+  await t.close()
+}
+{
+  // The same count where the answer is two, so that the five above could have said otherwise.
+  const t = await tv({ tv: 'reception', start: at(20) })
+  await t.page.waitForTimeout(3_000)
+  ok('/reception with its key: both pictures, hours before they are needed', [...new Set(t.pictures)].length === 2 && !(await closing(t)), JSON.stringify(t.pictures))
   await t.close()
 }
 
@@ -65,6 +101,7 @@ for (const id of ['reception', 'vestibule', 'outside', 'badminton', 'cricket']) 
       .map((el) => el.textContent)
   })
   ok('nothing runs out of the page', !cut.length, cut.join(' | '))
+  await fits('reception', t)
 
   // Where the digits must never be.
   const kept = await t.page.evaluate(() => JSON.stringify({ ...localStorage }) + JSON.stringify({ ...sessionStorage }) + location.href + document.cookie)
@@ -91,7 +128,8 @@ for (const id of ['reception', 'vestibule', 'outside', 'badminton', 'cricket']) 
   await t.close()
 }
 
-// ── The court TVs: the extend codes until the end, then this ────────────────
+// ── The court TVs: the extend codes until the end, then this. (The codes are still on the board
+//    for 10 minutes more, under it: README.md.) ──────────────────────────────
 {
   const t = await tv({ tv: 'cricket', start: at(21, 59, 28) }) // the board takes up its offers on the quarter minute
   await until(t, at(21, 59, 57))
@@ -127,8 +165,42 @@ for (const id of ['vestibule', 'outside']) {
     await t.page.waitForTimeout(1_000)
   }
   ok(`${id}: no promo slide while it is up`, slides === 0, `${slides} sightings`)
+  await fits(`${id}, before the end`, t)
   t.evening.closing = false
   ok(`${id}: cancelled, it comes down`, await gone(t, 17_000))
+  await t.close()
+}
+
+// ── Where the words send people: never to a TV that may not have the code, nor to themselves ─
+for (const [id, change, before, after] of [
+  ['vestibule', {}, 'ON THE RECEPTION TV', 'ON THE RECEPTION, BADMINTON AND CRICKET TVS'],
+  // Reception's key was made again: its closing screen starts switched off.
+  ['outside', { off: ['reception'] }, 'IN YOUR BOOKING EMAIL', 'ON THE RECEPTION, BADMINTON AND CRICKET TVS'],
+  // The platform could not record that this TV was shown the code, so it gets none.
+  ['reception', { refused: ['reception'] }, 'IN YOUR BOOKING EMAIL', 'ON THE BADMINTON AND CRICKET TVS'],
+  ['badminton', { refused: ['badminton'] }, null, 'ON THE RECEPTION AND CRICKET TVS'],
+]) {
+  const t = await tv({ tv: id, start: at(21, 59, 48), evening: { ...evening(), ...change } })
+  // Both pages say it, and page 1 over several lines.
+  const twice = (says, words) => says.toUpperCase().split(words).length === 3
+  if (before) {
+    await up(t, 9_000)
+    ok(`${id} ${JSON.stringify(change)}, before the end: ${before}`, twice(await text(t), before), await text(t))
+  }
+  await until(t, at(22, 0, 16)) // a whole poll after the end
+  const says = await text(t)
+  ok(`${id} ${JSON.stringify(change)}, after the end: ${after}`, twice(says, after) && !/RECEPTION TV\b/i.test(says) && !(await hasDigits(t)), says)
+  await fits(`${id} ${JSON.stringify(change)}, after the end`, t)
+  await t.close()
+}
+
+// ── No code tonight ─────────────────────────────────────────────────────────
+{
+  const t = await tv({ tv: 'reception', start: at(21, 54, 55), evening: { ...evening(), digits: null } })
+  ok('no code: up', await up(t, 9_000))
+  const says = await text(t)
+  ok('no code: the email, and the number for those without one, on both pages', says.split('No email? Call (484) 252-2523').length === 3 && !(await hasDigits(t)), says)
+  await fits('no code', t)
   await t.close()
 }
 

@@ -5,6 +5,7 @@ import { PLATFORM, readKey } from "./screen-key";
 import { BetweenBands, secondTicker } from "./ScreenChrome";
 import { REQUEST_DEADLINE_MS, withDeadline } from "./presence-pure";
 import { afterPoll, closingFace, parseClosing, since, type ClosingAnswer, type ClosingFace, type Mark, type Taken } from "./closing-pure";
+import type { TvId } from "./tv-screens";
 import s from "./closing.module.css";
 
 /* THE CLOSING SCREEN, ON EVERY TV (2026-12-15).
@@ -53,7 +54,8 @@ async function ask(key: string): Promise<{ status: number; answer: ClosingAnswer
   }
 }
 
-export function ClosingProvider({ children }: { children: ReactNode }) {
+/** `tv`: which set this is, so that its words never send anyone to the TV they are reading. */
+export function ClosingProvider({ tv, children }: { tv: TvId; children: ReactNode }) {
   const [face, setFace] = useState<ClosingFace | null>(null);
 
   useEffect(() => {
@@ -89,7 +91,7 @@ export function ClosingProvider({ children }: { children: ReactNode }) {
        answer. */
     const look = () => {
       const at = mark();
-      const next = closingFace(taken, at);
+      const next = closingFace(taken, at, tv);
       const sig = JSON.stringify(next);
       if (sig !== shown) { shown = sig; setFace(next); }
       if (!asking && due && since(due.from, at) >= due.waitMs) void poll();
@@ -102,7 +104,7 @@ export function ClosingProvider({ children }: { children: ReactNode }) {
     const off = secondTicker.subscribe(look);
     void poll();
     return () => { stopped = true; clearTimeout(timer); off(); pictures.length = 0; };
-  }, []);
+  }, [tv]);
 
   return <ClosingCtx.Provider value={face}>{children}</ClosingCtx.Provider>;
 }
@@ -117,6 +119,9 @@ function OpenLock() {
     </svg>
   );
 }
+
+/** Do the words name more than one TV? ("On the reception TV" is drawn larger.) */
+const several = (tvs: string[]) => !tvs.includes("TV");
 
 /** PAGE 1: what to do on the left, the code (or where it is) on the right. */
 function CodePage({ f }: { f: ClosingFace }) {
@@ -148,13 +153,18 @@ function CodePage({ f }: { f: ClosingFace }) {
             </div>
             <div className={s.place}>Outside, left of the front doors</div>
           </>
-        ) : f.onReception ? (
+        ) : f.onTvs ? (
           <>
-            <div className={s.where}>On the<br />reception<br />TV</div>
+            <div className={`${s.where} ${several(f.onTvs) ? s.several : ""}`}>
+              {f.onTvs.map((line) => <div key={line}>{line}</div>)}
+            </div>
             <div className={s.place}>and in your booking email</div>
           </>
         ) : (
-          <div className={s.where}>In your<br />booking<br />email</div>
+          <>
+            <div className={s.where}>In your<br />booking<br />email</div>
+            {f.phone && <div className={s.place}>No email? Call {f.phone}</div>}
+          </>
         )}
       </div>
     </section>
@@ -205,10 +215,13 @@ function StepsPage({ f }: { f: ClosingFace }) {
               <span>{f.code.groups[0]}</span>
               <span>{f.code.groups[1]}</span>
             </div>
-          ) : f.onReception ? (
-            <div className={s.stripWhere}>On the reception TV<small>and in your booking email</small></div>
+          ) : f.onTvs ? (
+            <div className={`${s.stripWhere} ${several(f.onTvs) ? s.stripSeveral : ""}`}>
+              {f.onTvs.slice(0, 2).join(" ")}{several(f.onTvs) ? <br /> : " "}{f.onTvs.slice(2).join(" ")}
+              <small>and in your booking email</small>
+            </div>
           ) : (
-            <div className={s.stripWhere}>In your booking email</div>
+            <div className={s.stripWhere}>In your booking email{f.phone && <small>No email? Call {f.phone}</small>}</div>
           )}
         </div>
         <ol className={s.steps}>

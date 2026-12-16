@@ -22,6 +22,7 @@ export async function openTv(browser, { base, tv, start, keyed = true, evening: 
   const ctx = await browser.newContext({ viewport: { width: 1280, height: 720 }, deviceScaleFactor: 1.5 })
   const page = await ctx.newPage()
   const log = [] // every request to the platform: { path, keyed, at }
+  const pictures = [] // every one of the closing screen's two pictures the browser asked for
   const errors = []
   const said = []
   let down = false
@@ -29,6 +30,9 @@ export async function openTv(browser, { base, tv, start, keyed = true, evening: 
   const now = () => start + (Date.now() - t0)
   page.on('pageerror', (err) => errors.push(String(err)))
   page.on('console', (msg) => said.push(msg.text()))
+  // Counted here, from before the page opens: the made-up clock below empties the page's own
+  // performance.getEntriesByType('resource'), which then says 0 whatever was loaded.
+  page.on('request', (r) => { if (r.url().includes('/closing/')) pictures.push(new URL(r.url()).pathname) })
 
   /* The answers, given inside the page in place of its fetch. Not Playwright's route(): that
      turns the browser's own cache off, and whether the pictures come from memory is one of the
@@ -62,7 +66,7 @@ export async function openTv(browser, { base, tv, start, keyed = true, evening: 
   t0 = Date.now()
   await page.goto(`${base}${TVS[tv].path}${keyed ? `#k=${TVS[tv].key}` : ''}`, { waitUntil: 'load' })
   await page.evaluate(() => document.fonts.ready)
-  return { page, ctx, log, errors, said, now, evening: e, setDown: (v) => { down = v }, close: () => ctx.close() }
+  return { page, ctx, log, pictures, errors, said, now, evening: e, setDown: (v) => { down = v }, close: () => ctx.close() }
 }
 
 /** Holds the closing screen on page 1 or 2 (each 5 s into its turn), for a still. */

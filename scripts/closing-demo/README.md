@@ -10,7 +10,7 @@ npm run start -- -p 3141 -H 127.0.0.1
 node scripts/closing-demo/record.mjs --out <dir>            # the films and the stills
 node scripts/closing-demo/record.mjs --out <dir> --stills   # only the stills
 node scripts/closing-demo/record.mjs --out <dir> cricket    # only what starts with "cricket"
-node scripts/closing-demo/check.mjs                         # the rules, in a real browser (~6 min)
+node scripts/closing-demo/check.mjs                         # the rules, in a real browser (~9 min)
 ```
 
 - `stub.mjs` is the platform's side: bookings, the offer to extend, and the closing answers for a
@@ -21,7 +21,12 @@ node scripts/closing-demo/check.mjs                         # the rules, in a re
   computer and nothing else, so nothing is ever asked of the real platform.
 - The evening: a private hire on cricket lane 2 is the last booking, to 10 PM. Reception, badminton
   and cricket may show the digits; the vestibule and the exit door may not. Reception, the vestibule
-  and the exit door start at 9:55, the court TVs at 10:00, after their codes to extend a booking.
+  and the exit door start at 9:55, the court TVs at 10:00, so as not to cover their codes to
+  extend a booking before the booking has ended.
+- ⚠️ Those codes do not stop at the end. For 10 minutes more the court TV's board says "YOUR TIME
+  IS UP. Scan now to keep playing", and they can still be paid for. After the last booking of the
+  day the closing screen covers them (`cricket-around-10.00` shows the moment). To be decided by
+  Aniket before it is switched on.
 - Playwright is not this site's dependency. It is loaded from `TV_FIT_FROM` (by default
   `~/orangish-app`), as `scripts/tv-fit` does. Films need `ffmpeg`.
 
