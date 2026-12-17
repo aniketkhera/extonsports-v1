@@ -30,7 +30,7 @@ test("every boundary is a midnight at the club, not in UTC", () => {
     assert.equal(club(Date.parse(c.until)).slice(11), "00:00:00", `${c.code} until`);
   }
   assert.equal(club(Date.parse(GIFT_LINE.from)), "2026-12-18 00:00:00");
-  assert.equal(club(Date.parse(GIFT_LINE.until)), "2027-01-11 00:00:00");
+  assert.equal(club(Date.parse(GIFT_LINE.until)), "2027-01-04 00:00:00");
 });
 
 test("the dates are the ones Aniket set: HOLIDAY5 alone, from the 18th through Sun Jan 3 (no New Year code)", () => {
