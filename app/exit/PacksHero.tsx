@@ -1,6 +1,7 @@
 "use client";
 
 import { makeTicker, useTick } from "../components/ticker";
+import { couponAt, giftLineAt, GIFT_LINE } from "./packs-offers";
 import s from "./exit.module.css";
 import k from "./packs.module.css";
 
@@ -32,18 +33,22 @@ import k from "./packs.module.css";
    wall only repeats it. Change a price there and change this the same day — a wall that
    quotes the wrong price is worse than none.
 
-   THE COUPON is court_pack_coupons' DIWALI2026 (5% off, online only, valid_until
-   2026-11-09 05:00 UTC = the end of Sun 8 Nov in Exton). Aniket, seeing it on the mock-up:
-   "that's awesome.. push it to vestibule" -- so it is not a footnote: a gold chip beside
-   NEW and a band of its own under the prices, in the festival's gold (the boards'
-   SESSION_GOLD), never the peach of the prices. Both join and leave on
-   the SCREEN's clock, like promos.ts's dated panels: a set stays up for weeks between
-   reloads, and a code that has ended must not still be on the wall on Monday. The
-   ticker's server snapshot is 0, so the first render has no line and nothing
-   mismatches.
+   THE COUPONS AND THE GIFT LINE are packs-offers.ts's dated list (2026-12-17; read the why
+   there): HOLIDAY5 from Fri 18 Dec through Sun 3 Jan (no New Year code: Aniket, 17 Dec), and
+   "Gift a pack: extonsports.com/court-packs" for the same promotion days (the gift option itself
+   stays on the buy page for good). The look is the one Aniket passed for
+   DIWALI2026 (5% off, valid_until 2026-11-09 05:00 UTC, "that's awesome.. push it to
+   vestibule"): not a footnote, but a gold chip beside NEW and a band of its own under the
+   prices, in gold (the boards' SESSION_GOLD), never the peach of the prices. The gift line
+   is a tag in the head, right of the title, in the same gold: the cards' row has no height
+   to give to a third line in the foot (the code card is as tall as the row). All of them
+   join and leave on the SCREEN's clock, like promos.ts's dated panels: a set stays up for
+   days between reloads, and an offer that has ended must not still be on the wall the next
+   morning. The ticker's server snapshot is 0, so the first render has none of them and
+   nothing mismatches.
 
    THE CODE opens https://www.extonsports.com/packs, the poster's address (a 307 to
-   /court-packs, checked live 2026-11-03), with no ?code=: the code ends on the 8th and
+   /court-packs, checked live 2026-11-03), with no ?code=: the codes come and go, and
    the QR is for good. public/vestibule/packs-qr.svg is GENERATED from that URL (python
    segno, version 3, error level M, 4-module quiet zone, dark #0B1623 on white): change
    the URL, regenerate it, and decode it off a screenshot before shipping.
@@ -52,8 +57,6 @@ import k from "./packs.module.css";
    move: the copy rises in, the code's ring pings (exit.module.css). */
 
 const PACKS_URL = "https://www.extonsports.com/packs";
-
-const COUPON = { code: "DIWALI2026", percentOff: 5, until: "2026-11-09T05:00:00Z", untilWords: "Sun 8 Nov" };
 
 const couponTicker = makeTicker(60_000);
 
@@ -68,7 +71,8 @@ const at = (seconds: number) => ({ animationDelay: `${seconds}s` });
 
 export default function PacksHero({ className }: { className?: string }) {
   const now = useTick(couponTicker);
-  const couponUp = now > 0 && now < Date.parse(COUPON.until);
+  const coupon = couponAt(now);
+  const giftUp = giftLineAt(now);
   const url = PACKS_URL.replace(/^https?:\/\/(www\.)?/, "");
 
   return (
@@ -76,8 +80,20 @@ export default function PacksHero({ className }: { className?: string }) {
       <div className={k.head}>
         <span className={k.chips}>
           <span className={`${k.chip} ${s.rise}`} style={at(0.1)}>New</span>
-          {couponUp && <span className={`${k.chip} ${k.chipGold}`}>Diwali · {COUPON.percentOff}% off</span>}
+          {coupon && (
+            <span className={`${k.chip} ${k.chipGold}`}>
+              {coupon.chip} · {coupon.percentOff}% off
+            </span>
+          )}
         </span>
+        {giftUp && (
+          <p className={k.gift}>
+            <span className={k.giftLead}>Gift a pack</span>
+            <span className={k.giftUrl}>
+              {GIFT_LINE.words.split("/")[0]}/<span>{GIFT_LINE.words.split("/")[1]}</span>
+            </span>
+          </p>
+        )}
         <h2 className={`${k.title} ${s.rise}`} style={at(0.2)}>
           Court <span className={k.accent}>packs.</span>
         </h2>
@@ -128,12 +144,12 @@ export default function PacksHero({ className }: { className?: string }) {
           <span className={k.dot}>·</span>
           10-pack <b>120 days</b> — <em>from your first game</em>
         </p>
-        {couponUp && (
+        {coupon && (
           <p className={k.coupon}>
-            <span className={k.couponLead}>Diwali offer</span>
+            <span className={k.couponLead}>{coupon.lead}</span>
             <span>
-              Use code <span className={k.code}>{COUPON.code}</span> for <b>{COUPON.percentOff}% off</b> any pack online,
-              until {COUPON.untilWords}
+              Use code <span className={k.code}>{coupon.code}</span> for <b>{coupon.percentOff}% off</b> any pack online,
+              until {coupon.untilWords}
             </span>
           </p>
         )}
