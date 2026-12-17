@@ -5,12 +5,15 @@ import {
   fromSiteCouponQuote, toEmailQuote, type CouponAnswer, type CouponQuoteView, type EmailQuoteView, type OfferView,
 } from "@/lib/my-bookings/view";
 import {
-  COPY, FALLBACK_PHONE, PACK_BUY_COPY, bookingAndChanges, checkoutMessage, couponApplied, couponAppliedNotice,
-  couponMessage, money,
+  COPY, FALLBACK_PHONE, GIFT_COPY, PACK_BUY_COPY, bookingAndChanges, checkoutMessage, couponApplied, couponAppliedNotice,
+  couponMessage, giftFormMessage, giftMessageCount, giftWhenTile, money,
   packSportsLine, payButton, perHourLine, sizeTile, sportTilePrice, whatYouGet, youSave,
 } from "@/lib/my-bookings/copy";
 import { couponCoversAny, couponTyped, normaliseCouponCode, pricedOfferFor } from "@/lib/my-bookings/coupon";
 import { isEmailShape } from "@/lib/my-bookings/guard";
+import {
+  GIFT_MESSAGE_MAX, GIFT_NAME_MAX, clubToday, deliverOnFor, giftDateChoices, parseGift, type GiftInput, type GiftWhen,
+} from "@/lib/my-bookings/gift";
 import { PACK_TERMS_PATH, bookWithPackUrl } from "@/lib/booking";
 import { BTN_PRIMARY, BTN_SECONDARY, BTN_TEXT, ERROR, INPUT, LABEL, postJson } from "../my-bookings/_components/ui";
 import PhoneText from "../my-bookings/_components/PhoneText";
@@ -91,12 +94,26 @@ import PhoneText from "../my-bookings/_components/PhoneText";
    (Pay is disabled while the code is checked); after the ?code= on load it is not moved at
    all. The field names the refusal line (aria-describedby) and is aria-invalid while that
    line is the refusal sentence, and the "Coupon code" heading labels the applied block when
-   there is no field for it to label. */
+   there is no field for it to label.
+
+   A GIFT, 2026-12-17. Aniket: "design a gift pack for people who want to gift a 5 or 10 pack" →
+   "Yes, build it", on sale until 3 Jan (lib/my-bookings/gift.ts has the rules). Only while the
+   page passes `gifts` — the platform's offers said gifts.open and the club's today is on or
+   before its last day — a "This is a gift" tick sits above the email: off unless the page came
+   with ?gift=1. Ticked, the form asks, in this order: Their name; Their email (the SAME field
+   as ever, relabelled: the pack is the recipient's, and they are emailed their gift there);
+   Your name (From); Your email (the receipt and the printable card); a Message (optional, 300
+   characters, counted); and Send it — Today, Christmas morning (only while 25 Dec is still
+   ahead and inside the window), or a date up to the window's last day. Sport, size, coupon,
+   personal price and the terms tick are all exactly as before. Pay checks the gift as the
+   platform will (gift.ts parseGift — the two addresses must differ) and sends it beside the
+   rest, never a price; the platform refuses a gift outside its window itself. Unticking keeps
+   what was typed, so ticking again does not lose it, and sends no gift. */
 
 type BuyError = Parameters<typeof checkoutMessage>[0];
 const BUY_ERRORS: readonly BuyError[] = [
   "bad_email", "terms_required", "terms_changed", "bad_sport", "bad_size", "club_not_payable", "coupon_invalid", "off",
-  "slow_down", "try_again",
+  "gifts_closed", "gift_invalid", "gift_same_email", "slow_down", "try_again",
 ];
 
 /**
@@ -174,6 +191,8 @@ export default function BuyForm({
   initialSportId,
   initialCredits = null,
   initialCode = null,
+  gifts = null,
+  initialGift = false,
   phone = FALLBACK_PHONE,
 }: {
   offers: OfferView[];
@@ -185,6 +204,11 @@ export default function BuyForm({
   /** ?code= — a coupon code, 2026-10-29: upper-cased and the coupon shape already
    *  (coupon.ts couponFromQuery), or null. Pre-fills the field and is applied once on load. */
   initialCode?: string | null;
+  /** 2026-12-17: the gift window, only while gifts are on sale (see the header) — the club's
+   *  today when the page rendered and the window's last day, both YYYY-MM-DD. null: no gift. */
+  gifts?: { today: string; until: string } | null;
+  /** ?gift=1 — the gift tick starts on (the home page's holiday notice links with it). */
+  initialGift?: boolean;
   phone?: string;
 }) {
   const [choice, setChoice] = useState(() => initialChoice(offers, initialSportId, initialCredits));
@@ -225,6 +249,23 @@ export default function BuyForm({
   const [emailTyped, setEmailTyped] = useState("");
   const [personal, setPersonal] = useState<{ email: string; view: EmailQuoteView } | null>(null);
   const emailAsked = useRef("");
+  // The gift (2026-12-17, see the header): in the form only — never the URL, never storage.
+  const [giftOn, setGiftOn] = useState(gifts !== null && initialGift);
+  const [recipientName, setRecipientName] = useState("");
+  const [fromName, setFromName] = useState("");
+  const [buyerEmail, setBuyerEmail] = useState("");
+  const [giftMessage, setGiftMessage] = useState("");
+  const [when, setWhen] = useState<GiftWhen>("today");
+  const [picked, setPicked] = useState("");
+  const giftDates = gifts ? giftDateChoices(gifts.today, gifts.until) : null;
+  // Each tile: what it is, a label, and the day under it (copy.ts giftWhenTile).
+  const sendChoices: [GiftWhen, string, string][] = giftDates
+    ? [
+        ["today", GIFT_COPY.today, giftDates.min],
+        ...(giftDates.christmas ? [["christmas", GIFT_COPY.christmas, giftDates.christmas] as [GiftWhen, string, string]] : []),
+        ...(giftDates.max > giftDates.min ? [["date", GIFT_COPY.pickDate, giftDates.max] as [GiftWhen, string, string]] : []),
+      ]
+    : [];
 
   // The sports in the platform's order, each once.
   const sports = offers.filter((o, i) => offers.findIndex((x) => x.sportId === o.sportId) === i);
@@ -354,6 +395,21 @@ export default function BuyForm({
     const email = String(new FormData(e.currentTarget).get("email") || "").trim();
     if (!offer) return setError(checkoutMessage(choice.sportId ? "bad_size" : "bad_sport", phone));
     if (!isEmailShape(email)) return setError(checkoutMessage("bad_email", phone));
+    // The gift, checked as the platform will (gift.ts), with the club's today at the press —
+    // not the page's — so "Today" is the day it is paid. A window that ended while the page sat
+    // open says so before Stripe. Unticked, nothing about a gift is sent.
+    let gift: GiftInput | null = null;
+    if (giftOn && gifts) {
+      const today = clubToday();
+      if (today > gifts.until) return setError(checkoutMessage("gifts_closed", phone));
+      const g = parseGift(
+        { recipientName, fromName, buyerEmail, message: giftMessage, deliverOn: deliverOnFor(when, picked, today, gifts.until) ?? "" },
+        email,
+        { today, until: gifts.until },
+      );
+      if (!g.ok) return setError(giftFormMessage(g.error, gifts.until));
+      gift = g.gift;
+    }
     if (!agree) return setError(checkoutMessage("terms_required", phone));
     setBusy(true);
     // The CODE only while it is applied AND prices this offer — the price on the button is
@@ -368,6 +424,7 @@ export default function BuyForm({
       agreeTerms: true,
       termsVersion,
       ...(couponCode ? { couponCode } : {}),
+      ...(gift ? { gift } : {}),
     });
     const j = (r.json ?? {}) as { url?: unknown; error?: unknown };
     const url = r.status === 200 ? stripeHref(j.url) : null;
@@ -529,28 +586,173 @@ export default function BuyForm({
         </>
       )}
 
-      <label htmlFor="buy-email" className={`${LABEL} mt-7`}>
-        {PACK_BUY_COPY.emailLabel}
+      {/* A GIFT, 2026-12-17 (see the header): the tick, only while gifts are on sale. */}
+      {gifts && (
+        <label className="mt-7 flex items-start gap-3 border border-[var(--legal-line)] bg-[var(--legal-surface)] p-4 cursor-pointer">
+          <input
+            type="checkbox"
+            name="gift"
+            checked={giftOn}
+            onChange={(e) => {
+              setGiftOn(e.target.checked);
+              setError("");
+            }}
+            className="mt-[2px] h-5 w-5 shrink-0 accent-[var(--color-ember)]"
+          />
+          <span>
+            <span className="block text-white text-[0.98rem] font-semibold">{GIFT_COPY.toggle}</span>
+            <span className="block text-white/60 text-[0.85rem] leading-relaxed mt-0.5">{GIFT_COPY.toggleHelp}</span>
+          </span>
+        </label>
+      )}
+
+      {giftOn && (
+        <>
+          <label htmlFor="gift-recipient-name" className={`${LABEL} mt-6`}>
+            {GIFT_COPY.theirName}
+          </label>
+          <input
+            id="gift-recipient-name"
+            name="recipientName"
+            type="text"
+            autoComplete="off"
+            maxLength={GIFT_NAME_MAX}
+            value={recipientName}
+            onChange={(e) => setRecipientName(e.target.value)}
+            className={INPUT}
+          />
+        </>
+      )}
+
+      {/* The pack's holder: the buyer's own address, or — a gift — the recipient's, where the
+          pack lives and their gift email goes. One field either way, relabelled. */}
+      <label htmlFor="buy-email" className={`${LABEL} ${giftOn ? "mt-5" : "mt-7"}`}>
+        {giftOn ? GIFT_COPY.theirEmail : PACK_BUY_COPY.emailLabel}
       </label>
       <input
         id="buy-email"
         name="email"
         type="email"
         inputMode="email"
-        autoComplete="email"
+        autoComplete={giftOn ? "off" : "email"}
         autoCapitalize="none"
         spellCheck={false}
         required
-        placeholder="you@example.com"
+        placeholder={giftOn ? "them@example.com" : "you@example.com"}
         className={INPUT}
         onChange={(e) => setEmailTyped(e.target.value)}
       />
-      <p className="text-white/60 text-[0.85rem] leading-relaxed mt-2">{PACK_BUY_COPY.emailHelp}</p>
+      <p className="text-white/60 text-[0.85rem] leading-relaxed mt-2">
+        {giftOn ? GIFT_COPY.theirEmailHelp : PACK_BUY_COPY.emailHelp}
+      </p>
       {/* 2026-12-09: the address's own price is on the page (see the header). Plain text, not a
           second status region: the coupon's live region stays the form's only one (2026-10-29
           review), and the prices beside it change in plain sight. */}
       {personalOnPage && (
         <p className="text-[var(--color-ember)] text-[0.9rem] font-semibold mt-1.5">{PACK_BUY_COPY.personalApplied}</p>
+      )}
+
+      {giftOn && gifts && giftDates && (
+        <>
+          <label htmlFor="gift-from-name" className={`${LABEL} mt-6`}>
+            {GIFT_COPY.fromName}
+          </label>
+          <input
+            id="gift-from-name"
+            name="fromName"
+            type="text"
+            autoComplete="name"
+            maxLength={GIFT_NAME_MAX}
+            value={fromName}
+            onChange={(e) => setFromName(e.target.value)}
+            aria-describedby="gift-from-help"
+            className={INPUT}
+          />
+          <p id="gift-from-help" className="text-white/60 text-[0.85rem] leading-relaxed mt-2">{GIFT_COPY.fromHelp}</p>
+
+          <label htmlFor="gift-buyer-email" className={`${LABEL} mt-5`}>
+            {GIFT_COPY.yourEmail}
+          </label>
+          <input
+            id="gift-buyer-email"
+            name="buyerEmail"
+            type="email"
+            inputMode="email"
+            autoComplete="email"
+            autoCapitalize="none"
+            spellCheck={false}
+            placeholder="you@example.com"
+            value={buyerEmail}
+            onChange={(e) => setBuyerEmail(e.target.value)}
+            aria-describedby="gift-buyer-help"
+            className={INPUT}
+          />
+          <p id="gift-buyer-help" className="text-white/60 text-[0.85rem] leading-relaxed mt-2">{GIFT_COPY.yourEmailHelp}</p>
+
+          <label htmlFor="gift-message" className={`${LABEL} mt-5`}>
+            {GIFT_COPY.message}
+          </label>
+          <textarea
+            id="gift-message"
+            name="message"
+            rows={3}
+            maxLength={GIFT_MESSAGE_MAX}
+            placeholder={GIFT_COPY.messagePlaceholder}
+            value={giftMessage}
+            onChange={(e) => setGiftMessage(e.target.value)}
+            aria-describedby="gift-message-count"
+            className={`${INPUT} resize-y`}
+          />
+          <p id="gift-message-count" className="text-white/60 text-[0.8rem] text-right mt-1">
+            {giftMessageCount(giftMessage.length, GIFT_MESSAGE_MAX)}
+          </p>
+
+          {/* Send it: Today, Christmas morning while 25 Dec is ahead and in the window, or a
+              date up to the window's last day (gift.ts giftDateChoices). Past options are not
+              offered; "Pick a date" only when there is more than one day to pick from. */}
+          <fieldset className="mt-4">
+            <legend className={LABEL}>{GIFT_COPY.sendIt}</legend>
+            <div
+              className="grid gap-2"
+              style={cols(sendChoices.length)}
+            >
+              {sendChoices.map(([w, label, day]) => {
+                const on = when === w;
+                return (
+                  <label key={w} className={`${TILE} ${on ? TILE_ON : TILE_OFF}`}>
+                    <input
+                      type="radio"
+                      name="giftWhen"
+                      value={w}
+                      checked={on}
+                      onChange={() => setWhen(w)}
+                      className="sr-only"
+                    />
+                    <span className="text-mono text-[0.68rem] tracking-[0.06em] uppercase">{label}</span>
+                    <small className={`block text-[0.8rem] mt-0.5 ${on ? "" : "text-white/60"}`}>{giftWhenTile(w, day)}</small>
+                  </label>
+                );
+              })}
+            </div>
+            {when === "date" && giftDates.max > giftDates.min && (
+              <>
+                <label htmlFor="gift-date" className={`${LABEL} mt-3`}>
+                  {GIFT_COPY.dateLabel}
+                </label>
+                <input
+                  id="gift-date"
+                  name="deliverOn"
+                  type="date"
+                  min={giftDates.min}
+                  max={giftDates.max}
+                  value={picked}
+                  onChange={(e) => setPicked(e.target.value)}
+                  className={INPUT}
+                />
+              </>
+            )}
+          </fieldset>
+        </>
       )}
 
       {/* COUPON CODE, 2026-10-29 (Aniket: "let's add a textbox that accepts a COUPON CODE").

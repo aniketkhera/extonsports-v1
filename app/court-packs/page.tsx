@@ -5,7 +5,9 @@ import { packOffers } from "@/lib/my-bookings/platform";
 import { couponFromQuery } from "@/lib/my-bookings/coupon";
 import { FALLBACK_PHONE, PACK_BUY_COPY, howToUsePack } from "@/lib/my-bookings/copy";
 import type { OfferView } from "@/lib/my-bookings/view";
+import { giftsOpen } from "@/lib/my-bookings/gift";
 import { PACKS_LIVE, PACK_PATH } from "@/lib/booking";
+import { clubDate } from "@/lib/opening";
 import OrangishPill from "../components/OrangishPill";
 import ThemeToggle from "../components/ThemeToggle";
 import { LABEL } from "../my-bookings/_components/ui";
@@ -44,6 +46,11 @@ import BuyForm from "./BuyForm";
 // the form fills its coupon field with it and applies it once. Stripe's cancel_url brings it
 // back beside sport and credits, so a guest who backs out of Stripe's page still has their
 // coupon. The page renders the same for any code — it is not looked up here; Apply asks.
+//
+// ?gift=1, 2026-12-17 (gift packs; lib/my-bookings/gift.ts): the form's "This is a gift" tick
+// starts on — the home page's holiday notice links here with it and ?code=HOLIDAY15. The tick
+// exists only while the platform's offers say gifts.open and the club's today is on or before
+// the window's last day; otherwise ?gift=1 changes nothing.
 
 export const dynamic = "force-dynamic";
 
@@ -117,6 +124,11 @@ export default async function PackPage({
   const code = couponFromQuery(sp.code);
   const r = await packOffers(clientIpOf(await headers()));
   const onSale = r.kind === "ok" && r.view.offers.length > 0 ? r.view : null;
+  // A gift, 2026-12-17 (lib/my-bookings/gift.ts): offered only while the platform says gifts
+  // are on sale AND the club's today is inside the window; ?gift=1 starts the tick on.
+  const today = clubDate(new Date());
+  const gifts = onSale && giftsOpen(onSale.gifts, today) && onSale.gifts ? { today, until: onSale.gifts.until } : null;
+  const initialGift = sp.gift === "1";
 
   return (
     <Shell>
@@ -147,6 +159,8 @@ export default async function PackPage({
             initialSportId={sport}
             initialCredits={credits}
             initialCode={code}
+            gifts={gifts}
+            initialGift={initialGift}
           />
           <HowToUse offers={onSale.offers} phone={FALLBACK_PHONE} />
         </>

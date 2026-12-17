@@ -292,6 +292,13 @@ export const PACK_PATH = '/court-packs'
 export const PACK_TERMS_PATH = '/court-packs/terms'
 /** Where the app form's "Continue with my court pack" lands, via /my-bookings/pack/start. */
 export const PACK_BOOK_PATH = '/my-bookings/pack'
+/**
+ * A gift pack's printable card, 2026-12-17 (app/court-packs/gift-card), by its signed token:
+ * PACK_GIFT_CARD_PATH?t=<token>. PRIVATE, unlike the rest of PACK_PATH (next.config.ts headers,
+ * robots.ts, SiteChrome's PRIVATE_PATHS). The platform builds the same address for the gift
+ * emails' card link: a cross-repo pair with orangish-app's gift card URL.
+ */
+export const PACK_GIFT_CARD_PATH = '/court-packs/gift-card'
 
 /**
  * ⛔ THE ENTRY POINTS, NOT THE PAGES — the MY_BOOKINGS_LIVE pattern. Governs only the

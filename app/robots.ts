@@ -12,7 +12,8 @@ export default function robots(): MetadataRoute.Robots {
         // the same three layers (orangish-app docs/academy-page.md §4) — its three page paths
         // by name, '$' ending the first: a bare '/academies' is a PREFIX rule and would also
         // block public/academies/ccca-*.png, the CCCA shield on the home page.
-        disallow: ['/admin/', '/api/', '/unsubscribe/', '/my-bookings', '/academies$', '/academies/link', '/academies/open'],
+        // /court-packs/gift-card (2026-12-17): one gift pack's printable card, by a signed token.
+        disallow: ['/admin/', '/api/', '/unsubscribe/', '/my-bookings', '/academies$', '/academies/link', '/academies/open', '/court-packs/gift-card'],
       },
     ],
     sitemap: 'https://www.extonsports.com/sitemap.xml',

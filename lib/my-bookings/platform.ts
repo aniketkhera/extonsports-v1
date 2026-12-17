@@ -38,6 +38,9 @@
 // no call at all without the secret, the device token only as a bearer and only where a
 // device acts (quote, when there is one, and book), and every answer through ./view.ts.
 //
+// GIFTS (2026-12-17, ./gift.ts) add an optional `gift` on packCheckout and a relay of their own,
+// packGiftCard (the printable card) — same rules, no device token: a gift card signs no one in.
+//
 // COUPONS (2026-10-29, Aniket: "let's add a textbox that accepts a COUPON CODE") add a sixth,
 // packCouponQuote, and an optional couponCode on packCheckout — same rules, no device token
 // (buying needs no sign-in). NOT named packQuote: that name is the pack BOOKING's quote (what
@@ -45,12 +48,13 @@
 
 import { CHECKOUT_SESSION_RE, REQUEST_KEY_RE, TOKEN_RE, parsePackSelection, type PackSelection } from './session'
 import {
-  toBooked, toCancelView, toCouponQuote, toEmailQuote, toOffers, toPurchase, toQuote, toView,
-  type BookView, type CancelView, type CouponQuoteView, type EmailQuoteView, type ListView, type OffersView, type PurchaseView,
-  type QuoteView, type RedeemRefusal,
+  toBooked, toCancelView, toCouponQuote, toEmailQuote, toGiftCard, toOffers, toPurchase, toQuote, toView,
+  type BookView, type CancelView, type CouponQuoteView, type EmailQuoteView, type GiftCardView, type ListView, type OffersView,
+  type PurchaseView, type QuoteView, type RedeemRefusal,
 } from './view'
 import { COUPON_CODE_RE } from './coupon'
 import { isEmailShape } from './guard'
+import { isGiftToken, parseGift, type GiftInput } from './gift'
 
 const API_BASE = (process.env.ORANGISH_API_BASE || 'https://app.orangish.io').replace(/\/$/, '')
 // The platform's locations.slug for Exton — NOT a town name (exton-sports). A wrong slug
@@ -286,9 +290,16 @@ export async function packOffers(ip: string, opts: { desk?: boolean } = {}): Pro
 // unknown, switched off, not started, expired, or (its 45072) asked of the desk — so nobody
 // can tell which by trying (orangish-app cp_create_pending); and this site's own for a code
 // that is not the coupon shape (./coupon.ts). Nothing was charged in either.
+//
+// The gift answers, 2026-12-17 (./gift.ts), in the platform's own codes (orangish-app
+// app/api/public/court-packs/checkout): gifts_closed — its 409 when gifts are not on sale today
+// (its court_pack_gifts window); gift_invalid — its 400 for gift details it will not take (it
+// also sends `field` and `message`, which this site does not show: the words are copy.ts's), and
+// this site's own for a gift that is not the shape; gift_same_email — the buyer's and the
+// recipient's addresses are the same (that is an ordinary purchase). Nothing was charged.
 export type CheckoutError =
   | 'bad_email' | 'terms_required' | 'terms_changed' | 'bad_sport' | 'bad_size' | 'club_not_payable'
-  | 'coupon_invalid' | 'off' | 'slow_down' | 'try_again'
+  | 'coupon_invalid' | 'gifts_closed' | 'gift_invalid' | 'gift_same_email' | 'off' | 'slow_down' | 'try_again'
 export type CheckoutResult = { ok: true; url: string } | { ok: false; error: CheckoutError }
 
 /**
@@ -311,6 +322,7 @@ function stripeCheckoutUrl(v: unknown): string | null {
 
 const CHECKOUT_ERRORS: readonly CheckoutError[] = [
   'bad_email', 'terms_required', 'terms_changed', 'bad_sport', 'bad_size', 'club_not_payable', 'coupon_invalid',
+  'gifts_closed', 'gift_invalid', 'gift_same_email',
 ]
 
 /**
@@ -335,6 +347,7 @@ export async function packCheckout(
   input: {
     sportId: string; credits: number; email: string; agreeTerms: boolean; termsVersion: string
     couponCode?: string | null
+    gift?: GiftInput | null
   },
   ip: string,
 ): Promise<CheckoutResult> {
@@ -347,6 +360,15 @@ export async function packCheckout(
   if (coupon !== null && (typeof coupon !== 'string' || !COUPON_CODE_RE.test(coupon))) {
     return { ok: false, error: 'coupon_invalid' }
   }
+  // 2026-12-17, a gift (./gift.ts): re-checked here, the last place a malformed one could be kept
+  // off the wire, and sent as the clean value. `email` stays the HOLDER — the recipient. Absent
+  // or null → no `gift` key at all, so an ordinary sale is byte for byte the call it was.
+  let gift: GiftInput | null = null
+  if (input.gift !== undefined && input.gift !== null) {
+    const g = parseGift(input.gift, input.email)
+    if (!g.ok) return { ok: false, error: g.error === 'gift_same_email' ? 'gift_same_email' : 'gift_invalid' }
+    gift = g.gift
+  }
   try {
     const res = await post(secret, ip, '/api/public/court-packs/checkout', {
       club: CLUB,
@@ -356,6 +378,7 @@ export async function packCheckout(
       agreeTerms: input.agreeTerms === true,
       termsVersion: input.termsVersion,
       ...(coupon !== null ? { couponCode: coupon } : {}),
+      ...(gift !== null ? { gift } : {}),
     }, 25_000)
     const j = await jsonOf(res)
     if (res.status === 200) {
@@ -450,6 +473,37 @@ export async function packPurchase(sessionId: string, ip: string): Promise<Purch
     const res = await post(secret, ip, '/api/public/court-packs/purchase', { club: CLUB, sessionId }, 10_000)
     if (res.status !== 200) return { kind: 'unavailable' }
     const view = toPurchase(await jsonOf(res))
+    return view ? { kind: 'ok', view } : { kind: 'unavailable' }
+  } catch {
+    return { kind: 'unavailable' }
+  }
+}
+
+export type GiftCardResult = { kind: 'ok'; view: GiftCardView } | { kind: 'not_found' } | { kind: 'unavailable' }
+
+/**
+ * A gift's printable card (2026-12-17; orangish-app GET /api/public/court-packs/gift-card), by
+ * the signed token from the buyer's receipt or the ready page. Only a token of the platform's
+ * shape is sent (./gift.ts GIFT_TOKEN_RE) — anything else is 'not_found' with no call. The
+ * platform verifies the signature and answers 404 for any token it did not sign or any pack it
+ * does not know: 'not_found', the page's friendly "can't find that card". 429, 5xx, a timeout,
+ * a body that fails the allow-list, or no relay secret: 'unavailable' ("try again in a minute").
+ * The card has no price and signs no one in, so it needs no other proof. 5 s: a page waits on it.
+ */
+export async function packGiftCard(token: string, ip: string): Promise<GiftCardResult> {
+  if (!isGiftToken(token)) return { kind: 'not_found' }
+  const secret = relaySecret()
+  if (!secret) return { kind: 'unavailable' }
+  const q = new URLSearchParams({ club: CLUB, t: token })
+  try {
+    const res = await fetch(`${API_BASE}/api/public/court-packs/gift-card?${q}`, {
+      headers: headersFor(secret, ip),
+      cache: 'no-store',
+      signal: AbortSignal.timeout(5_000),
+    })
+    if (res.status === 404) return { kind: 'not_found' }
+    if (res.status !== 200) return { kind: 'unavailable' }
+    const view = toGiftCard(await jsonOf(res))
     return view ? { kind: 'ok', view } : { kind: 'unavailable' }
   } catch {
     return { kind: 'unavailable' }

@@ -13,6 +13,7 @@
 import { CONTACT_EMAIL, CONTACT_PHONE } from '../legal'
 import { MY_BOOKINGS_PATH } from '../booking'
 import { DEVICE_MAX_AGE_S } from './session'
+import { shortUrl } from './gift'
 import type {
   BookView, CancelView, OfferView, PackClock, PackRefusalView, PackStatus, PackUseView, QuoteSlot,
 } from './view'
@@ -1085,10 +1086,19 @@ export function couponMessage(
 export function checkoutMessage(
   error:
     | 'bad_email' | 'terms_required' | 'terms_changed' | 'bad_sport' | 'bad_size' | 'club_not_payable' | 'off'
-    | 'coupon_invalid' | 'slow_down' | 'try_again',
+    | 'coupon_invalid' | 'gifts_closed' | 'gift_invalid' | 'gift_same_email' | 'slow_down' | 'try_again',
   phone: string = FALLBACK_PHONE,
 ): string {
   switch (error) {
+    // 2026-12-17, gift packs (GIFT_COPY below). The platform's answers for a gift; the form
+    // checks each of these first, so a guest meets them only when something changed meanwhile
+    // (the gift window closed) or the two sides disagree.
+    case 'gifts_closed':
+      return GIFT_COPY.closed
+    case 'gift_invalid':
+      return GIFT_COPY.badGift
+    case 'gift_same_email':
+      return `${GIFT_COPY.sameEmail} Nothing was charged.`
     case 'bad_email':
       return COPY.badEmail
     case 'coupon_invalid':
@@ -1139,3 +1149,182 @@ export function purchasePendingLate(masked: string | null, phone: string = FALLB
 export function purchaseUnknown(phone: string = FALLBACK_PHONE): string {
   return `We can't find that payment yet. If you paid, your receipt is on its way. Questions? Call ${phone}.`
 }
+
+/* ── gift packs (2026-12-17) ───────────────────────────────────────────────────────────
+   Aniket, 17 Dec 2026: "design a gift pack for people who want to gift a 5 or 10 pack" → "Yes,
+   build it"; on sale until 3 Jan; "we should start promoting it tomorrow - 18th". The rules are
+   ./gift.ts; every sentence the buy form, the ready page and the printable card say about a
+   gift is here. Two rules hold for every one of them:
+     • the RECIPIENT never sees a price — the card says hours, not dollars;
+     • the BUYER is never told anything that signs in as the recipient: no code, no sign-in
+       link, no "Book your first game" (it would ask the recipient's inbox for a code). */
+
+export const GIFT_COPY = {
+  toggle: 'This is a gift',
+  toggleHelp: 'We email them their gift, with no price on it. You get the receipt and a card to print.',
+  theirName: 'Their name',
+  // Spec (Website 1): the existing holder email field, relabelled.
+  theirEmail: 'Their email',
+  theirEmailHelp: 'The pack lives here — we email them their gift.',
+  fromName: 'Your name (From)',
+  fromHelp: 'As it should read on the card.',
+  yourEmail: 'Your email',
+  yourEmailHelp: 'Your receipt and printable card come here.',
+  message: 'Message (optional)',
+  messagePlaceholder: 'Happy holidays! See you on court.',
+  sendIt: 'Send it',
+  // The three "Send it" tiles: a label, and under it the day (giftWhenTile).
+  today: 'Today',
+  christmas: 'Christmas morning',
+  pickDate: 'Pick a date',
+  dateLabel: 'Date to send it',
+  // The form's own refusals, in its order (./gift.ts GiftError). Nothing has been sent yet.
+  // WORD FOR WORD the platform's (orangish-app lib/court-pack-gifts.ts CP_GIFT_MESSAGES and
+  // deliverOnMessage — the spec: "refuse identical emails with the platform's message"), so the
+  // form and the platform speak with one voice. A cross-repo pair: change both.
+  needRecipientName: 'Enter their name (up to 60 characters).',
+  needFromName: 'Enter your name, so they know who it is from (up to 60 characters).',
+  needBuyerEmail: 'Enter your email address, so we can send you the receipt and the gift card.',
+  sameEmail: 'Their email and your email are the same. A pack for yourself is a normal purchase: turn off "This is a gift".',
+  messageTooLong: 'Keep the message to 300 characters or fewer.',
+  // The platform's refusals at Pay.
+  closed: 'Gift packs are not on sale right now. Nothing was charged. Turn off "This is a gift" to buy a pack for yourself.',
+  badGift: 'Check the gift details and try again. Nothing was charged.',
+  // /my-bookings/pack/ready, a gift (spec, Website 3).
+  readyTitle: 'Gift bought',
+  onTheirWay: 'Your receipt and the printable card are on their way to you.',
+  printCard: 'Print the gift card',
+  rowFor: 'For',
+  // /court-packs/gift-card (spec, Website 4).
+  cardTitle: 'Gift card',
+  printButton: 'Print this card',
+  printHelp: 'Prints on one US Letter page. Or show it on your phone.',
+  noPrice: 'No price is shown on this card.',
+  cardNotFound: (phone: string = FALLBACK_PHONE) =>
+    `We can't find that gift card. Check the link in your receipt, or call ${phone}.`,
+  cardUnavailable: (phone: string = FALLBACK_PHONE) =>
+    `We can't show the gift card right now. Try again in a minute, or call ${phone}.`,
+} as const
+
+/** The form's sentence for a gift it will not send (./gift.ts parseGift's errors). */
+export function giftFormMessage(
+  error: 'gift_recipient_name' | 'gift_from_name' | 'gift_buyer_email' | 'gift_same_email' | 'gift_message' | 'gift_date',
+  until: string,
+): string {
+  switch (error) {
+    case 'gift_recipient_name':
+      return GIFT_COPY.needRecipientName
+    case 'gift_from_name':
+      return GIFT_COPY.needFromName
+    case 'gift_buyer_email':
+      return GIFT_COPY.needBuyerEmail
+    case 'gift_same_email':
+      return GIFT_COPY.sameEmail
+    case 'gift_message':
+      return GIFT_COPY.messageTooLong
+    default:
+      // The platform's deliverOnMessage: "Pick a day to send it, from today to Jan 3, 2027."
+      return `Pick a day to send it, from today to ${dayText(until, true) ?? 'the last day of the offer'}.`
+  }
+}
+
+/**
+ * A "Send it" tile's small line: the day it means — "Dec 18" for Today, "Dec 25" for Christmas
+ * morning — or, for "Pick a date", the last day there is to pick: "Until Jan 3".
+ */
+export function giftWhenTile(when: 'today' | 'christmas' | 'date', day: string): string {
+  const d = dayText(day) ?? ''
+  return when === 'date' ? `Until ${d}` : d
+}
+
+/** "123 / 300" under the message box. */
+export function giftMessageCount(n: number, max: number): string {
+  return `${n} / ${max}`
+}
+
+const LONG_DAY = new Intl.DateTimeFormat('en-US', { weekday: 'long', month: 'long', day: 'numeric', timeZone: 'UTC' })
+const LONG_DATE = new Intl.DateTimeFormat('en-US', { month: 'long', day: 'numeric', year: 'numeric', timeZone: 'UTC' })
+
+/** '2026-12-25' → "Friday, December 25"; not a date → null. Noon UTC, so no zone moves it. */
+export function longDayText(ymd: string | null | undefined): string | null {
+  return dayText(ymd) === null ? null : LONG_DAY.format(new Date(`${ymd}T12:00:00Z`))
+}
+
+/** '2027-12-18' → "December 18, 2027"; not a date → null. */
+export function longDateText(ymd: string | null | undefined): string | null {
+  return dayText(ymd) === null ? null : LONG_DATE.format(new Date(`${ymd}T12:00:00Z`))
+}
+
+/** When the recipient is emailed, as the ready page says it: "today" or "on Friday, December 25". */
+export function giftSendText(deliverOn: string | null, today: string): string | null {
+  if (deliverOn === null) return null
+  if (deliverOn <= today) return 'today'
+  const d = longDayText(deliverOn)
+  return d ? `on ${d}` : null
+}
+
+/**
+ * The ready page's lead for a gift, under its "Gift bought" heading (spec, Website 3: "Gift
+ * bought. We'll email <masked recipient> on <date>."): "We'll email a•••@gmail.com on Friday,
+ * December 25." — the MASKED address only (view.ts refuses a whole one), and "them" when there is
+ * none. Without a date it stops at the address.
+ */
+export function giftBoughtLine(masked: string | null, deliverOn: string | null, today: string): string {
+  const when = giftSendText(deliverOn, today)
+  return `We'll email ${masked ?? 'them'}${when ? ` ${when}` : ''}.`
+}
+
+/** "A gift for Maya". */
+export function giftCardFor(name: string): string {
+  return `A gift for ${name}`
+}
+
+/**
+ * "5 hours of badminton at Exton Sports Center" — the pack in hours, never in dollars (a credit
+ * is one court or lane for one hour). "1 hour of cricket" for a 1-credit pack.
+ */
+export function giftCardWhat(credits: number, sport: string, club: string): string {
+  return `${credits} ${credits === 1 ? 'hour' : 'hours'} of ${sport.toLowerCase()} at ${club}`
+}
+
+/** "From Priya". */
+export function giftCardFrom(name: string): string {
+  return `From ${name}`
+}
+
+/**
+ * "How to start" on the card. The platform's start link is its booking form in pack mode
+ * (orangish-app packBookUrl, app.orangish.io/book-court/exton-sports?pay=pack&sport_id=…): the QR
+ * goes straight there, and the words give the way a person TYPES, which is this site — the
+ * guest-facing address the owner wants (2026-10-18), and the How-to steps' own first step
+ * ("Book a court or lane", PACK_HOWTO_LABELS.siteBook). A start link ON this site is short
+ * enough to type as it is: "How to start: scan or visit extonsports.com/my-bookings".
+ */
+export function giftCardHow(startUrl: string): string {
+  const short = shortUrl(startUrl)
+  return /^extonsports\.com(\/|$)/.test(short)
+    ? `How to start: scan or visit ${short}`
+    : `How to start: scan the code, or go to extonsports.com and choose “${PACK_HOWTO_LABELS.siteBook}”.`
+}
+
+/**
+ * Under "How to start": the booking form's own words, then which address books — "Pick a day
+ * and time, then under “How do you want to pay?” choose “My court pack”. Each credit is one court
+ * for one hour; to confirm, we email a 6-digit code to a•••@gmail.com — no password." The address
+ * is the masked one the gift was sent to; without it, "your email".
+ */
+export function giftCardBookWith(masked: string | null, unit: 'court' | 'lane'): string {
+  const L = PACK_HOWTO_LABELS
+  return `Pick a day and time, then under “${L.payWith}” choose “${L.myPack}”. Each credit is one ${unit} for one hour; to confirm, we email a 6‑digit code to ${masked ?? 'your email'} — no password.`
+}
+
+/**
+ * "Unused, it can be started until December 18, 2027; once started, it lasts 60 days." — the
+ * pack's 12-month outer limit, then its own window when the card says it.
+ */
+export function giftCardUseBy(useBy: string | null, windowDays: number | null = null): string | null {
+  const d = longDateText(useBy)
+  if (!d) return null
+  return windowDays ? `Unused, it can be started until ${d}; once started, it lasts ${windowDays} days.` : `Unused, it can be started until ${d}.`
+}
+

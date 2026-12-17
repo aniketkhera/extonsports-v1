@@ -1,0 +1,203 @@
+/* The printable gift card, 2026-12-17 (page.tsx says what it is for).
+
+   LITERAL COLOURS, NOT TOKENS, as on the league band (EptclBand.tsx): a card is printed and
+   handed over, so it reads the same whatever theme the buyer's phone is in — and globals.css
+   remaps .text-white and the --color-* tokens under the light theme. White card, navy type,
+   the ember accent; nothing dark enough to empty a printer cartridge. */
+
+.page {
+  min-height: 100vh;
+  background: #eef1f4;
+  color: #0a1019;
+  padding: 28px 14px 48px;
+}
+
+.toolbar {
+  max-width: 7.5in;
+  margin: 0 auto 16px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 16px;
+}
+
+.printButton {
+  background: #f89b72;
+  color: #0a1019;
+  border: 1px solid #f89b72;
+  padding: 11px 20px;
+  font-size: 0.72rem;
+  cursor: pointer;
+}
+
+.printButton:hover {
+  background: #fbb08f;
+}
+
+.toolbarNote {
+  color: #4a5563;
+  font-size: 0.85rem;
+  margin: 0;
+}
+
+.card {
+  max-width: 7.5in;
+  margin: 0 auto;
+  background: #ffffff;
+  border: 2px solid #f89b72;
+  box-shadow: 0 10px 30px rgba(10, 16, 25, 0.12);
+  padding: clamp(22px, 5vw, 0.6in);
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.logo {
+  width: clamp(64px, 16vw, 1.1in);
+  height: auto;
+  flex-shrink: 0;
+}
+
+.eyebrow {
+  color: #c45a2c;
+  font-size: 0.72rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  margin: 0;
+}
+
+.club {
+  color: #0a1019;
+  font-size: 1rem;
+  margin: 4px 0 0;
+}
+
+.title {
+  color: #0a1019;
+  text-transform: uppercase;
+  font-size: clamp(2rem, 8vw, 3.1rem);
+  line-height: 1.02;
+  letter-spacing: -0.01em;
+  margin: 26px 0 0;
+  overflow-wrap: anywhere;
+}
+
+.what {
+  color: #c45a2c;
+  font-size: clamp(1.15rem, 4.2vw, 1.5rem);
+  font-weight: 600;
+  line-height: 1.25;
+  margin: 10px 0 0;
+}
+
+.from {
+  color: #0a1019;
+  font-size: 1.05rem;
+  margin: 18px 0 0;
+  overflow-wrap: anywhere;
+}
+
+.message {
+  margin: 14px 0 0;
+  padding: 12px 16px;
+  border-left: 3px solid #f89b72;
+  background: #fdf3ee;
+  color: #1c2430;
+  font-size: 1.02rem;
+  line-height: 1.5;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+.start {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 18px 24px;
+  margin-top: 26px;
+  padding-top: 22px;
+  border-top: 1px solid #dde3ea;
+}
+
+.qr {
+  width: 1.45in;
+  height: 1.45in;
+  flex-shrink: 0;
+  background: #ffffff;
+}
+
+.startText {
+  flex: 1 1 240px;
+  min-width: 0;
+}
+
+.how {
+  color: #0a1019;
+  font-size: 1.02rem;
+  font-weight: 600;
+  line-height: 1.35;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.small {
+  color: #3a4452;
+  font-size: 0.9rem;
+  line-height: 1.45;
+  margin: 8px 0 0;
+}
+
+.foot {
+  margin: 26px 0 0;
+  padding-top: 14px;
+  border-top: 1px solid #dde3ea;
+  color: #4a5563;
+  font-size: 0.85rem;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 4px 16px;
+}
+
+.notFound {
+  max-width: 560px;
+  margin: 40px auto 0;
+  background: #ffffff;
+  border: 1px solid #dde3ea;
+  padding: 24px;
+  color: #1c2430;
+  line-height: 1.5;
+}
+
+.notFound a {
+  color: #c45a2c;
+  text-decoration: underline;
+}
+
+/* ONE US Letter page: the toolbar goes, the grey goes, the card keeps its ember frame. */
+@page {
+  size: letter;
+  margin: 0.5in;
+}
+
+@media print {
+  .page {
+    background: #ffffff;
+    padding: 0;
+    min-height: 0;
+  }
+  .toolbar {
+    display: none;
+  }
+  .card {
+    box-shadow: none;
+    max-width: none;
+    padding: 0.45in;
+    break-inside: avoid;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+}

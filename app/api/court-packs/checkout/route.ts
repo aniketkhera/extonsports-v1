@@ -2,9 +2,10 @@ import { UUID_RE, clientIp, hit, isEmailShape, readJsonBody } from '@/lib/my-boo
 import { json, refuseCrossSite } from '@/lib/my-bookings/http'
 import { packCheckout } from '@/lib/my-bookings/platform'
 import { normaliseCouponCode } from '@/lib/my-bookings/coupon'
+import { parseGift, type GiftInput } from '@/lib/my-bookings/gift'
 
 // POST /api/court-packs/checkout {sportId, credits, email, agreeTerms, termsVersion,
-// couponCode?} — start
+// couponCode?, gift?} — start
 // buying a court pack, 2026-10-21 (owner, 2026-10-20: "let's go with the implentation.." —
 // orangish-app docs/court-packs.md §4 and §8.2).
 //
@@ -44,6 +45,16 @@ import { normaliseCouponCode } from '@/lib/my-bookings/coupon'
 // coupon_invalid, which the form shows as "That code isn't valid or has expired. Nothing was
 // charged." and drops the applied coupon.
 //
+// GIFTS, 2026-12-17 (Aniket: "design a gift pack for people who want to gift a 5 or 10 pack" →
+// "Yes, build it"; lib/my-bookings/gift.ts). `gift` is optional: {recipientName, fromName,
+// buyerEmail, message?, deliverOn}. With it, `email` is the RECIPIENT's — the pack's holder, as
+// for any pack bought for an address — and the buyer's own address is gift.buyerEmail, where
+// the platform sends the receipt and the printable card. Shape-checked here (parseGift: names
+// 1–60, message up to 300, the buyer's address a different one, a real date) and passed on as
+// the clean value; whether gifts are on sale today, and whether the date is in the window, is
+// the platform's to say (409 gifts_closed / 400 gift_invalid, which come back as they are). Absent
+// or null is an ordinary sale, byte for byte the call it was.
+//
 // Answers: 200 {url} | 200 {error} for every platform outcome; 400 {error} for this
 // route's own refusals (nothing sent); 403 cross-site; 429 slow_down.
 
@@ -76,7 +87,13 @@ export async function POST(req: Request) {
   const coupon = normaliseCouponCode(body.couponCode)
   if (coupon.kind === 'bad') return json({ error: 'coupon_invalid' }, 400)
   const couponCode = coupon.kind === 'ok' ? coupon.code : null
+  let gift: GiftInput | null = null
+  if (body.gift !== undefined && body.gift !== null) {
+    const g = parseGift(body.gift, email)
+    if (!g.ok) return json({ error: g.error === 'gift_same_email' ? 'gift_same_email' : 'gift_invalid' }, 400)
+    gift = g.gift
+  }
 
-  const r = await packCheckout({ sportId, credits, email, agreeTerms: true, termsVersion, couponCode }, ip)
+  const r = await packCheckout({ sportId, credits, email, agreeTerms: true, termsVersion, couponCode, gift }, ip)
   return r.ok ? json({ url: r.url }) : json({ error: r.error })
 }

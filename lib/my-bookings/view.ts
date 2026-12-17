@@ -21,8 +21,9 @@
 // Split out of ./platform.ts so node:test can load it without fetch or env.
 
 import { UUID_RE } from './guard'
-import { appHref, bookByCardUrl, bookWithPackUrl, type BookingSlot } from '../booking'
+import { BOOK_COURT_URL, appHref, bookByCardUrl, bookWithPackUrl, type BookingSlot } from '../booking'
 import { COUPON_CODE_RE } from './coupon'
+import { GIFT_TOKEN_RE, startHref, type GiftsWindow } from './gift'
 
 export type BookingStatus = 'active' | 'cancelling' | 'needs_staff' | 'cancelled'
 export type BlockedReason = 'within_cutoff' | 'call_club' | null
@@ -849,6 +850,13 @@ export type PackTermsView = { version: string; title: string; sections: PackTerm
 export type OffersView = {
   offers: OfferView[] // may be [] — nothing on sale. Sports in the platform's order, sizes ascending.
   terms: PackTermsView
+  /**
+   * Gift packs, 2026-12-17 (./gift.ts): the platform's `gifts: {open, until}` — whether a pack
+   * may be bought as a gift today, and the gift window's last day (club date, inclusive).
+   * PRESENT ONLY WHEN THE PLATFORM SENT A VALID ONE, so an offers answer without gifts is
+   * exactly the view it was before them; absent, null or malformed, the form offers no gift.
+   */
+  gifts?: GiftsWindow
 }
 
 /** An answer from before 2026-10-22 had one window for every offer, at the top level. */
@@ -919,7 +927,16 @@ export function toOffers(json: unknown): OffersView | null {
   // answer without them is fine now — the 2026-10-22 platform sends none.
   const fallback: OfferFallback = { windowDays: count(j.windowDays, 7, 366), unusedMonths: count(j.unusedMonths, 1, 24) }
   const offers = offerList(j.offers.map((o) => toOffer(o, fallback)).filter((o): o is OfferView => o !== null))
-  return { offers, terms: { version, title, sections: sections as PackTermsSection[] } }
+  const gifts = toGiftsWindow(j.gifts)
+  return { offers, terms: { version, title, sections: sections as PackTermsSection[] }, ...(gifts ? { gifts } : {}) }
+}
+
+/** The offers answer's `gifts` (2026-12-17): {open: boolean, until: 'YYYY-MM-DD'}, or null. */
+function toGiftsWindow(v: unknown): GiftsWindow | null {
+  const g = obj(v)
+  if (!g || typeof g.open !== 'boolean') return null
+  const until = ymd(g.until)
+  return until ? { open: g.open, until } : null
 }
 
 export type PurchaseState = 'active' | 'pending' | 'unknown'
@@ -946,6 +963,38 @@ export type PurchaseView = {
   // about the holder comes with them.
   couponCode: string | null
   listPriceCents: number | null
+  /**
+   * 2026-12-17, gift packs: present ONLY when the pack was bought as a gift (the platform sends
+   * `gift` for a pack with a court_pack_gifts row), so every other purchase is the view it was.
+   * Then `maskedEmail` above is the RECIPIENT's (the holder), and the ready page shows the gift
+   * screen — never "Book your first game": the buyer cannot sign in as the recipient.
+   */
+  gift?: PurchaseGiftView
+}
+
+/**
+ * What the ready page may say about a gift (spec, Platform 9): the recipient's name and MASKED
+ * address, the day they are emailed, and the signed card token for "Print the gift card". Each
+ * is checked on its own and is null when it fails, so a gift whose token is malformed still
+ * shows as a gift — the card link is simply not offered (the buyer's receipt carries it too).
+ */
+export type PurchaseGiftView = {
+  recipientName: string | null
+  recipientEmailMasked: string | null
+  deliverOn: string | null
+  cardToken: string | null
+}
+
+/** The purchase answer's `gift`, or null when there is none. Any object counts as a gift. */
+function toPurchaseGift(v: unknown): PurchaseGiftView | null {
+  const g = obj(v)
+  if (!g) return null
+  return {
+    recipientName: text(g.recipientName, 120),
+    recipientEmailMasked: masked(g.recipientEmailMasked),
+    deliverOn: ymd(g.deliverOn),
+    cardToken: typeof g.cardToken === 'string' && GIFT_TOKEN_RE.test(g.cardToken) ? g.cardToken : null,
+  }
 }
 
 export function toPurchase(json: unknown): PurchaseView | null {
@@ -957,6 +1006,7 @@ export function toPurchase(json: unknown): PurchaseView | null {
   const couponCode = typeof j.couponCode === 'string' && COUPON_CODE_RE.test(j.couponCode) ? j.couponCode : null
   const list = cents(j.listPriceCents)
   const coupon = couponCode !== null && list !== null && priceCents !== null && list > priceCents
+  const gift = toPurchaseGift(j.gift)
   return {
     state,
     sport: text(j.sport, 60),
@@ -968,6 +1018,60 @@ export function toPurchase(json: unknown): PurchaseView | null {
     windowDays: count(j.windowDays, 7, 366),
     couponCode: coupon ? couponCode : null,
     listPriceCents: coupon ? list : null,
+    ...(gift ? { gift } : {}),
+  }
+}
+
+/* ── a gift's printable card (GET /api/public/court-packs/gift-card, 2026-12-17) ────────
+   Spec, Platform 8: {clubName, recipientName, fromName, message, sport, credits, useBy,
+   deliverOn, recipientEmailMasked, startUrl} — no price and no whole address, and nothing that
+   signs anyone in. The card is reached by a signed token in the buyer's receipt and on the
+   ready page, and it is printed and handed over, so it shows only what the recipient may see. */
+
+export type GiftCardView = {
+  clubName: string
+  recipientName: string
+  fromName: string
+  message: string | null
+  sport: string
+  credits: number
+  /** The last day an unused pack can be started (purchase + 12 months), YYYY-MM-DD, or null. */
+  useBy: string | null
+  deliverOn: string | null
+  recipientEmailMasked: string | null
+  /** Where the recipient starts: this site or the platform's booking form only (gift.ts startHref). */
+  startUrl: string | null
+  /** The pack's own window once started (60 or 120 days) — the platform sends it beside the
+   *  spec's fields — or null. */
+  windowDays: number | null
+}
+
+/**
+ * The card answer, checked — or null, which the page shows as "we can't find that gift card".
+ * Names, sport and size are required: a card without them says nothing. The rest is each
+ * dropped on its own when it fails. Lengths are display bounds, twice the platform's limits,
+ * so a message the platform counted in characters (an emoji as one) is never cut here.
+ */
+export function toGiftCard(json: unknown): GiftCardView | null {
+  const j = obj(json)
+  if (!j) return null
+  const recipientName = text(j.recipientName, 120)
+  const fromName = text(j.fromName, 120)
+  const sport = text(j.sport, 60)
+  const credits = count(j.credits, 1, 20)
+  if (!recipientName || !fromName || !sport || credits === null) return null
+  return {
+    clubName: text(j.clubName, 80) ?? 'Exton Sports Center',
+    recipientName,
+    fromName,
+    message: text(j.message, 600),
+    sport,
+    credits,
+    useBy: ymd(j.useBy),
+    deliverOn: ymd(j.deliverOn),
+    recipientEmailMasked: masked(j.recipientEmailMasked),
+    startUrl: startHref(j.startUrl, BOOK_COURT_URL),
+    windowDays: count(j.windowDays, 7, 366),
   }
 }
 
