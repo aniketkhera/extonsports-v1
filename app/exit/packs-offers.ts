@@ -4,12 +4,10 @@
    a gift pack for people who want to gift a 5 or 10 pack", then "and New year till Jan 14th",
    then "we should start promoting it tomorrow - 18th. So make it start from the 18th".
 
-   So the vestibule's court packs panel (PacksHero.tsx) carries, on its own clock:
-     · HOLIDAY5, 5% off any pack online, from Fri 18 Dec through Sun 3 Jan;
-     · NEWYEAR5, 5% off, from Mon 4 Jan through Thu 14 Jan. The code itself runs from 1 Jan
-       (the gift-packs spec), so 1–3 Jan has two good codes; the wall shows ONE code at a
-       time and keeps HOLIDAY5 until it ends, because a second code beside it is a coin
-       toss for whoever reads it;
+   Then "make it upto Jan 10th Sun midnight" (the gift option) and "we don't need a NEWYEAR5
+   discount code, just HOLIDAY5 is ok". So the vestibule's court packs panel (PacksHero.tsx)
+   carries, on its own clock:
+     · HOLIDAY5, 5% off any pack online, from Fri 18 Dec through Sun 10 Jan (no New Year code);
      · the gift line, "Gift a pack: extonsports.com/court-packs", for as long as the gift
        option is on sale: 18 Dec through Sun 10 Jan (locations.features.court_pack_gifts).
 
@@ -51,25 +49,15 @@ export const PACK_COUPONS: readonly PackCoupon[] = [
     code: "HOLIDAY5",
     percentOff: 5,
     from: "2026-12-18T05:00:00Z", // Fri 18 Dec, 00:00 Exton
-    until: "2027-01-04T05:00:00Z", // through Sun 3 Jan
-    untilWords: "Sun, Jan 3",
+    until: "2027-01-11T05:00:00Z", // through Sun 10 Jan
+    untilWords: "Sun, Jan 10",
     chip: "Holidays",
     lead: "Holiday offer",
-  },
-  {
-    code: "NEWYEAR5",
-    percentOff: 5,
-    from: "2027-01-04T05:00:00Z", // Mon 4 Jan, 00:00 Exton (HOLIDAY5 holds the wall 1–3 Jan)
-    until: "2027-01-15T05:00:00Z", // through Thu 14 Jan
-    untilWords: "Thu, Jan 14",
-    chip: "New Year",
-    lead: "New Year offer",
   },
 ];
 
 /** The gift option's sale window (the platform's court_pack_gifts feature): 18 Dec through Sun 10 Jan
- *  (Aniket, 17 Dec: "make it upto Jan 10th Sun midnight"; it was through 3 Jan). From 4 Jan the band
- *  beside it shows NEWYEAR5, the same 5%. */
+ *  (Aniket, 17 Dec: "make it upto Jan 10th Sun midnight"; it was through 3 Jan) — the same days as HOLIDAY5. */
 export const GIFT_LINE = {
   from: "2026-12-18T05:00:00Z",
   until: "2027-01-11T05:00:00Z", // 00:00 on Mon 11 Jan, Exton

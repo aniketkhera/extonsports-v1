@@ -255,7 +255,7 @@
   color: rgba(255, 255, 255, 0.45);
   margin: 0 0.5em;
 }
-/* The coupon band (DIWALI2026 first, HOLIDAY5 and NEWYEAR5 since 2026-12-17): a lit strip
+/* The coupon band (DIWALI2026 first, HOLIDAY5 since 2026-12-17): a lit strip
    in gold across the panel's foot, its lead-in set like the chip. */
 .coupon {
   margin: 0;

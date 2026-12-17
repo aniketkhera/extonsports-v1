@@ -33,15 +33,16 @@ test("every boundary is a midnight at the club, not in UTC", () => {
   assert.equal(club(Date.parse(GIFT_LINE.until)), "2027-01-11 00:00:00");
 });
 
-test("the dates are the ones Aniket set: from the 18th, holidays through Jan 3, New Year through Jan 14", () => {
-  const [h, n] = PACK_COUPONS;
+test("the dates are the ones Aniket set: HOLIDAY5 alone, from the 18th through Sun Jan 10 (no New Year code)", () => {
+  assert.equal(PACK_COUPONS.length, 1);
+  const [h] = PACK_COUPONS;
   assert.equal(h.code, "HOLIDAY5");
   assert.equal(h.percentOff, 5);
   assert.equal(club(Date.parse(h.from)), "2026-12-18 00:00:00");
-  assert.equal(club(Date.parse(h.until) - 1000), "2027-01-03 23:59:59");
-  assert.equal(n.code, "NEWYEAR5");
-  assert.equal(n.percentOff, 5);
-  assert.equal(club(Date.parse(n.until) - 1000), "2027-01-14 23:59:59");
+  assert.equal(club(Date.parse(h.until) - 1000), "2027-01-10 23:59:59");
+  // The gift line runs the same days.
+  assert.equal(GIFT_LINE.from, h.from);
+  assert.equal(GIFT_LINE.until, h.until);
 });
 
 test("the last day each band names is the last day it is up", () => {
@@ -60,31 +61,17 @@ test("nothing before the 18th, and nothing on the server render", () => {
   assert.equal(code(et(2026, 11, 5, 12)), null);
 });
 
-test("HOLIDAY5 and the gift line from midnight on the 18th through Jan 3", () => {
-  for (const t of [et(2026, 12, 18), et(2026, 12, 25, 9), et(2026, 12, 31, 23, 59), et(2027, 1, 3, 23, 59, 59)]) {
+test("HOLIDAY5 and the gift line from midnight on the 18th through the end of Sun Jan 10", () => {
+  for (const t of [et(2026, 12, 18), et(2026, 12, 25, 9), et(2027, 1, 1, 12), et(2027, 1, 4), et(2027, 1, 10, 23, 59, 59)]) {
     assert.equal(code(t), "HOLIDAY5", club(t));
     assert.equal(giftLineAt(t), true, club(t));
   }
 });
 
-test("Jan 1-3: both codes work, the wall shows HOLIDAY5 alone", () => {
-  for (const d of [1, 2, 3]) assert.equal(code(et(2027, 1, d, 12)), "HOLIDAY5");
-});
-
-test("NEWYEAR5 from Jan 4 through Jan 14; the gift line stays through Sun Jan 10", () => {
-  for (const t of [et(2027, 1, 4), et(2027, 1, 10, 18), et(2027, 1, 10, 23, 59, 59)]) {
-    assert.equal(code(t), "NEWYEAR5", club(t));
-    assert.equal(giftLineAt(t), true, club(t));
-  }
-  for (const t of [et(2027, 1, 11), et(2027, 1, 14, 23, 59, 59)]) {
-    assert.equal(code(t), "NEWYEAR5", club(t));
-    assert.equal(giftLineAt(t), false, club(t));
-  }
-});
-
-test("everything is down from midnight on Jan 15", () => {
-  assert.equal(code(et(2027, 1, 15)), null);
-  assert.equal(giftLineAt(et(2027, 1, 15)), false);
+test("everything is down from midnight on Mon Jan 11", () => {
+  assert.equal(code(et(2027, 1, 11)), null);
+  assert.equal(giftLineAt(et(2027, 1, 11)), false);
+  assert.equal(code(et(2027, 1, 14, 12)), null);
   assert.equal(code(et(2027, 6, 1)), null);
 });
 
