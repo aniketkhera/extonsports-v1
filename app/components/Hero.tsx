@@ -21,8 +21,11 @@ type PanelKey = "academies" | "recreation";
 /* marginTop 64 (below) clears the fixed nav, at every width. From 9 to 11 Dec 2026 a
    `clearNav` prop dropped it while the league's band sat under the nav and took that space; the
    band is pinned to the foot of the screen since 11 Dec (EptclBand.tsx), so the prop went and
-   the hero always clears the nav itself again. */
-export default function Hero() {
+   the hero always clears the nav itself again.
+   2026-12-17: `clearNav` is back for the holiday gift notice (HolidayGiftNotice.tsx), which sits
+   under the nav from 18 Dec to 3 Jan and takes that clearance itself; app/page.tsx passes false
+   only while it shows. Default true: without the notice, nothing changes. */
+export default function Hero({ clearNav = true }: { clearNav?: boolean } = {}) {
   const [hovered, setHovered] = useState<PanelKey | null>(null);
   const [isMobile, setIsMobile] = useState(false);
 
@@ -54,10 +57,10 @@ export default function Hero() {
       className={`relative ${isMobile ? "flex-col" : "flex"}`}
       style={
         isMobile
-          ? { marginTop: 64 }
+          ? { marginTop: clearNav ? 64 : 0 }
           : {
               display: "flex",
-              marginTop: 64,
+              marginTop: clearNav ? 64 : 0,
               // The recreation panel now carries a rate card and a booking
               // row, which can run past a short viewport. min-height keeps the
               // original full-bleed feel; the fixed height it replaced used to
