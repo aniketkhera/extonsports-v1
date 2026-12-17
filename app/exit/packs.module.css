@@ -23,11 +23,21 @@
 }
 
 /* ── THE HEAD ───────────────────────────────────────────────────────────────── */
+/* Chips over the title on the left; the gift tag (18 Dec – 3 Jan, packs-offers.ts) to the
+   right of both, where the title leaves room; the pitch under all of it. With no tag the
+   second column is empty and takes no width. */
 .head {
   display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas:
+    "chips gift"
+    "title gift"
+    "pitch pitch";
+  column-gap: calc(1.6 * var(--vw));
   justify-items: start;
 }
 .chips {
+  grid-area: chips;
   display: flex;
   gap: calc(0.7 * var(--vw));
 }
@@ -41,11 +51,13 @@
   background: #f89b72;
   padding: 0.38em 0.7em 0.4em 0.94em;
 }
-/* The coupon's chip: the festival's gold, so it never reads as one of the prices. */
+/* The coupon's chip: gold (Diwali's first, the holidays' since 2026-12-17), so it never
+   reads as one of the prices. */
 .chipGold {
   background: #ffc43d;
 }
 .title {
+  grid-area: title;
   margin: calc(1.8 * var(--vh)) 0 0;
   font-family: var(--font-cond), "Arial Narrow", sans-serif;
   font-weight: 700;
@@ -59,7 +71,48 @@
 .accent {
   color: #f89b72;
 }
+/* The gift tag (2026-12-17): a dashed gold tag, the coupon's gold and the code's dashed
+   edge, so it reads as part of the season's offer and never as one of the prices. Its
+   lead-in is set like the coupon band's; the address is typed, not scanned (the panel's
+   code stays on /packs for good). */
+.gift {
+  grid-area: gift;
+  align-self: center;
+  justify-self: end;
+  margin: calc(1.2 * var(--vh)) 0 0;
+  display: grid;
+  justify-items: start;
+  row-gap: calc(1.2 * var(--vh));
+  padding: calc(1.6 * var(--vh)) calc(0.9 * var(--vw)) calc(1.7 * var(--vh));
+  border: calc(0.12 * var(--vw)) dashed rgba(255, 196, 61, 0.8);
+  border-radius: calc(0.4 * var(--vw));
+  background: linear-gradient(135deg, rgba(255, 196, 61, 0.16) 0%, rgba(255, 196, 61, 0.05) 100%);
+}
+.giftLead {
+  font-family: var(--font-cond), "Arial Narrow", sans-serif;
+  font-weight: 700;
+  font-size: calc(1.25 * var(--vw));
+  line-height: 1;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: #0b1623;
+  background: #ffc43d;
+  padding: 0.22em 0.5em 0.24em 0.66em;
+  border-radius: calc(0.25 * var(--vw));
+}
+.giftUrl {
+  font-family: var(--font-cond), "Arial Narrow", sans-serif;
+  font-weight: 600;
+  font-size: calc(1.5 * var(--vw));
+  line-height: 1;
+  color: #ffffff;
+  white-space: nowrap;
+}
+.giftUrl span {
+  color: #ffc43d;
+}
 .pitch {
+  grid-area: pitch;
   margin: calc(1.6 * var(--vh)) 0 0;
   font-size: calc(1.95 * var(--vw));
   font-weight: 500;
@@ -202,8 +255,8 @@
   color: rgba(255, 255, 255, 0.45);
   margin: 0 0.5em;
 }
-/* The Diwali band: a lit strip in gold across the panel's foot, its lead-in set like
-   the chip. */
+/* The coupon band (DIWALI2026 first, HOLIDAY15 and NEWYEAR15 since 2026-12-17): a lit strip
+   in gold across the panel's foot, its lead-in set like the chip. */
 .coupon {
   margin: 0;
   display: flex;
@@ -234,7 +287,7 @@
   color: #ffffff;
   font-weight: 700;
 }
-/* The code as something you type: dashed edge, tracked caps, in the festival's gold. */
+/* The code as something you type: dashed edge, tracked caps, in the offer's gold. */
 .code {
   font-family: var(--font-cond), "Arial Narrow", sans-serif;
   font-weight: 600;
