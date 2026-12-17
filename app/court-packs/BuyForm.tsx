@@ -12,7 +12,8 @@ import {
 import { couponCoversAny, couponTyped, normaliseCouponCode, pricedOfferFor } from "@/lib/my-bookings/coupon";
 import { isEmailShape } from "@/lib/my-bookings/guard";
 import {
-  GIFT_MESSAGE_MAX, GIFT_NAME_MAX, clubToday, deliverOnFor, giftDateChoices, parseGift, type GiftInput, type GiftWhen,
+  GIFT_MESSAGE_LINES, GIFT_MESSAGE_MAX, GIFT_NAME_MAX, clubToday, deliverOnFor, giftDateChoices, giftMessageLines, parseGift,
+  type GiftInput, type GiftWhen,
 } from "@/lib/my-bookings/gift";
 import { PACK_TERMS_PATH, bookWithPackUrl } from "@/lib/booking";
 import { BTN_PRIMARY, BTN_SECONDARY, BTN_TEXT, ERROR, INPUT, LABEL, postJson } from "../my-bookings/_components/ui";
@@ -649,7 +650,9 @@ export default function BuyForm({
           second status region: the coupon's live region stays the form's only one (2026-10-29
           review), and the prices beside it change in plain sight. */}
       {personalOnPage && (
-        <p className="text-[var(--color-ember)] text-[0.9rem] font-semibold mt-1.5">{PACK_BUY_COPY.personalApplied}</p>
+        <p className="text-[var(--color-ember)] text-[0.9rem] font-semibold mt-1.5">
+          {giftOn ? GIFT_COPY.theirPriceApplied : PACK_BUY_COPY.personalApplied}
+        </p>
       )}
 
       {giftOn && gifts && giftDates && (
@@ -704,7 +707,7 @@ export default function BuyForm({
             className={`${INPUT} resize-y`}
           />
           <p id="gift-message-count" className="text-white/60 text-[0.8rem] text-right mt-1">
-            {giftMessageCount(giftMessage.length, GIFT_MESSAGE_MAX)}
+            {giftMessageCount(giftMessage.length, GIFT_MESSAGE_MAX, giftMessageLines(giftMessage), GIFT_MESSAGE_LINES)}
           </p>
 
           {/* Send it: Today, Christmas morning while 25 Dec is ahead and in the window, or a

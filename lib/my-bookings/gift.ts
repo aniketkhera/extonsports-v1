@@ -28,15 +28,25 @@ import { PACK_GIFT_CARD_PATH } from '../booking'
 export const GIFT_NAME_MAX = 60
 /** The message: up to 300 characters, optional (the platform's CHECK). */
 export const GIFT_MESSAGE_MAX = 300
+/**
+ * The message: up to 8 lines, blank ones counted. This site's own rule, not the platform's:
+ * the 300 characters alone let a short note run to a dozen lines, and the card then prints on
+ * two pages (review, 17 Dec 2026). Eight lines of 300 characters, under a 60-character name,
+ * print on one US Letter page (gift-card.module.css, checked by printing the real page).
+ */
+export const GIFT_MESSAGE_LINES = 8
 
 /** Control characters (C0, DEL, C1). */
 const CONTROL = /[\u0000-\u001F\u007F-\u009F]/g
 /** Control characters other than the line feed — the message keeps its lines. */
 const CONTROL_BUT_LF = /[\u0000-\u0009\u000B-\u001F\u007F-\u009F]/g
-// Invisible formatting a card must not print — zero-width and bidirectional controls (a name
-// that reverses the line after it), the soft hyphen and the BOM. Written as \u escapes, as in
-// lib/eptcl.ts: never the characters themselves.
-const INVISIBLE = /[­​-‏‪-‮⁠-⁤⁦-⁯﻿]/g
+// Invisible formatting a card must not print — zero-width space, the LRM/RLM marks and the
+// bidirectional embeddings, overrides and isolates (a name that reverses the line after it),
+// the word joiner and invisible operators, the soft hyphen and the BOM. NOT the zero-width
+// non-joiner and joiner (U+200C, U+200D): the joiner builds emoji such as the Santa and the
+// rainbow flag, some Persian and Indic names need the non-joiner, and the platform keeps both.
+// Written as \u escapes, as in lib/eptcl.ts: never the characters themselves.
+const INVISIBLE = /[\u00AD\u200B\u200E\u200F\u202A-\u202E\u2060-\u2064\u2066-\u206F\uFEFF]/g
 
 /** A real calendar date, YYYY-MM-DD ('2026-02-30' is not one). */
 export function isYmd(v: unknown): v is string {
@@ -56,17 +66,10 @@ export function cleanGiftName(v: unknown): string | null {
   return s.length >= 1 && s.length <= GIFT_NAME_MAX ? s : null
 }
 
-/**
- * The message: line breaks kept (as \n, no more than one blank line in a row), other control
- * and invisible characters gone, spaces at line ends trimmed, the whole trimmed. '' when there
- * is none; null when it is over 300 characters or not text. Counted in UTF-16 units — an
- * emoji counts two — which is never more than the platform's own count, so a message this
- * accepts the platform accepts too.
- */
-export function cleanGiftMessage(v: unknown): string | null {
-  if (v === undefined || v === null) return ''
-  if (typeof v !== 'string') return null
-  const s = v
+/** Line breaks as \n, no more than one blank line in a row; control and invisible characters
+ *  gone, spaces at line ends trimmed, the whole trimmed. */
+function tidyMessage(v: string): string {
+  return v
     .replace(/\r\n?/g, '\n')
     .replace(INVISIBLE, '')
     .replace(CONTROL_BUT_LF, ' ')
@@ -75,7 +78,28 @@ export function cleanGiftMessage(v: unknown): string | null {
     .join('\n')
     .replace(/\n{3,}/g, '\n\n')
     .trim()
-  return s.length <= GIFT_MESSAGE_MAX ? s : null
+}
+
+/** How many lines the message is, as cleanGiftMessage counts them: 0 for none. */
+export function giftMessageLines(v: unknown): number {
+  if (typeof v !== 'string') return 0
+  const s = tidyMessage(v)
+  return s ? s.split('\n').length : 0
+}
+
+/**
+ * The message: line breaks kept (as \n, no more than one blank line in a row), other control
+ * and invisible characters gone, spaces at line ends trimmed, the whole trimmed. '' when there
+ * is none; null when it is over 300 characters or 8 lines, or not text. Counted in UTF-16
+ * units — an emoji counts two — which is never more than the platform's own count, so a
+ * message this accepts the platform accepts too.
+ */
+export function cleanGiftMessage(v: unknown): string | null {
+  if (v === undefined || v === null) return ''
+  if (typeof v !== 'string') return null
+  const s = tidyMessage(v)
+  if (s.length > GIFT_MESSAGE_MAX) return null
+  return s && s.split('\n').length > GIFT_MESSAGE_LINES ? null : s
 }
 
 /** The address as the platform keys it: trimmed, lower-case. */

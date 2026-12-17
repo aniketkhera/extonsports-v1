@@ -126,7 +126,8 @@ export default async function PackReadyPage({
   const name = v.name ?? offer?.name ?? v.sport;
   if (name) rows.push([PACK_BUY_COPY.rowPack, name]);
   if (v.credits !== null) rows.push([PACK_BUY_COPY.rowCredits, ofLeft(v.credits, v.credits)]);
-  if (windowDays !== null) rows.push([PACK_BUY_COPY.rowValid, validWindowText(windowDays)]);
+  // A gift's window runs from the recipient's first game, not the buyer's.
+  if (windowDays !== null) rows.push([PACK_BUY_COPY.rowValid, validWindowText(windowDays, v.gift ? "their" : "your")]);
   if (v.priceCents !== null) rows.push([PACK_BUY_COPY.rowPaid, paidByCard(v.priceCents)]);
   if (v.priceCents !== null && v.couponCode !== null && v.listPriceCents !== null) {
     rows.push([PACK_BUY_COPY.rowCoupon, couponPaidLine(v.couponCode, v.listPriceCents, v.priceCents)]);

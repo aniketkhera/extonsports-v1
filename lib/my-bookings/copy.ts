@@ -1130,9 +1130,12 @@ export function checkoutMessage(
   }
 }
 
-/** "60 days from your first game" — the ready screen's Valid row; "120 days…" for a 10-pack. */
-export function validWindowText(windowDays: number): string {
-  return `${windowDays} days from your first game`
+/**
+ * "60 days from your first game" — the ready screen's Valid row; "120 days…" for a 10-pack.
+ * A gift's buyer never plays it: "60 days from their first game" (2026-12-17 review).
+ */
+export function validWindowText(windowDays: number, whose: 'your' | 'their' = 'your'): string {
+  return `${windowDays} days from ${whose} first game`
 }
 
 /** "$200.00 by card". */
@@ -1166,6 +1169,8 @@ export const GIFT_COPY = {
   // Spec (Website 1): the existing holder email field, relabelled.
   theirEmail: 'Their email',
   theirEmailHelp: 'The pack lives here — we email them their gift.',
+  // Under Their email, when that address has its own price: it is theirs, not the buyer's.
+  theirPriceApplied: 'Their price for this email is applied.',
   fromName: 'Your name (From)',
   fromHelp: 'As it should read on the card.',
   yourEmail: 'Your email',
@@ -1186,7 +1191,7 @@ export const GIFT_COPY = {
   needFromName: 'Enter your name, so they know who it is from (up to 60 characters).',
   needBuyerEmail: 'Enter your email address, so we can send you the receipt and the gift card.',
   sameEmail: 'Their email and your email are the same. A pack for yourself is a normal purchase: turn off "This is a gift".',
-  messageTooLong: 'Keep the message to 300 characters or fewer.',
+  messageTooLong: 'Keep the message to 300 characters and 8 lines or fewer.',
   // The platform's refusals at Pay.
   closed: 'Gift packs are not on sale right now. Nothing was charged. Turn off "This is a gift" to buy a pack for yourself.',
   badGift: 'Check the gift details and try again. Nothing was charged.',
@@ -1237,9 +1242,9 @@ export function giftWhenTile(when: 'today' | 'christmas' | 'date', day: string):
   return when === 'date' ? `Until ${d}` : d
 }
 
-/** "123 / 300" under the message box. */
-export function giftMessageCount(n: number, max: number): string {
-  return `${n} / ${max}`
+/** "123 / 300 characters · 3 / 8 lines" under the message box (gift.ts: both are limits). */
+export function giftMessageCount(n: number, max: number, lines: number, maxLines: number): string {
+  return `${n} / ${max} characters · ${lines} / ${maxLines} lines`
 }
 
 const LONG_DAY = new Intl.DateTimeFormat('en-US', { weekday: 'long', month: 'long', day: 'numeric', timeZone: 'UTC' })
