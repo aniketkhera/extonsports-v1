@@ -5,10 +5,10 @@
    then "we should start promoting it tomorrow - 18th. So make it start from the 18th".
 
    So the vestibule's court packs panel (PacksHero.tsx) carries, on its own clock:
-     · HOLIDAY15, 15% off any pack online, from Fri 18 Dec through Sun 3 Jan;
-     · NEWYEAR15, 15% off, from Mon 4 Jan through Thu 14 Jan. The code itself runs from 1 Jan
+     · HOLIDAY5, 5% off any pack online, from Fri 18 Dec through Sun 3 Jan;
+     · NEWYEAR5, 5% off, from Mon 4 Jan through Thu 14 Jan. The code itself runs from 1 Jan
        (the gift-packs spec), so 1–3 Jan has two good codes; the wall shows ONE code at a
-       time and keeps HOLIDAY15 until it ends, because a second code beside it is a coin
+       time and keeps HOLIDAY5 until it ends, because a second code beside it is a coin
        toss for whoever reads it;
      · the gift line, "Gift a pack: extonsports.com/court-packs", for as long as the gift
        option is on sale: 18 Dec through 3 Jan (locations.features.court_pack_gifts).
@@ -39,7 +39,7 @@ export type PackCoupon = {
   until: string;
   /** Its last day, as the band says it. */
   untilWords: string;
-  /** The gold chip beside NEW, before " · 15% off". */
+  /** The gold chip beside NEW, before " · 5% off". */
   chip: string;
   /** The band's lead-in, in the chip's style. */
   lead: string;
@@ -48,8 +48,8 @@ export type PackCoupon = {
 /** In date order, one at a time: the first whose window holds `now` is the one shown. */
 export const PACK_COUPONS: readonly PackCoupon[] = [
   {
-    code: "HOLIDAY15",
-    percentOff: 15,
+    code: "HOLIDAY5",
+    percentOff: 5,
     from: "2026-12-18T05:00:00Z", // Fri 18 Dec, 00:00 Exton
     until: "2027-01-04T05:00:00Z", // through Sun 3 Jan
     untilWords: "Sun, Jan 3",
@@ -57,9 +57,9 @@ export const PACK_COUPONS: readonly PackCoupon[] = [
     lead: "Holiday offer",
   },
   {
-    code: "NEWYEAR15",
-    percentOff: 15,
-    from: "2027-01-04T05:00:00Z", // Mon 4 Jan, 00:00 Exton (HOLIDAY15 holds the wall 1–3 Jan)
+    code: "NEWYEAR5",
+    percentOff: 5,
+    from: "2027-01-04T05:00:00Z", // Mon 4 Jan, 00:00 Exton (HOLIDAY5 holds the wall 1–3 Jan)
     until: "2027-01-15T05:00:00Z", // through Thu 14 Jan
     untilWords: "Thu, Jan 14",
     chip: "New Year",

@@ -34,7 +34,7 @@ import k from "./packs.module.css";
    quotes the wrong price is worse than none.
 
    THE COUPONS AND THE GIFT LINE are packs-offers.ts's dated list (2026-12-17; read the why
-   there): HOLIDAY15 from Fri 18 Dec through Sun 3 Jan, NEWYEAR15 from Mon 4 Jan through
+   there): HOLIDAY5 from Fri 18 Dec through Sun 3 Jan, NEWYEAR5 from Mon 4 Jan through
    Thu 14 Jan, one at a time, and "Gift a pack: extonsports.com/court-packs" for as long as
    the gift option is on sale (18 Dec through 3 Jan). The look is the one Aniket passed for
    DIWALI2026 (5% off, valid_until 2026-11-09 05:00 UTC, "that's awesome.. push it to
