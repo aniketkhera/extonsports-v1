@@ -2,7 +2,7 @@ import { HOLIDAY_GIFT_CTA, holidayGiftHref, holidayGiftText } from "@/lib/holida
 
 /* The holiday gift notice, 2026-12-17 (lib/holiday-promo.ts says why and when): one slim strip
    under the fixed nav, the whole strip a link to the buy page with the gift tick on and
-   the day's code filled in (HOLIDAY5 through 3 Jan, NEWYEAR5 4–10 Jan). It does not displace the league's band, which stays pinned to the foot
+   HOLIDAY5 filled in through 3 Jan; from 4 to 10 Jan, the gift alone (no code). It does not displace the league's band, which stays pinned to the foot
    of the screen (EptclBand.tsx).
 
    It takes the nav's 64px clearance, so the hero drops its own while it shows (app/page.tsx
