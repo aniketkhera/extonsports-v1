@@ -13,7 +13,7 @@
     "@types/three": "^0.184.1",
     "@vercel/analytics": "^2.0.1",
     "framer-motion": "^11.18.0",
-    "mailer-admin": "git+https://github.com/aniketkhera/mailer-admin.git#6b454842be546ce86ec343902e055c9f4669b424",
+    "mailer-admin": "git+https://github.com/aniketkhera/mailer-admin.git#28c1704900cef6b83a9d0437e2803c1a5034dd2e",
     "next": "16.2.6",
     "react": "19.2.4",
     "react-dom": "19.2.4",
