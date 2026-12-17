@@ -6,14 +6,14 @@ import {
 } from "@/lib/my-bookings/view";
 import {
   COPY, FALLBACK_PHONE, GIFT_COPY, PACK_BUY_COPY, bookingAndChanges, checkoutMessage, couponApplied, couponAppliedNotice,
-  couponMessage, giftFormMessage, giftMessageCount, giftWhenTile, money,
+  couponMessage, giftFormMessage, giftMessageCount, money,
   packSportsLine, payButton, perHourLine, sizeTile, sportTilePrice, whatYouGet, youSave,
 } from "@/lib/my-bookings/copy";
 import { couponCoversAny, couponTyped, normaliseCouponCode, pricedOfferFor } from "@/lib/my-bookings/coupon";
 import { isEmailShape } from "@/lib/my-bookings/guard";
 import {
-  GIFT_MESSAGE_LINES, GIFT_MESSAGE_MAX, GIFT_NAME_MAX, clubToday, deliverOnFor, giftDateChoices, giftMessageLines, parseGift,
-  type GiftInput, type GiftWhen,
+  GIFT_MESSAGE_LINES, GIFT_MESSAGE_MAX, GIFT_NAME_MAX, clubToday, giftDateChoices, giftMessageLines, parseGift,
+  type GiftInput,
 } from "@/lib/my-bookings/gift";
 import { PACK_TERMS_PATH, bookWithPackUrl } from "@/lib/booking";
 import { BTN_PRIMARY, BTN_SECONDARY, BTN_TEXT, ERROR, INPUT, LABEL, postJson } from "../my-bookings/_components/ui";
@@ -256,17 +256,11 @@ export default function BuyForm({
   const [fromName, setFromName] = useState("");
   const [buyerEmail, setBuyerEmail] = useState("");
   const [giftMessage, setGiftMessage] = useState("");
-  const [when, setWhen] = useState<GiftWhen>("today");
-  const [picked, setPicked] = useState("");
+  // "Deliver on" (Aniket, 2026-12-17: "add a date - deliver on - that's the date when they get in their
+  // email (default to the day of the booking)"): one date field, starting on the club's today, from
+  // today to the window's last day; a "Christmas Day" button sets 25 Dec while it is still ahead.
   const giftDates = gifts ? giftDateChoices(gifts.today, gifts.until) : null;
-  // Each tile: what it is, a label, and the day under it (copy.ts giftWhenTile).
-  const sendChoices: [GiftWhen, string, string][] = giftDates
-    ? [
-        ["today", GIFT_COPY.today, giftDates.min],
-        ...(giftDates.christmas ? [["christmas", GIFT_COPY.christmas, giftDates.christmas] as [GiftWhen, string, string]] : []),
-        ...(giftDates.max > giftDates.min ? [["date", GIFT_COPY.pickDate, giftDates.max] as [GiftWhen, string, string]] : []),
-      ]
-    : [];
+  const [deliverOn, setDeliverOn] = useState(giftDates?.min ?? "");
 
   // The sports in the platform's order, each once.
   const sports = offers.filter((o, i) => offers.findIndex((x) => x.sportId === o.sportId) === i);
@@ -404,7 +398,7 @@ export default function BuyForm({
       const today = clubToday();
       if (today > gifts.until) return setError(checkoutMessage("gifts_closed", phone));
       const g = parseGift(
-        { recipientName, fromName, buyerEmail, message: giftMessage, deliverOn: deliverOnFor(when, picked, today, gifts.until) ?? "" },
+        { recipientName, fromName, buyerEmail, message: giftMessage, deliverOn },
         email,
         { today, until: gifts.until },
       );
@@ -710,51 +704,39 @@ export default function BuyForm({
             {giftMessageCount(giftMessage.length, GIFT_MESSAGE_MAX, giftMessageLines(giftMessage), GIFT_MESSAGE_LINES)}
           </p>
 
-          {/* Send it: Today, Christmas morning while 25 Dec is ahead and in the window, or a
-              date up to the window's last day (gift.ts giftDateChoices). Past options are not
-              offered; "Pick a date" only when there is more than one day to pick from. */}
-          <fieldset className="mt-4">
-            <legend className={LABEL}>{GIFT_COPY.sendIt}</legend>
-            <div
-              className="grid gap-2"
-              style={cols(sendChoices.length)}
-            >
-              {sendChoices.map(([w, label, day]) => {
-                const on = when === w;
-                return (
-                  <label key={w} className={`${TILE} ${on ? TILE_ON : TILE_OFF}`}>
-                    <input
-                      type="radio"
-                      name="giftWhen"
-                      value={w}
-                      checked={on}
-                      onChange={() => setWhen(w)}
-                      className="sr-only"
-                    />
-                    <span className="text-mono text-[0.68rem] tracking-[0.06em] uppercase">{label}</span>
-                    <small className={`block text-[0.8rem] mt-0.5 ${on ? "" : "text-white/60"}`}>{giftWhenTile(w, day)}</small>
-                  </label>
-                );
-              })}
-            </div>
-            {when === "date" && giftDates.max > giftDates.min && (
-              <>
-                <label htmlFor="gift-date" className={`${LABEL} mt-3`}>
-                  {GIFT_COPY.dateLabel}
-                </label>
-                <input
-                  id="gift-date"
-                  name="deliverOn"
-                  type="date"
-                  min={giftDates.min}
-                  max={giftDates.max}
-                  value={picked}
-                  onChange={(e) => setPicked(e.target.value)}
-                  className={INPUT}
-                />
-              </>
+          {/* Deliver on: the day the recipient's gift email goes, starting on today (the club's), from
+              today to the window's last day (gift.ts giftDateChoices). "Christmas Day" fills in 25 Dec
+              while it is still ahead and in the window. */}
+          <label htmlFor="gift-date" className={`${LABEL} mt-4`}>
+            {GIFT_COPY.deliverOn}
+          </label>
+          <div className="flex gap-2 items-stretch">
+            <input
+              id="gift-date"
+              name="deliverOn"
+              type="date"
+              required
+              min={giftDates?.min}
+              max={giftDates?.max}
+              value={deliverOn}
+              onChange={(e) => setDeliverOn(e.target.value)}
+              aria-describedby="gift-date-help"
+              className={`${INPUT} flex-1`}
+            />
+            {giftDates?.christmas && (
+              <button
+                type="button"
+                onClick={() => setDeliverOn(giftDates.christmas as string)}
+                aria-pressed={deliverOn === giftDates.christmas}
+                className={`${TILE} ${deliverOn === giftDates.christmas ? TILE_ON : TILE_OFF} px-3 whitespace-nowrap text-mono text-[0.68rem] tracking-[0.06em] uppercase`}
+              >
+                {GIFT_COPY.christmasDay}
+              </button>
             )}
-          </fieldset>
+          </div>
+          <p id="gift-date-help" className="text-white/60 text-[0.8rem] mt-1">
+            {GIFT_COPY.deliverOnHelp}
+          </p>
         </>
       )}
 

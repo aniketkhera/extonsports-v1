@@ -1178,7 +1178,11 @@ export const GIFT_COPY = {
   message: 'Message (optional)',
   messagePlaceholder: 'Happy holidays! See you on court.',
   sendIt: 'Send it',
-  // The three "Send it" tiles: a label, and under it the day (giftWhenTile).
+  // The "Deliver on" date (2026-12-17, replaced the Today / Christmas morning / Pick a date tiles).
+  deliverOn: 'Deliver on',
+  deliverOnHelp: "The day we email them their gift: right away if it's today, or from 7 AM on a later day.",
+  christmasDay: 'Christmas Day',
+  // The old tiles' words, kept for giftWhenTile (copy tests) and nothing on the form.
   today: 'Today',
   christmas: 'Christmas morning',
   pickDate: 'Pick a date',
