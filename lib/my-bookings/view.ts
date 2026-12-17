@@ -1118,7 +1118,9 @@ function toCouponPrice(raw: unknown, percentOff: number, roundDownCents: number 
   // further under — $330 for a $350 pack at "5% off" is $332.50 rounded down to the nearest $5
   // — and still never over the exact percent.
   const exact = (listPriceCents * (100 - percentOff)) / 100
-  if (priceCents > exact || exact - priceCents >= credits + (roundDownCents ?? 0)) return null
+  // Rounding to a multiple of r and then to whole cents a credit can lose up to r plus about two
+  // cents a credit (review, 17 Dec), so the allowance is r + 2 × credits.
+  if (priceCents > exact || exact - priceCents >= credits + (roundDownCents === null ? 0 : roundDownCents + credits)) return null
   return { sportId, credits, listPriceCents, priceCents }
 }
 
