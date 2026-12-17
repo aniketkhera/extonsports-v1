@@ -23,7 +23,7 @@ type PanelKey = "academies" | "recreation";
    band is pinned to the foot of the screen since 11 Dec (EptclBand.tsx), so the prop went and
    the hero always clears the nav itself again.
    2026-12-17: `clearNav` is back for the holiday gift notice (HolidayGiftNotice.tsx), which sits
-   under the nav from 18 Dec to 3 Jan and takes that clearance itself; app/page.tsx passes false
+   under the nav from 18 Dec to 10 Jan and takes that clearance itself; app/page.tsx passes false
    only while it shows. Default true: without the notice, nothing changes. */
 export default function Hero({ clearNav = true }: { clearNav?: boolean } = {}) {
   const [hovered, setHovered] = useState<PanelKey | null>(null);

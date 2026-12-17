@@ -98,7 +98,7 @@ import PhoneText from "../my-bookings/_components/PhoneText";
    there is no field for it to label.
 
    A GIFT, 2026-12-17. Aniket: "design a gift pack for people who want to gift a 5 or 10 pack" →
-   "Yes, build it", on sale until 3 Jan (lib/my-bookings/gift.ts has the rules). Only while the
+   "Yes, build it", on sale until 3 Jan, then "make it upto Jan 10th Sun midnight" (lib/my-bookings/gift.ts has the rules). Only while the
    page passes `gifts` — the platform's offers said gifts.open and the club's today is on or
    before its last day — a "This is a gift" tick sits above the email: off unless the page came
    with ?gift=1. Ticked, the form asks, in this order: Their name; Their email (the SAME field

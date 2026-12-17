@@ -1155,7 +1155,7 @@ export function purchaseUnknown(phone: string = FALLBACK_PHONE): string {
 
 /* ── gift packs (2026-12-17) ───────────────────────────────────────────────────────────
    Aniket, 17 Dec 2026: "design a gift pack for people who want to gift a 5 or 10 pack" → "Yes,
-   build it"; on sale until 3 Jan; "we should start promoting it tomorrow - 18th". The rules are
+   build it"; on sale until 3 Jan, then until Sun 10 Jan; "we should start promoting it tomorrow - 18th". The rules are
    ./gift.ts; every sentence the buy form, the ready page and the printable card say about a
    gift is here. Two rules hold for every one of them:
      • the RECIPIENT never sees a price — the card says hours, not dollars;

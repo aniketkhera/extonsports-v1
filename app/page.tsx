@@ -35,7 +35,7 @@ export default function Home() {
   // bubble parked above the band. No band, no class, no padding: nothing is left reserved,
   // except that below md the footer always keeps room for the bubble (.home-root).
   const band = eptclBandShowing();
-  // The holiday gift notice, 18 Dec – 3 Jan (lib/holiday-promo.ts): a strip under the nav, which
+  // The holiday gift notice, 18 Dec – 10 Jan (lib/holiday-promo.ts): a strip under the nav, which
   // takes the nav's clearance, so the hero drops its own while it shows. The league's band at the
   // foot of the screen is untouched.
   const holiday = holidayGiftNoticeShowing();

@@ -2,7 +2,7 @@
 // gift card share. Pure: node:test loads it as is.
 //
 // Aniket, 17 Dec 2026: "design a gift pack for people who want to gift a 5 or 10 pack" →
-// "Yes, build it"; on sale "until 3 Jan"; "we should start promoting it tomorrow - 18th". The
+// "Yes, build it"; on sale "until 3 Jan", then "make it upto Jan 10th Sun midnight" (17 Dec); "we should start promoting it tomorrow - 18th". The
 // spec is orangish-app's (claude-scratch/gift-packs/SPEC.md, "## Website"); the platform owns
 // the gift itself (court_pack_gifts, beside an ordinary pack) and every rule that matters.
 //
