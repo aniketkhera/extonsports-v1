@@ -138,10 +138,16 @@ export type GiftWhen = 'today' | 'christmas' | 'date'
  * Spec (Website 1): "Today / Christmas morning (25 Dec) / pick a date ≤ gifts.until; hide past
  * options."
  */
-export function giftDateChoices(today: string, until: string): { christmas: string | null; min: string; max: string } {
+export function giftDateChoices(today: string, until: string): { christmas: string | null; newYear: string | null; min: string; max: string } {
   const xmas = `${today.slice(0, 4)}-12-25`
+  // New Year's Day (Aniket, 2026-12-17: "add two buttons - christmas and new years day"): the next
+  // 1 Jan — next year's while today is in December — on the same rule as Christmas: only while it
+  // is still ahead (on 1 Jan itself today IS that day) and not after `until`.
+  const year = Number(today.slice(0, 4))
+  const newYear = `${today.slice(5, 7) === '12' ? year + 1 : year}-01-01`
   return {
     christmas: today < xmas && xmas <= until ? xmas : null,
+    newYear: today < newYear && newYear <= until ? newYear : null,
     min: today,
     max: until >= today ? until : today,
   }

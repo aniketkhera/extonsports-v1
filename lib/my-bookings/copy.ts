@@ -1182,6 +1182,7 @@ export const GIFT_COPY = {
   deliverOn: 'Deliver on',
   deliverOnHelp: "The day we email them their gift: right away if it's today, or from 7 AM on a later day.",
   christmasDay: 'Christmas Day',
+  newYearsDay: "New Year's Day",
   // The old tiles' words, kept for giftWhenTile (copy tests) and nothing on the form.
   today: 'Today',
   christmas: 'Christmas morning',
