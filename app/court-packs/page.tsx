@@ -48,7 +48,7 @@ import BuyForm from "./BuyForm";
 // coupon. The page renders the same for any code — it is not looked up here; Apply asks.
 //
 // ?gift=1, 2026-12-17 (gift packs; lib/my-bookings/gift.ts): the form's "This is a gift" tick
-// starts on — the home page's holiday notice links here with it and ?code=HOLIDAY15. The tick
+// starts on — the home page's holiday notice links here with it and ?code=HOLIDAY5. The tick
 // exists only while the platform's offers say gifts.open and the club's today is on or before
 // the window's last day; otherwise ?gift=1 changes nothing.
 

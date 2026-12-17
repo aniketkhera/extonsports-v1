@@ -1,7 +1,7 @@
 // The home page's holiday gift notice, 2026-12-17. Aniket, 17 Dec 2026: "let's create some
 // promotions for christmas and new years.. also design a gift pack", then "we should start
 // promoting it tomorrow - 18th. So make it start from the 18th". The spec's words (Website 5):
-// "Give the gift of game time: court packs, 15% off with code HOLIDAY15", linking to the buy
+// "Give the gift of game time: court packs, 5% off with code HOLIDAY5", linking to the buy
 // page with the gift tick on and the code filled in, from 18 Dec through 3 Jan, club time.
 //
 // DATED, LIKE THE LEAGUE BAND (lib/eptcl.ts registrationOpen): the home page revalidates hourly
@@ -10,13 +10,13 @@
 //
 // ⚠️ NOT BEHIND PACKS_LIVE, on purpose: that switch still hides the site's standing "Court packs"
 // links (Hero, Footer, sitemap), and this is the one dated exception the spec asks for — the
-// buy page has been on sale since the platform's court_packs_public went on. HOLIDAY15 itself
+// buy page has been on sale since the platform's court_packs_public went on. HOLIDAY5 itself
 // is a platform row (court_pack_coupons) the owner adds at go-live; until it exists, ?code=
 // shows "That code isn't valid or has expired." and the list prices.
 
 import { PACK_PATH } from './booking'
 
-export const HOLIDAY_GIFT_CODE = 'HOLIDAY15'
+export const HOLIDAY_GIFT_CODE = 'HOLIDAY5'
 /** 00:00 on 18 Dec 2026, Exton (EST, UTC−5). */
 export const HOLIDAY_GIFT_FROM_MS = Date.parse('2026-12-18T00:00:00-05:00')
 /** The end of 3 Jan 2027, Exton: 00:00 on 4 Jan (EST). */
@@ -24,7 +24,7 @@ export const HOLIDAY_GIFT_UNTIL_MS = Date.parse('2027-01-04T00:00:00-05:00')
 
 /** The buy page with the gift tick on and the code applied on load. */
 export const HOLIDAY_GIFT_HREF = `${PACK_PATH}?gift=1&code=${HOLIDAY_GIFT_CODE}`
-export const HOLIDAY_GIFT_TEXT = `Give the gift of game time: court packs, 15% off with code ${HOLIDAY_GIFT_CODE}`
+export const HOLIDAY_GIFT_TEXT = `Give the gift of game time: court packs, 5% off with code ${HOLIDAY_GIFT_CODE}`
 export const HOLIDAY_GIFT_CTA = 'Gift a pack'
 
 export function holidayGiftNoticeShowing(now: number = Date.now()): boolean {
