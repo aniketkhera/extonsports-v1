@@ -1078,7 +1078,8 @@ export function toGiftCard(json: unknown): GiftCardView | null {
 /* ── a coupon's quote (POST /api/public/court-packs/quote, 2026-10-29) ──────────────────
    Aniket, 2026-10-29: "let's add a textbox that accepts a COUPON CODE", then DIWALI2026,
    through Sun 8 Nov, at "5% pls..". The platform answers what each offer costs under the code
-   (cp_coupon_quote → cp_coupon_unit, the SAME arithmetic cp_create_pending charges with), and
+   (cp_coupon_quote → cp_coupon_price, 2026-12-17 — cp_coupon_unit before — the SAME arithmetic
+   cp_create_pending charges with), and
    this is the only way that answer reaches a page. */
 
 /** One offer's price under the coupon. (sportId, credits) names the offer, as at checkout. */
@@ -1088,11 +1089,15 @@ export type CouponQuoteView = {
   percentOff: number // 1–50, the platform's CHECK
   validUntil: string // ISO; exclusive (the platform's valid_until)
   prices: CouponPriceView[]
+  /** 2026-12-17: the coupon rounds each pack DOWN to a multiple of this many cents (HOLIDAY5:
+   *  500, the nearest $5 — Aniket: "round down to the nearest $5, so 261 becomes 260 and 332
+   *  becomes 330"); null = exact cents. The platform's cp_coupon_price prices it. */
+  roundDownCents: number | null
 }
 
 const MAX_COUPON_PRICES = 40
 
-function toCouponPrice(raw: unknown, percentOff: number): CouponPriceView | null {
+function toCouponPrice(raw: unknown, percentOff: number, roundDownCents: number | null = null): CouponPriceView | null {
   const p = obj(raw)
   if (!p) return null
   const sportId = typeof p.sportId === 'string' && UUID_RE.test(p.sportId) ? p.sportId : null
@@ -1109,8 +1114,13 @@ function toCouponPrice(raw: unknown, percentOff: number): CouponPriceView | null
   // up to one cent a credit under the exact percent — never over it, and never further off.
   // The rule is a bound, not the formula: a rounding change on the platform still passes,
   // and a price that disagrees with its own percent never reaches a page.
+  // 2026-12-17: a coupon that rounds (roundDownCents, HOLIDAY5: 500) may be up to that much
+  // further under — $330 for a $350 pack at "5% off" is $332.50 rounded down to the nearest $5
+  // — and still never over the exact percent.
   const exact = (listPriceCents * (100 - percentOff)) / 100
-  if (priceCents > exact || exact - priceCents >= credits) return null
+  // Rounding to a multiple of r and then to whole cents a credit can lose up to r plus about two
+  // cents a credit (review, 17 Dec), so the allowance is r + 2 × credits.
+  if (priceCents > exact || exact - priceCents >= credits + (roundDownCents === null ? 0 : roundDownCents + credits)) return null
   return { sportId, credits, listPriceCents, priceCents }
 }
 
@@ -1129,12 +1139,16 @@ export function toCouponQuote(json: unknown, asked: string): CouponQuoteView | n
   const percentOff = count(j.percentOff, 1, 50)
   const validUntil = iso(j.validUntil)
   if (!code || percentOff === null || !validUntil) return null
+  // 2026-12-17: absent or null (a platform before the rounding, or a coupon without it) is no
+  // rounding; anything but whole cents in 1–10000 (the platform's CHECK) refuses the answer.
+  const roundDownCents = optional(j.roundDownCents, (v) => count(v, 1, 10000))
+  if (roundDownCents === undefined) return null
   if (!Array.isArray(j.prices) || j.prices.length === 0 || j.prices.length > MAX_COUPON_PRICES) return null
-  const prices = j.prices.map((p) => toCouponPrice(p, percentOff))
+  const prices = j.prices.map((p) => toCouponPrice(p, percentOff, roundDownCents))
   if (prices.some((p) => p === null)) return null
   const rows = prices as CouponPriceView[]
   if (new Set(rows.map((p) => `${p.sportId}:${p.credits}`)).size !== rows.length) return null
-  return { code, percentOff, validUntil, prices: rows }
+  return { code, percentOff, validUntil, prices: rows, roundDownCents }
 }
 
 /**
