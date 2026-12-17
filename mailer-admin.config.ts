@@ -57,6 +57,8 @@ export const config = defineConfig({
       accent: '#F89B72',     // --color-ember
       buttonBg: '#F89B72',
       buttonText: '#0A1019',
+      // Square corners on [[buttons]] (Aniket, 17 Dec 2026: "rectangular edges"); mailer-admin 28c1704.
+      buttonRadius: '0',
       headingFont: "Oswald,'Arial Narrow',Arial,sans-serif",
       bodyFont: 'Barlow,Helvetica,Arial,sans-serif',
       uppercaseHeadings: true,
