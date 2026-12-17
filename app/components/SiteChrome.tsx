@@ -6,7 +6,7 @@ import TrackBeacon from "mailer-admin/TrackBeacon";
 import WhatsAppFab from "./WhatsAppFab";
 import BookingThemeCarry from "./BookingThemeCarry";
 import { SCREEN_PATHS } from "./tv-screens";
-import { PACK_PATH } from "../../lib/booking";
+import { PACK_GIFT_CARD_PATH, PACK_PATH } from "../../lib/booking";
 import { EPTCL_PATH } from "../../lib/eptcl";
 
 // The site-wide extras the root layout used to mount directly, now skipped on pages that
@@ -52,7 +52,11 @@ import { EPTCL_PATH } from "../../lib/eptcl";
 // /academies, 2026-11-16 (orangish-app docs/academy-page.md §4) — PBA's and CCCA's own page,
 // where a signed-in phone adds on-account court time. PRIVATE for the same reasons as
 // /my-bookings, and the bubble would sit over the grid's last column and the Book button.
-const PRIVATE_PATHS = ["/my-bookings", "/academies"];
+//
+// /court-packs/gift-card, 2026-12-17 — a gift pack's printable card, reached by a signed token in
+// its query, with one person's name and message on it. PRIVATE for the first reason above (the
+// beacon and Analytics read location.href, token and all), and the bubble would print on it.
+const PRIVATE_PATHS = ["/my-bookings", "/academies", PACK_GIFT_CARD_PATH];
 
 // /court-packs (/5-pack until 2026-10-22), 2026-10-21 (the court pack's buy page and its terms) — PUBLIC, so analytics
 // and the beacon stay, but not the bubble: on a phone the 82px "Book a court or lane"

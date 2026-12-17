@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import Nav from "./components/Nav";
 import Hero from "./components/Hero";
 import EptclBand, { eptclBandShowing } from "./components/EptclBand";
+import HolidayGiftNotice from "./components/HolidayGiftNotice";
+import { holidayGiftNoticeShowing } from "@/lib/holiday-promo";
 import CtaBanner from "./components/CtaBanner";
 import TrustStrip from "./components/TrustStrip";
 import Sports from "./components/Sports";
@@ -33,11 +35,16 @@ export default function Home() {
   // bubble parked above the band. No band, no class, no padding: nothing is left reserved,
   // except that below md the footer always keeps room for the bubble (.home-root).
   const band = eptclBandShowing();
+  // The holiday gift notice, 18 Dec – 3 Jan (lib/holiday-promo.ts): a strip under the nav, which
+  // takes the nav's clearance, so the hero drops its own while it shows. The league's band at the
+  // foot of the screen is untouched.
+  const holiday = holidayGiftNoticeShowing();
   return (
     <div className={band ? "relative home-root eptcl-band-room" : "relative home-root"}>
       <Nav />
+      {holiday && <HolidayGiftNotice />}
       <main>
-        <Hero />
+        <Hero clearNav={!holiday} />
         <TrustStrip />
         <Sports />
         <About />

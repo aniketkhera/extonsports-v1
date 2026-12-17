@@ -29,6 +29,11 @@ const nextConfig: NextConfig = {
       // "court packs" (Aniket), and this rule moved WITH it — left on the old path, the new
       // relay's answer would silently lose private/no-store.
       { source: '/api/court-packs/:path*', headers: MY_BOOKINGS_HEADERS },
+      // A gift pack's printable card, 2026-12-17 (app/court-packs/gift-card/page.tsx): one
+      // card's names and message, reached by a signed token in ?t=. The same three headers —
+      // no-referrer above all, so the token never leaves in a Referer when the card's QR or
+      // footer link is followed. By its own path: the rest of /court-packs stays public.
+      { source: '/court-packs/gift-card', headers: MY_BOOKINGS_HEADERS },
       // /academies, 2026-11-16 (orangish-app docs/academy-page.md §4): PBA's and CCCA's
       // signed-in page — one partner's time, a sign-in token parked by /academies/link, and a
       // write that adds on-account charges. The same three headers, for the same reasons; the

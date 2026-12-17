@@ -5,9 +5,12 @@ import { packOffers, packPurchase } from "@/lib/my-bookings/platform";
 import { CHECKOUT_SESSION_RE } from "@/lib/my-bookings/session";
 import type { OfferView, PurchaseView } from "@/lib/my-bookings/view";
 import {
-  FALLBACK_PHONE, PACK_BUY_COPY, couponPaidLine, ofLeft, paidByCard, purchaseUnknown, validWindowText,
+  FALLBACK_PHONE, GIFT_COPY, PACK_BUY_COPY, couponPaidLine, giftBoughtLine, ofLeft, paidByCard,
+  purchaseUnknown, validWindowText,
 } from "@/lib/my-bookings/copy";
+import { giftCardPath } from "@/lib/my-bookings/gift";
 import { bookWithPackUrl } from "@/lib/booking";
+import { clubDate } from "@/lib/opening";
 import PhoneText from "../../_components/PhoneText";
 import { PackMeter } from "../../_components/PackCard";
 import { BTN_PRIMARY } from "../../_components/ui";
@@ -43,6 +46,16 @@ import PurchaseStatus from "./PurchaseStatus";
 // purchase answer says the pack was bought with one — its code AND a list price above what
 // was paid (view.ts toPurchase keeps both or neither) — a Coupon row sits right under Paid:
 // "DIWALI2026 — you saved $17.50". Paid stays the amount charged.
+//
+// A GIFT, 2026-12-17 (lib/my-bookings/gift.ts; spec, Website 3): when the purchase answer
+// carries `gift`, the person on this page is the BUYER and the pack is the recipient's. So:
+// "Gift bought. We'll email a•••@… on Friday, December 25." (the MASKED recipient, and
+// "today" when it goes now), "Your receipt and the printable card are on their way to you.",
+// and "Print the gift card" — the card page by its signed token, which shows no price and
+// signs no one in. NO "Book your first game": it would ask the recipient's inbox for a code.
+// The rows say what was bought and paid, and For (the recipient's name); never the
+// recipient's whole address. Pending, the "on its way" line names no
+// address: the masked one is the recipient's, and the receipt goes to the buyer.
 
 export const dynamic = "force-dynamic";
 
@@ -91,7 +104,9 @@ export default async function PackReadyPage({
   const r = await packPurchase(cs, ip);
   if (r.kind !== "ok" || r.view.state === "unknown") return <Unknown />;
   const v = r.view;
-  if (v.state === "pending") return <PurchaseStatus maskedEmail={v.maskedEmail} phone={FALLBACK_PHONE} />;
+  if (v.state === "pending") {
+    return <PurchaseStatus maskedEmail={v.gift ? null : v.maskedEmail} phone={FALLBACK_PHONE} />;
+  }
 
   // Active. The offers only now (not on every "pending" poll), and only for what the
   // purchase answer did not carry itself: the window — "Valid 60 days from your first game"
@@ -111,12 +126,20 @@ export default async function PackReadyPage({
   const name = v.name ?? offer?.name ?? v.sport;
   if (name) rows.push([PACK_BUY_COPY.rowPack, name]);
   if (v.credits !== null) rows.push([PACK_BUY_COPY.rowCredits, ofLeft(v.credits, v.credits)]);
-  if (windowDays !== null) rows.push([PACK_BUY_COPY.rowValid, validWindowText(windowDays)]);
+  // A gift's window runs from the recipient's first game, not the buyer's.
+  if (windowDays !== null) rows.push([PACK_BUY_COPY.rowValid, validWindowText(windowDays, v.gift ? "their" : "your")]);
   if (v.priceCents !== null) rows.push([PACK_BUY_COPY.rowPaid, paidByCard(v.priceCents)]);
   if (v.priceCents !== null && v.couponCode !== null && v.listPriceCents !== null) {
     rows.push([PACK_BUY_COPY.rowCoupon, couponPaidLine(v.couponCode, v.listPriceCents, v.priceCents)]);
   }
-  if (v.maskedEmail) rows.push([PACK_BUY_COPY.rowEmail, v.maskedEmail]);
+  const gift = v.gift ?? null;
+  const today = clubDate(new Date());
+  if (gift) {
+    // Who it is for, by name; when they are emailed is the lead's sentence, above the rows.
+    if (gift.recipientName) rows.push([GIFT_COPY.rowFor, gift.recipientName]);
+  } else if (v.maskedEmail) {
+    rows.push([PACK_BUY_COPY.rowEmail, v.maskedEmail]);
+  }
 
   return (
     <div>
@@ -133,8 +156,13 @@ export default async function PackReadyPage({
         className="text-cond text-white uppercase mt-4"
         style={{ fontSize: "clamp(2.1rem,8vw,2.8rem)", lineHeight: 1.04, letterSpacing: "-0.01em" }}
       >
-        {PACK_BUY_COPY.readyTitle}
+        {gift ? GIFT_COPY.readyTitle : PACK_BUY_COPY.readyTitle}
       </h1>
+      {gift && (
+        <p className="text-white/80 text-[1.02rem] leading-relaxed mt-3">
+          {giftBoughtLine(gift.recipientEmailMasked ?? v.maskedEmail, gift.deliverOn, today)}
+        </p>
+      )}
       {v.credits !== null && <PackMeter left={v.credits} total={v.credits} />}
 
       <dl className="border-t border-[var(--legal-line)] mt-3">
@@ -149,10 +177,26 @@ export default async function PackReadyPage({
       {/* The app's booking form in pack mode, for this pack's sport. It leaves this site on
           purpose (design §0): the form's "Continue with my court pack" brings the guest back to
           /my-bookings/pack here. Same tab; the layout's no-referrer keeps ?cs= out of it. */}
-      <a href={bookWithPackUrl(sportId)} rel="noreferrer" className={`${BTN_PRIMARY} block text-center mt-6`}>
-        {PACK_BUY_COPY.bookFirst}
-      </a>
-      <p className="text-white/60 text-[0.88rem] leading-relaxed mt-4">{PACK_BUY_COPY.receiptNote}</p>
+      {gift ? (
+        <>
+          {/* The card by its signed token (same tab; the layout's no-referrer keeps ?cs= out of
+              it). Without a token of the right shape there is no button — the receipt carries
+              the card link too. */}
+          {gift.cardToken && (
+            <a href={giftCardPath(gift.cardToken)} rel="noreferrer" className={`${BTN_PRIMARY} block text-center mt-6`}>
+              {GIFT_COPY.printCard}
+            </a>
+          )}
+          <p className="text-white/60 text-[0.88rem] leading-relaxed mt-4">{GIFT_COPY.onTheirWay}</p>
+        </>
+      ) : (
+        <>
+          <a href={bookWithPackUrl(sportId)} rel="noreferrer" className={`${BTN_PRIMARY} block text-center mt-6`}>
+            {PACK_BUY_COPY.bookFirst}
+          </a>
+          <p className="text-white/60 text-[0.88rem] leading-relaxed mt-4">{PACK_BUY_COPY.receiptNote}</p>
+        </>
+      )}
     </div>
   );
 }
