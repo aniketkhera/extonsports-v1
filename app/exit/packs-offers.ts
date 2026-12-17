@@ -5,11 +5,12 @@
    then "we should start promoting it tomorrow - 18th. So make it start from the 18th".
 
    Then "make it upto Jan 10th Sun midnight" (the gift option) and "we don't need a NEWYEAR5
-   discount code, just HOLIDAY5 is ok". So the vestibule's court packs panel (PacksHero.tsx)
-   carries, on its own clock:
-     · HOLIDAY5, 5% off any pack online, from Fri 18 Dec through Sun 10 Jan (no New Year code);
-     · the gift line, "Gift a pack: extonsports.com/court-packs", for as long as the gift
-       option is on sale: 18 Dec through Sun 10 Jan (locations.features.court_pack_gifts).
+   discount code, just HOLIDAY5 is ok", then "just run HOLIDAY5 thru JAN 3rd". So the vestibule's
+   court packs panel (PacksHero.tsx) carries, on its own clock:
+     · HOLIDAY5, 5% off any pack online, from Fri 18 Dec through Sun 3 Jan (no New Year code);
+     · the gift line, "Gift a pack: extonsports.com/court-packs", for the promotion, the same days
+       ("gift option promotion runs thru Jan 3rd also, but the option to gift runs forever"):
+       the gift option stays on the buy page after 3 Jan, the wall stops advertising it.
 
    THE COUPONS ARE court_pack_coupons ROWS ON THE PLATFORM, added there at go-live (read live
    17 Dec 2026: neither row exists yet). This list only repeats them. If a row's dates or
@@ -49,18 +50,18 @@ export const PACK_COUPONS: readonly PackCoupon[] = [
     code: "HOLIDAY5",
     percentOff: 5,
     from: "2026-12-18T05:00:00Z", // Fri 18 Dec, 00:00 Exton
-    until: "2027-01-11T05:00:00Z", // through Sun 10 Jan
-    untilWords: "Sun, Jan 10",
+    until: "2027-01-04T05:00:00Z", // through Sun 3 Jan
+    untilWords: "Sun, Jan 3",
     chip: "Holidays",
     lead: "Holiday offer",
   },
 ];
 
-/** The gift option's sale window (the platform's court_pack_gifts feature): 18 Dec through Sun 10 Jan
- *  (Aniket, 17 Dec: "make it upto Jan 10th Sun midnight"; it was through 3 Jan) — the same days as HOLIDAY5. */
+/** The gift promotion on the wall: 18 Dec through Sun 3 Jan, with HOLIDAY5 (the gift option itself is
+ *  permanent on the buy page — the platform's court_pack_gifts has no end date). */
 export const GIFT_LINE = {
   from: "2026-12-18T05:00:00Z",
-  until: "2027-01-11T05:00:00Z", // 00:00 on Mon 11 Jan, Exton
+  until: "2027-01-04T05:00:00Z", // 00:00 on Mon 4 Jan, Exton
   /** What the wall prints. Typed, not scanned: the panel's code stays on /packs, for good. */
   words: "extonsports.com/court-packs",
 } as const;

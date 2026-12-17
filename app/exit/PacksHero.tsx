@@ -34,9 +34,9 @@ import k from "./packs.module.css";
    quotes the wrong price is worse than none.
 
    THE COUPONS AND THE GIFT LINE are packs-offers.ts's dated list (2026-12-17; read the why
-   there): HOLIDAY5 from Fri 18 Dec through Sun 10 Jan (no New Year code: Aniket, 17 Dec), and
-   "Gift a pack: extonsports.com/court-packs" for as long as the gift option is on sale (the same
-   days). The look is the one Aniket passed for
+   there): HOLIDAY5 from Fri 18 Dec through Sun 3 Jan (no New Year code: Aniket, 17 Dec), and
+   "Gift a pack: extonsports.com/court-packs" for the same promotion days (the gift option itself
+   stays on the buy page for good). The look is the one Aniket passed for
    DIWALI2026 (5% off, valid_until 2026-11-09 05:00 UTC, "that's awesome.. push it to
    vestibule"): not a footnote, but a gold chip beside NEW and a band of its own under the
    prices, in gold (the boards' SESSION_GOLD), never the peach of the prices. The gift line

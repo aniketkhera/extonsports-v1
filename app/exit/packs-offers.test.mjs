@@ -33,14 +33,14 @@ test("every boundary is a midnight at the club, not in UTC", () => {
   assert.equal(club(Date.parse(GIFT_LINE.until)), "2027-01-11 00:00:00");
 });
 
-test("the dates are the ones Aniket set: HOLIDAY5 alone, from the 18th through Sun Jan 10 (no New Year code)", () => {
+test("the dates are the ones Aniket set: HOLIDAY5 alone, from the 18th through Sun Jan 3 (no New Year code)", () => {
   assert.equal(PACK_COUPONS.length, 1);
   const [h] = PACK_COUPONS;
   assert.equal(h.code, "HOLIDAY5");
   assert.equal(h.percentOff, 5);
   assert.equal(club(Date.parse(h.from)), "2026-12-18 00:00:00");
-  assert.equal(club(Date.parse(h.until) - 1000), "2027-01-10 23:59:59");
-  // The gift line runs the same days.
+  assert.equal(club(Date.parse(h.until) - 1000), "2027-01-03 23:59:59");
+  // The gift line is the same promotion: the same days.
   assert.equal(GIFT_LINE.from, h.from);
   assert.equal(GIFT_LINE.until, h.until);
 });
@@ -61,18 +61,18 @@ test("nothing before the 18th, and nothing on the server render", () => {
   assert.equal(code(et(2026, 11, 5, 12)), null);
 });
 
-test("HOLIDAY5 and the gift line from midnight on the 18th through the end of Sun Jan 10", () => {
-  for (const t of [et(2026, 12, 18), et(2026, 12, 25, 9), et(2027, 1, 1, 12), et(2027, 1, 4), et(2027, 1, 10, 23, 59, 59)]) {
+test("HOLIDAY5 and the gift line from midnight on the 18th through the end of Jan 3", () => {
+  for (const t of [et(2026, 12, 18), et(2026, 12, 25, 9), et(2027, 1, 1, 12), et(2027, 1, 3, 23, 59, 59)]) {
     assert.equal(code(t), "HOLIDAY5", club(t));
     assert.equal(giftLineAt(t), true, club(t));
   }
 });
 
-test("everything is down from midnight on Mon Jan 11", () => {
-  assert.equal(code(et(2027, 1, 11)), null);
-  assert.equal(giftLineAt(et(2027, 1, 11)), false);
-  assert.equal(code(et(2027, 1, 14, 12)), null);
-  assert.equal(code(et(2027, 6, 1)), null);
+test("everything is down from midnight on Mon Jan 4", () => {
+  for (const t of [et(2027, 1, 4), et(2027, 1, 10, 12), et(2027, 6, 1)]) {
+    assert.equal(code(t), null, club(t));
+    assert.equal(giftLineAt(t), false, club(t));
+  }
 });
 
 test("one code at a time: the windows never overlap and leave no gap between them", () => {
