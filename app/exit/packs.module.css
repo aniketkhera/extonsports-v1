@@ -23,7 +23,7 @@
 }
 
 /* ── THE HEAD ───────────────────────────────────────────────────────────────── */
-/* Chips over the title on the left; the gift tag (18 Dec – 3 Jan, packs-offers.ts) to the
+/* Chips over the title on the left; the gift tag (18 Dec – 10 Jan, packs-offers.ts) to the
    right of both, where the title leaves room; the pitch under all of it. With no tag the
    second column is empty and takes no width. */
 .head {

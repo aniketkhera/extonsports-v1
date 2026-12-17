@@ -11,7 +11,7 @@
        time and keeps HOLIDAY5 until it ends, because a second code beside it is a coin
        toss for whoever reads it;
      · the gift line, "Gift a pack: extonsports.com/court-packs", for as long as the gift
-       option is on sale: 18 Dec through 3 Jan (locations.features.court_pack_gifts).
+       option is on sale: 18 Dec through Sun 10 Jan (locations.features.court_pack_gifts).
 
    THE COUPONS ARE court_pack_coupons ROWS ON THE PLATFORM, added there at go-live (read live
    17 Dec 2026: neither row exists yet). This list only repeats them. If a row's dates or
@@ -67,10 +67,12 @@ export const PACK_COUPONS: readonly PackCoupon[] = [
   },
 ];
 
-/** The gift option's sale window (the platform's court_pack_gifts feature, 18 Dec – 3 Jan). */
+/** The gift option's sale window (the platform's court_pack_gifts feature): 18 Dec through Sun 10 Jan
+ *  (Aniket, 17 Dec: "make it upto Jan 10th Sun midnight"; it was through 3 Jan). From 4 Jan the band
+ *  beside it shows NEWYEAR5, the same 5%. */
 export const GIFT_LINE = {
   from: "2026-12-18T05:00:00Z",
-  until: "2027-01-04T05:00:00Z",
+  until: "2027-01-11T05:00:00Z", // 00:00 on Mon 11 Jan, Exton
   /** What the wall prints. Typed, not scanned: the panel's code stays on /packs, for good. */
   words: "extonsports.com/court-packs",
 } as const;

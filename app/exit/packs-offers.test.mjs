@@ -30,7 +30,7 @@ test("every boundary is a midnight at the club, not in UTC", () => {
     assert.equal(club(Date.parse(c.until)).slice(11), "00:00:00", `${c.code} until`);
   }
   assert.equal(club(Date.parse(GIFT_LINE.from)), "2026-12-18 00:00:00");
-  assert.equal(club(Date.parse(GIFT_LINE.until)), "2027-01-04 00:00:00");
+  assert.equal(club(Date.parse(GIFT_LINE.until)), "2027-01-11 00:00:00");
 });
 
 test("the dates are the ones Aniket set: from the 18th, holidays through Jan 3, New Year through Jan 14", () => {
@@ -71,8 +71,12 @@ test("Jan 1-3: both codes work, the wall shows HOLIDAY5 alone", () => {
   for (const d of [1, 2, 3]) assert.equal(code(et(2027, 1, d, 12)), "HOLIDAY5");
 });
 
-test("NEWYEAR5 from Jan 4 through Jan 14, with no gift line", () => {
-  for (const t of [et(2027, 1, 4), et(2027, 1, 10, 18), et(2027, 1, 14, 23, 59, 59)]) {
+test("NEWYEAR5 from Jan 4 through Jan 14; the gift line stays through Sun Jan 10", () => {
+  for (const t of [et(2027, 1, 4), et(2027, 1, 10, 18), et(2027, 1, 10, 23, 59, 59)]) {
+    assert.equal(code(t), "NEWYEAR5", club(t));
+    assert.equal(giftLineAt(t), true, club(t));
+  }
+  for (const t of [et(2027, 1, 11), et(2027, 1, 14, 23, 59, 59)]) {
     assert.equal(code(t), "NEWYEAR5", club(t));
     assert.equal(giftLineAt(t), false, club(t));
   }
