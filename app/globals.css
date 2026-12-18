@@ -897,3 +897,16 @@ html:has(.eptcl-band-dock) { scroll-padding-bottom: var(--eptcl-band-h, 84px); }
   .eptcl-band-room { padding-bottom: var(--eptcl-band-h, 84px); }
   html:has(.eptcl-band-dock) { scroll-padding-bottom: var(--eptcl-band-h, 84px); }
 }
+
+/* THE HOLIDAY GIFT BAR, PINNED UNDER THE NAV (2026-12-18, Aniket: "Freeze the give gift bar at
+   the top on phones and laptops"). HolidayGiftNotice.tsx is sticky at top:64px while the
+   promotion runs (18 Dec to 3 Jan, lib/holiday-promo.ts). Anchor jumps (/#sports, /#about)
+   used to rely on the sections' own top padding to clear the 64px nav; the bar now also covers
+   the top of the screen, so while it is on the page its height goes into scroll-padding-top.
+   Heights measured on 18 Dec, rounded up: 80.4px below 360px wide (its text takes three
+   lines), 60.6px to 639, 65px from 640 to 767, 53.8px from 768. :has() switches this off with
+   the bar, so nothing changes once the promotion ends. */
+html:has(.holiday-gift-notice) { scroll-padding-top: 82px; }
+@media (min-width: 360px) { html:has(.holiday-gift-notice) { scroll-padding-top: 62px; } }
+@media (min-width: 640px) { html:has(.holiday-gift-notice) { scroll-padding-top: 66px; } }
+@media (min-width: 768px) { html:has(.holiday-gift-notice) { scroll-padding-top: 55px; } }
