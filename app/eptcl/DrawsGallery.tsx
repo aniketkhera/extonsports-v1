@@ -10,17 +10,25 @@ import { useRef, useState } from "react";
    2026-12-15; their old addresses redirect to them (next.config.ts).
 
    A proper tab list: arrow keys, Home and End move between tabs, and only the selected
-   panel is in the page, so only its image is fetched. */
+   panel is in the page, so only its image is fetched.
+
+   2026-12-18: the 24-team draw (Aniket: up to 24 teams, 4 groups of 6, all three brackets of 8
+   with quarter-finals; "update the draws too"). 141 matches, built by the eptcl-2027 sources'
+   make_schedule_24.py and checked by check_schedule_24.py. New file names (public/epl/draws-24/,
+   epl-2027-draw-24.*, epl-2027-draws-24.pdf), so no browser or app shows a cached 20-team page;
+   the 20-team files stay where they were for links already shared. 8 pages now: the Plate and
+   the Bowl each have their own. */
 
 const PAGES = [
-  { id: "overview", label: "Overview", src: "/epl/draws/p1.webp", w: 2112, h: 1632, alt: "Overview: the four groups, where each finishing place goes, the road to each final and the 10-weekend season." },
-  { id: "a", label: "Group A", src: "/epl/draws/p2.webp", w: 2112, h: 1632, alt: "Group A: who plays whom in both legs, match days and every seed's 8 fixtures, with match numbers, dates and times." },
-  { id: "b", label: "Group B", src: "/epl/draws/p3.webp", w: 2112, h: 1632, alt: "Group B: who plays whom in both legs, match days and every seed's 8 fixtures, with match numbers, dates and times." },
-  { id: "c", label: "Group C", src: "/epl/draws/p4.webp", w: 2112, h: 1632, alt: "Group C: who plays whom in both legs, match days and every seed's 8 fixtures, with match numbers, dates and times." },
-  { id: "d", label: "Group D", src: "/epl/draws/p5.webp", w: 2112, h: 1632, alt: "Group D: who plays whom in both legs, match days and every seed's 8 fixtures, with match numbers, dates and times." },
-  { id: "cup", label: "Cup", src: "/epl/draws/p6.webp", w: 2112, h: 1632, alt: "Cup, bracket 1: quarter-finals on March 6 and 7, semi-finals on March 14, Grand Final and awards on Sunday March 21 at 2:00 PM." },
-  { id: "plate-bowl", label: "Plate & Bowl", src: "/epl/draws/p7.webp", w: 2112, h: 1632, alt: "Plate, bracket 2, and Bowl, bracket 3: quarter-finals and semi-finals through to both finals on Saturday March 20." },
-  { id: "poster", label: "Poster", src: "/epl/epl-2027-draw.webp", w: 2400, h: 1553, alt: "The whole draw on one poster: groups, the Cup, Plate and Bowl brackets, and the season at a glance." },
+  { id: "overview", label: "Overview", src: "/epl/draws-24/p1.webp", w: 2112, h: 1632, alt: "Overview: the four groups of six, where each finishing place goes, the road to each final and the 10-weekend season." },
+  { id: "a", label: "Group A", src: "/epl/draws-24/p2.webp", w: 2112, h: 1632, alt: "Group A: who plays whom in both legs, its 10 match days and every seed's 10 fixtures, with match numbers, dates and times." },
+  { id: "b", label: "Group B", src: "/epl/draws-24/p3.webp", w: 2112, h: 1632, alt: "Group B: who plays whom in both legs, its 10 match days and every seed's 10 fixtures, with match numbers, dates and times." },
+  { id: "c", label: "Group C", src: "/epl/draws-24/p4.webp", w: 2112, h: 1632, alt: "Group C: who plays whom in both legs, its 10 match days and every seed's 10 fixtures, with match numbers, dates and times." },
+  { id: "d", label: "Group D", src: "/epl/draws-24/p5.webp", w: 2112, h: 1632, alt: "Group D: who plays whom in both legs, its 10 match days and every seed's 10 fixtures, with match numbers, dates and times." },
+  { id: "cup", label: "Cup", src: "/epl/draws-24/p6.webp", w: 2112, h: 1632, alt: "Cup, bracket 1: quarter-finals on Sunday March 7, semi-finals on Sunday March 14, Grand Final and awards on Sunday March 21 at 2:00 PM." },
+  { id: "plate", label: "Plate", src: "/epl/draws-24/p7.webp", w: 2112, h: 1632, alt: "Plate, bracket 2: quarter-finals on March 6 and 7, semi-finals on Saturday March 13, final on Saturday March 20 at 2:15 PM." },
+  { id: "bowl", label: "Bowl", src: "/epl/draws-24/p8.webp", w: 2112, h: 1632, alt: "Bowl, bracket 3: quarter-finals on Saturday March 6, semi-finals on Saturday March 13, final on Saturday March 20 at 1:00 PM." },
+  { id: "poster", label: "Poster", src: "/epl/epl-2027-draw-24.webp", w: 2400, h: 1553, alt: "The whole draw on one poster: the four groups, the Cup, Plate and Bowl brackets, and the season at a glance." },
 ] as const;
 
 export default function DrawsGallery() {
@@ -93,10 +101,10 @@ export default function DrawsGallery() {
       </div>
 
       <div className="flex flex-wrap gap-x-6 gap-y-2 mt-4 text-[0.92rem]">
-        <a href="/epl/epl-2027-draws.pdf" target="_blank" rel="noreferrer" className="text-[var(--ember-ink)] underline">
-          Download all the draws (PDF, 7 pages, Letter)
+        <a href="/epl/epl-2027-draws-24.pdf" target="_blank" rel="noreferrer" className="text-[var(--ember-ink)] underline">
+          Download all the draws (PDF, 8 pages, Letter)
         </a>
-        <a href="/epl/epl-2027-draw.pdf" target="_blank" rel="noreferrer" className="text-white/70 underline hover:text-[var(--ember-ink)]">
+        <a href="/epl/epl-2027-draw-24.pdf" target="_blank" rel="noreferrer" className="text-white/70 underline hover:text-[var(--ember-ink)]">
           The poster (PDF, 17 × 11 in)
         </a>
       </div>

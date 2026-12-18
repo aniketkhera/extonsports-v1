@@ -8,6 +8,7 @@ import ScoringSection from "../eptcl/ScoringSection";
 import FeatureIconSvg from "../eptcl/FeatureIcons";
 import FlyerVideoSection from "./FlyerVideoSection";
 import VenueGallery from "./VenueGallery";
+import DrawsGallery from "../eptcl/DrawsGallery";
 import {
   EPTCL_DEADLINE_LABEL, EPTCL_FACTS, EPTCL_FEE_DOLLARS, EPTCL_MAX_MATCHES, EPTCL_MIN_MATCHES, EPTCL_NAME, EPTCL_PATH, EPTCL_SPORT, EPTCL_TEAMS,
   registrationOpen,
@@ -30,9 +31,9 @@ import { CONTACT_PHONE, CONTACT_PHONE_E164 } from "@/lib/legal";
 // stream picture are only shown, never linked: they stay in public/eptcl/.
 //
 // Contact is Exton Sports only (Aniket, 9 Dec: "just Exton Sports"). Payment is the club's
-// own pay page, prefilled. The draws were the pages generated from the 20-team schedule
-// spreadsheet (public/epl/draws/, with the PDFs beside them); since 2026-12-18 (up to 24 teams)
-// the page says the draw comes once registration closes, and those files are not shown.
+// own pay page, prefilled. The draws are the 24-team pages (public/epl/draws-24/, with the
+// PDFs beside them), generated from the 141-match schedule made on 2026-12-18; the 20-team ones
+// (public/epl/draws/) stay for links already shared, and are not shown.
 //
 // Rebuilt at most hourly, like the home page, so the form switches to "closed" within the
 // hour after the deadline; the route enforces the deadline to the second regardless.
@@ -200,7 +201,7 @@ export default function EptclPage() {
                   ["#venue", "Venue"],
                   ["#flyer", "Flyer & video"],
                   ["#prizes", "Prizes"],
-                  ["#draws", "The draw"],
+                  ["#draws", "The draws"],
                   ["#scoring", "Live scoring"],
                   ["#register", "Register"],
                   ["#pay", "Pay"],
@@ -360,16 +361,14 @@ export default function EptclPage() {
         {/* ── The draws ───────────────────────────────────────── */}
         <section id="draws" className="scroll-mt-24 mx-auto max-w-[1180px] px-5 sm:px-8 pb-16" aria-labelledby="eptcl-draw">
           <Label>Road to the finals</Label>
-          <H2 id="eptcl-draw">The draw</H2>
-          {/* 2026-12-18: up to 24 teams, so the 20-team draw (97 matches, public/epl/draws/ and
-             the two PDFs, still in public/ for links already shared) is no longer shown: the draw
-             depends on how many teams enter, and is published once registration closes. */}
+          <H2 id="eptcl-draw">The draws</H2>
+          {/* 2026-12-18: the 24-team draw, 141 matches (DrawsGallery.tsx has where it comes from). */}
           <p className="text-white/70 text-[1rem] mt-3 max-w-[720px]">
             Four groups of six play a double round-robin. Where you finish decides your bracket: 1st and
-            2nd go to the Cup, 3rd and 4th to the Plate, 5th and 6th to the Bowl. The full draw, with every
-            match number, date and start time, is published here once registration closes on{" "}
-            {EPTCL_DEADLINE_LABEL}.
+            2nd go to the Cup, 3rd and 4th to the Plate, 5th and 6th to the Bowl. Every match number, date
+            and start time is here; team names go into the seeds after registration closes.
           </p>
+          <DrawsGallery />
         </section>
 
         {/* ── Live scoring ────────────────────────────────────── */}
