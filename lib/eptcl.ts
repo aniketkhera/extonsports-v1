@@ -68,6 +68,19 @@ export function registrationOpen(now: number = Date.now()): boolean {
   return now < EPTCL_DEADLINE_MS
 }
 
+/**
+ * The EPL Open Field: free, for all tennis-ball cricket teams, all 3 lanes as one field,
+ * Sat 26 Dec 2026 and Sun 3 Jan 2027, 12–2 PM, RSVP by text. Its one-page flyer (with the prize
+ * money and the league basics; Aniket, 18 Dec: "Put the new flyer on the website too") shows on
+ * /epl until the end of Sun 3 Jan, club time: midnight ET = 05:00 UTC (EST). /epl revalidates
+ * hourly, so it goes within the hour after that.
+ */
+export const EPL_OPEN_FIELD_DATES = 'Sat Dec 26 and Sun Jan 3, 12–2 PM'
+export const EPL_OPEN_FIELD_ENDS_MS = Date.parse('2027-01-04T05:00:00Z')
+export function openFieldUpcoming(now: number = Date.now()): boolean {
+  return now < EPL_OPEN_FIELD_ENDS_MS
+}
+
 // ── What a person types ────────────────────────────────────────────────────
 
 export const TEAM_MAX = 60
