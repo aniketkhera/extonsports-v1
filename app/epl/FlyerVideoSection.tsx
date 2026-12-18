@@ -18,7 +18,7 @@
    - The video plays inline, with the browser's own controls and a poster (public/epl/
      video-poster.jpg, the title card with the WINTER tile, at 3.0 s, 720x1280). It never
      autoplays, and preload="metadata" fetches only its header until someone presses play,
-     so the 11.7 MB file costs a visitor nothing until then.
+     so the 12 MB file costs a visitor nothing until then.
    - The flyer is the PNG, lazy-loaded, and opens the PDF in a new tab when tapped.
    - Two columns from md up, video | flyer, the two at one height (the columns are split in
      the ratio of their widths at equal height), and the pair is capped so that height never
@@ -32,12 +32,15 @@
    them against public/epl/, so a new cut of either file that changes its size fails `npm
    test` until the number here is updated.
    18 Dec: both remade for up to 24 teams and the prizes (Aniket: "make it upto 24 teams"),
-   at the same addresses. */
+   at the same addresses. Later on 18 Dec (Aniket: "The video, add a slide for cash prizes"),
+   a Cash prizes scene of its own (6.31-9.3 s: the Cup's $1,000 and $500, gift vouchers for the
+   Plate and Bowl); the format scene before it now ends at 6.31 s, on the music's bar, and every
+   other frame, cut and the music are unchanged, so the poster is too. */
 
 import css from "./flyer-video.module.css";
 import ShareButton from "./ShareButton";
 
-const VIDEO = { href: "/epl/video.mp4", bytes: 11_745_332 } as const;
+const VIDEO = { href: "/epl/video.mp4", bytes: 12_056_259 } as const;
 const FLYER_PDF = { href: "/epl/flyer.pdf", bytes: 1_357_496 } as const;
 const FLYER_PNG = { href: "/epl/flyer.png", bytes: 755_471 } as const;
 const POSTER = "/epl/video-poster.jpg";
