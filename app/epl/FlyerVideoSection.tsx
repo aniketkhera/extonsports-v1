@@ -32,17 +32,25 @@
    them against public/epl/, so a new cut of either file that changes its size fails `npm
    test` until the number here is updated.
    18 Dec: both remade for up to 24 teams and the prizes (Aniket: "make it upto 24 teams"),
-   at the same addresses. Later on 18 Dec (Aniket: "The video, add a slide for cash prizes"),
+   at the same addresses. Also 18 Dec (Aniket: "Put the new flyer on the website too"): under
+   the pair, the one-page flyer with the prize money and the EPL Open Field dates, with the same
+   download, image and share buttons; it shows only until the Open Field is over (end of Sun 3
+   Jan, lib/eptcl.ts openFieldUpcoming). Later on 18 Dec (Aniket: "The video, add a slide for cash prizes"),
    a Cash prizes scene of its own (6.31-9.3 s: the Cup's $1,000 and $500, gift vouchers for the
    Plate and Bowl); the format scene before it now ends at 6.31 s, on the music's bar, and every
    other frame, cut and the music are unchanged, so the poster is too. */
 
 import css from "./flyer-video.module.css";
 import ShareButton from "./ShareButton";
+import { EPL_OPEN_FIELD_DATES, openFieldUpcoming } from "@/lib/eptcl";
+import { CONTACT_PHONE, CONTACT_PHONE_E164 } from "@/lib/legal";
 
 const VIDEO = { href: "/epl/video.mp4", bytes: 12_056_259 } as const;
 const FLYER_PDF = { href: "/epl/flyer.pdf", bytes: 1_357_496 } as const;
 const FLYER_PNG = { href: "/epl/flyer.png", bytes: 755_471 } as const;
+// 18 Dec: the one-page flyer with the prize money and the Open Field dates (shown until 3 Jan).
+const OPEN_PDF = { href: "/epl/flyer-open-field.pdf", bytes: 1_346_320 } as const;
+const OPEN_PNG = { href: "/epl/flyer-open-field.png", bytes: 1_144_380 } as const;
 const POSTER = "/epl/video-poster.jpg";
 
 function size(bytes: number): string {
@@ -125,6 +133,56 @@ export default function FlyerVideoSection() {
           </figcaption>
         </figure>
       </div>
+
+      {openFieldUpcoming() && (
+        <div id="open-field" className="scroll-mt-24 mt-12 pt-10 border-t border-[var(--color-line-2)] grid gap-8 md:grid-cols-[minmax(0,380px)_1fr] md:items-center">
+          <a
+            href={OPEN_PDF.href}
+            target="_blank"
+            rel="noopener"
+            className="block w-full max-w-[380px] mx-auto md:mx-0 border border-[var(--color-line-2)] hover:border-[var(--color-ember)] transition-colors"
+            aria-label="Open the prizes and Open Field flyer (PDF) in a new tab"
+          >
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src={OPEN_PNG.href}
+              width={1632}
+              height={2112}
+              loading="lazy"
+              decoding="async"
+              alt="One-page EPL 2027 flyer: cash prizes on top of the trophies, $1,000 for the Cup winner and $500 for the runner-up, gift vouchers for the Plate and Bowl winners and runners-up; the free EPL Open Field on Saturday December 26 and Sunday January 3, 12 to 2 PM, RSVP by text to (484) 252-2523; up to 24 teams, 11–13 matches guaranteed, $600 per team, register by December 31, 2026."
+              className="block w-full h-auto"
+            />
+          </a>
+          <div className="min-w-0 text-center md:text-left">
+            <p className="text-mono text-[0.66rem] text-[var(--ember-ink)]">One page · prizes + Open Field</p>
+            <h3 className="text-cond text-white uppercase mt-2" style={{ fontSize: "clamp(1.6rem,4vw,2.3rem)", lineHeight: 1 }}>
+              Prize money &amp; the Open Field
+            </h3>
+            <p className="text-white/70 text-[1rem] mt-3 max-w-[560px] mx-auto md:mx-0">
+              The prize money and the Open Field dates on one page, with the league basics. The EPL Open Field is free for
+              all tennis-ball cricket teams: <span className="text-white whitespace-nowrap">{EPL_OPEN_FIELD_DATES}</span>, all 3 lanes as one
+              field. RSVP by text to{" "}
+              <a href={`sms:${CONTACT_PHONE_E164}`} className="text-white whitespace-nowrap underline decoration-[var(--color-ember)]/60 underline-offset-4 hover:decoration-[var(--color-ember)]">
+                {CONTACT_PHONE}
+              </a>
+              .
+            </p>
+            <span className="mt-5 flex flex-wrap justify-center md:justify-start gap-2.5">
+              <a href={OPEN_PDF.href} download="epl-2027-prizes-open-field.pdf" className={FILLED}>
+                <span className="inline-block px-5 py-3">Download the flyer (PDF)</span>
+              </a>
+              <a href={OPEN_PNG.href} target="_blank" rel="noopener" className={OUTLINED}>
+                <span className="inline-block px-5 py-3">Flyer image (PNG)</span>
+              </a>
+              <ShareButton label="Share this flyer" href={OPEN_PNG.href} fileName="EPL-2027-prizes-open-field.png" type="image/png" className={OUTLINED} />
+            </span>
+            <span className="block mt-2 text-mono text-[0.58rem] text-white/55">
+              PDF {size(OPEN_PDF.bytes)} · PNG {size(OPEN_PNG.bytes)} · tap the flyer to open the PDF
+            </span>
+          </div>
+        </div>
+      )}
     </section>
   );
 }
