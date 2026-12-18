@@ -3,7 +3,7 @@ import { readDeviceToken } from "@/lib/my-bookings/session-server";
 import { listBookings } from "@/lib/my-bookings/platform";
 import { UUID_RE, clientIpOf } from "@/lib/my-bookings/guard";
 import { cancelNextPath } from "@/lib/my-bookings/session";
-import { COPY, FALLBACK_PHONE, listUnavailable } from "@/lib/my-bookings/copy";
+import { COPY, FALLBACK_PHONE, ballMachineReturnNote, listUnavailable } from "@/lib/my-bookings/copy";
 import RequestPanel from "./_components/RequestPanel";
 import BookingList from "./_components/BookingList";
 import NotYou from "./_components/NotYou";
@@ -38,6 +38,11 @@ import PhoneText from "./_components/PhoneText";
 // is /my-bookings?cancel=<id>, the one shape lib/my-bookings/session.ts nextPathOf allows
 // beyond its two bare paths. (Through the emailed LINK instead, /my-bookings/open sends
 // them to the bare list, where they press Cancel on the row.)
+//
+// ?bm=paid | ?bm=cancelled, 2026-12-18 (orangish-app docs/ball-machine.md): where Stripe sends a
+// guest back from the cricket ball machine's own Checkout, after a pack booking. One sentence
+// under the heading, in every state (copy.ts BALL_MACHINE_COPY) — nothing else reads it, and it
+// claims no more than Stripe's return says, since anyone can type the query string.
 
 export const dynamic = "force-dynamic";
 
@@ -52,6 +57,16 @@ function Heading({ children }: { children: React.ReactNode }) {
   );
 }
 
+/** Stripe's return from the ball machine's Checkout (2026-12-18), as one sentence; else nothing. */
+function MachineReturn({ note }: { note: string | null }) {
+  if (!note) return null;
+  return (
+    <p data-ball-machine-return className="text-white/80 text-[0.98rem] leading-relaxed mb-6" role="status">
+      {note}
+    </p>
+  );
+}
+
 /** ?cancel= as a series id, or null. A repeated key is not one id. */
 function cancelParam(v: string | string[] | undefined): string | null {
   return typeof v === "string" && UUID_RE.test(v) ? v : null;
@@ -62,7 +77,9 @@ export default async function MyBookingsPage({
 }: {
   searchParams: Promise<{ [key: string]: string | string[] | undefined }>;
 }) {
-  const cancel = cancelParam((await searchParams).cancel);
+  const params = await searchParams;
+  const cancel = cancelParam(params.cancel);
+  const machineNote = ballMachineReturnNote(params.bm);
   // Where a sign-in on this page comes back to: the same sheet, when there was one.
   const next = cancelNextPath(cancel) ?? undefined;
   const token = await readDeviceToken();
@@ -70,6 +87,7 @@ export default async function MyBookingsPage({
     return (
       <>
         <Heading>{COPY.title}</Heading>
+        <MachineReturn note={machineNote} />
         <RequestPanel next={next} />
       </>
     );
@@ -80,6 +98,7 @@ export default async function MyBookingsPage({
     return (
       <>
         <Heading>{COPY.title}</Heading>
+        <MachineReturn note={machineNote} />
         <RequestPanel note={COPY.signedOut} next={next} />
       </>
     );
@@ -88,6 +107,7 @@ export default async function MyBookingsPage({
     return (
       <>
         <Heading>{COPY.title}</Heading>
+        <MachineReturn note={machineNote} />
         <p className="text-white/70 text-[0.98rem] leading-relaxed" role="alert">
           <PhoneText text={listUnavailable(FALLBACK_PHONE)} phone={FALLBACK_PHONE} />
         </p>
@@ -101,6 +121,7 @@ export default async function MyBookingsPage({
   return (
     <>
       <Heading>{COPY.title}</Heading>
+      <MachineReturn note={machineNote} />
       <BookingList view={r.view} openCancelFor={cancel} />
       <div className="mt-10">
         <NotYou />

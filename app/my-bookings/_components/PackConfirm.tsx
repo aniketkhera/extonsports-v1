@@ -4,12 +4,13 @@ import { useState, type ReactNode } from "react";
 import Link from "next/link";
 import type { PackSelection } from "@/lib/my-bookings/session";
 import {
-  PACK_REFUSALS, PICK_ANOTHER_REFUSALS, fromSiteBook, isBookSuccess, type BookStatus, type BookView, type PackClock,
-  type PackRefusalReason, type PackRefusalView,
+  PACK_REFUSALS, PICK_ANOTHER_REFUSALS, fromSiteBook, isBookSuccess, machineOutcome, type BookStatus, type BookView,
+  type MachineOffer, type MachineOutcome, type PackClock, type PackRefusalReason, type PackRefusalView,
 } from "@/lib/my-bookings/view";
 import {
-  COPY, PACK_COPY, PACK_SIGNIN, bookButton, bookMessage, bookedLead, bookedPaidWith, buySportPack, cancelThisNote, ofLeft,
-  packFinePrint, packInsideCutoff, payByCard, refusalText, type RefusalContext,
+  BALL_MACHINE_COPY, COPY, PACK_COPY, PACK_SIGNIN, ballMachineOffer, ballMachinePaid, ballMachinePayButton,
+  ballMachineRedirecting, ballMachineToPay, bookButton, bookMessage, bookedLead, bookedPaidWith, buySportPack,
+  cancelThisNote, ofLeft, packFinePrint, packInsideCutoff, payByCard, refusalText, type RefusalContext,
 } from "@/lib/my-bookings/copy";
 import { BTN_PRIMARY, BTN_SECONDARY, ERROR, INPUT, LABEL, postJson } from "./ui";
 import PhoneText from "./PhoneText";
@@ -58,7 +59,16 @@ import PhoneText from "./PhoneText";
    passes `cardUrl` null for such a date, and then nothing here offers or mentions a card:
    no card link, no "or pay by card" in the sentences (refusalText's ctx.card, bookMessage's
    card), and the answers that would have shown the card show "Pick another time" instead
-   (beside "Buy a … court pack" where a new pack would fix it). "Try again" keeps Book. */
+   (beside "Buy a … court pack" where a new pack would fix it). "Try again" keeps Book.
+
+   2026-12-18, the cricket ball machine (orangish-app docs/ball-machine.md). `ballMachine` is
+   the page's view.ts machineOffer: null when the guest never asked (then nothing here mentions
+   a machine, and the body is what it always was); 'offer' shows "Ball machine: $X, paid by
+   card right after you book" and Book sends `ballMachine: true`; 'none_free' says so and Book
+   books the lane only. After a booking whose answer carries the machine's Checkout, the booked
+   screen shows and the browser goes straight to Stripe (the URL checked by view.ts, never
+   rebuilt here); every other way the machine did not come through says "No ball machine was
+   free then; your lane is booked." The booking itself is never in doubt because of the machine. */
 
 type Phase = "idle" | "pending" | "booked";
 
@@ -127,6 +137,42 @@ export function PackBar({ left, total }: { left: number; total: number }) {
   );
 }
 
+/** "How to use the ball machine" — the club's video (view.ts videoHref: https only), in a new
+ *  tab with no referrer and no opener. */
+function MachineVideo({ href }: { href: string }) {
+  return (
+    <a href={href} target="_blank" rel="noopener noreferrer" className="underline underline-offset-4 text-[var(--ember-ink)]">
+      {BALL_MACHINE_COPY.video}
+    </a>
+  );
+}
+
+/** Before Book (2026-12-18): what the guest gets with the machine they asked for, or that
+ *  there is none free then. Only rendered when they asked (bm=1). */
+export function MachineNote({ offer }: { offer: MachineOffer }) {
+  if (offer.kind !== "offer") {
+    return (
+      <p data-ball-machine className="text-white/80 text-[0.92rem] leading-relaxed mt-3">
+        {BALL_MACHINE_COPY.noneFreeBefore}
+      </p>
+    );
+  }
+  return (
+    <div
+      data-ball-machine
+      className="text-white/80 text-[0.92rem] leading-relaxed mt-3 border-l-2 border-[var(--color-ember)] bg-[var(--color-ember)]/10"
+      style={{ padding: "7px 10px" }}
+    >
+      <p>{ballMachineOffer(offer.cents)}</p>
+      {offer.videoUrl && (
+        <p className="mt-1">
+          <MachineVideo href={offer.videoUrl} />
+        </p>
+      )}
+    </div>
+  );
+}
+
 function Row({ label, children }: { label: string; children: ReactNode }) {
   return (
     <div className="flex justify-between gap-4 py-3 border-b border-[var(--legal-line)]">
@@ -144,6 +190,7 @@ export function Booked({
   clock,
   insideCutoff,
   phone,
+  machine = null,
 }: {
   v: BookView;
   email: string;
@@ -151,6 +198,7 @@ export function Booked({
   clock: PackClock | null; // the quote's, for the pack after this booking
   insideCutoff: boolean;
   phone: string;
+  machine?: MachineOutcome | null; // view.ts machineOutcome; null when no machine was asked for (2026-12-18)
 }) {
   const b = v.booking;
   const p = v.pack;
@@ -186,7 +234,31 @@ export function Booked({
           </Row>
         )}
         {validUntil && <Row label={PACK_COPY.rowValidUntil}>{validUntil}</Row>}
+        {machine?.kind === "paid" && <Row label={BALL_MACHINE_COPY.row}>{ballMachinePaid(machine.cents)}</Row>}
+        {machine?.kind === "checkout" && <Row label={BALL_MACHINE_COPY.row}>{ballMachineToPay(machine.cents)}</Row>}
       </dl>
+
+      {/* The ball machine (2026-12-18). On 'checkout' the browser is already on its way to Stripe
+          (PackConfirm's book()); the link is for a browser that does not go, or a guest who comes
+          back. The lane is booked in every case, and the sentence for 'none' says so. */}
+      {machine?.kind === "checkout" && (
+        <div data-ball-machine className="mt-5">
+          <p className="text-white/80 text-[0.95rem] leading-relaxed">{ballMachineRedirecting(machine.cents)}</p>
+          <a href={machine.url} className={`${BTN_PRIMARY} inline-block mt-3`}>
+            {ballMachinePayButton(machine.cents)}
+          </a>
+        </div>
+      )}
+      {machine?.kind === "none" && (
+        <p data-ball-machine className="text-white/80 text-[0.95rem] leading-relaxed mt-5">
+          {BALL_MACHINE_COPY.noneFreeAfter}
+        </p>
+      )}
+      {machine && machine.kind !== "none" && machine.videoUrl && (
+        <p className="text-white/70 text-[0.92rem] leading-relaxed mt-3">
+          <MachineVideo href={machine.videoUrl} />
+        </p>
+      )}
 
       {/* Only when there is something to say in it (review UI-7): the lights, or the clock. */}
       {notes.length > 0 && (
@@ -244,6 +316,7 @@ export default function PackConfirm({
   phone,
   insideCutoff,
   clock,
+  ballMachine = null,
 }: {
   children: ReactNode; // the heading, "Booking as …" and the slot — true whatever Book answers
   packCard: ReactNode; // the pack as quoted, and the savings — hidden once Book says the pack can't pay
@@ -263,6 +336,7 @@ export default function PackConfirm({
   phone: string; // the club's
   insideCutoff: boolean; // the slot starts within the self-cancel cutoff (review UI-6)
   clock: PackClock | null; // the quote's clock for the pack after this booking (review UI-7)
+  ballMachine?: MachineOffer | null; // view.ts machineOffer — null: not asked for, nothing shown or sent (2026-12-18)
 }) {
   const [phase, setPhase] = useState<Phase>("idle");
   const [result, setResult] = useState<BookView | null>(null);
@@ -285,12 +359,18 @@ export default function PackConfirm({
       termsVersion,
       expectCredits: credits,
       phone: mobile.trim() || undefined,
+      // Only when this page showed the machine on offer (2026-12-18); otherwise not sent at all.
+      ...(ballMachine?.kind === "offer" ? { ballMachine: true } : {}),
     });
     const v = fromSiteBook(r.status, r.json);
     setResult(v);
     if (isBookSuccess(v)) {
       setPhase("booked");
       window.scrollTo({ top: 0 });
+      // The lane is booked; now the machine's own card payment, straight away (its Checkout and
+      // hold last about half an hour). fromSiteBook kept the URL only if it is Stripe's Checkout.
+      const m = machineOutcome(ballMachine, v);
+      if (m?.kind === "checkout") window.location.assign(m.url);
     } else {
       setPhase("idle");
     }
@@ -305,6 +385,7 @@ export default function PackConfirm({
         clock={clock}
         insideCutoff={insideCutoff}
         phone={phone}
+        machine={machineOutcome(ballMachine, result)}
       />
     );
   }
@@ -344,6 +425,8 @@ export default function PackConfirm({
       {/* A pack refusal at Book means the pack changed since the quote (another phone took
           the last credit): the quoted card would contradict the sentence below it. */}
       {!refused && packCard}
+      {/* The ball machine the guest asked for (2026-12-18) — hidden with the pack card. */}
+      {!refused && ballMachine && <MachineNote offer={ballMachine} />}
 
       {canBook && (
         <div className="mt-6">
