@@ -30,14 +30,16 @@
 
    The sizes in the buttons are the files' own, in bytes; lib/epl-downloads.test.mjs checks
    them against public/epl/, so a new cut of either file that changes its size fails `npm
-   test` until the number here is updated. */
+   test` until the number here is updated.
+   18 Dec: both remade for up to 24 teams and the prizes (Aniket: "make it upto 24 teams"),
+   at the same addresses. */
 
 import css from "./flyer-video.module.css";
 import ShareButton from "./ShareButton";
 
-const VIDEO = { href: "/epl/video.mp4", bytes: 11_672_002 } as const;
-const FLYER_PDF = { href: "/epl/flyer.pdf", bytes: 1_335_154 } as const;
-const FLYER_PNG = { href: "/epl/flyer.png", bytes: 675_936 } as const;
+const VIDEO = { href: "/epl/video.mp4", bytes: 11_745_332 } as const;
+const FLYER_PDF = { href: "/epl/flyer.pdf", bytes: 1_357_496 } as const;
+const FLYER_PNG = { href: "/epl/flyer.png", bytes: 755_471 } as const;
 const POSTER = "/epl/video-poster.jpg";
 
 function size(bytes: number): string {
@@ -100,7 +102,7 @@ export default function FlyerVideoSection() {
               height={2112}
               loading="lazy"
               decoding="async"
-              alt="The Exton Premier League 2027 Winter flyer: tennis cricket, 20 teams, 9–11 matches guaranteed per team, $600 per team, register by December 31, 2026, weekends from January 16, 2027 at Exton Sports Center, every match streamed live."
+              alt="The Exton Premier League 2027 Winter flyer: tennis cricket, up to 24 teams, 11–13 matches guaranteed per team, $1,000 and $500 cash prizes for the Cup winner and runner-up, gift vouchers in the Plate and the Bowl, $600 per team, register by December 31, 2026, weekends from January 16, 2027 at Exton Sports Center, every match streamed live."
               className="block w-full h-auto"
             />
           </a>
