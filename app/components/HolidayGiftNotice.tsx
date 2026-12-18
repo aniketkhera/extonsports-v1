@@ -7,14 +7,21 @@ import { HOLIDAY_GIFT_CTA, HOLIDAY_GIFT_HREF, HOLIDAY_GIFT_TEXT } from "@/lib/ho
 
    It takes the nav's 64px clearance, so the hero drops its own while it shows (app/page.tsx
    passes Hero clearNav={false}) — the arrangement the league band had under the nav from 9 to
-   11 Dec. It scrolls away with the page; nothing is fixed.
+   11 Dec.
+
+   PINNED UNDER THE NAV, AT EVERY WIDTH (18 Dec, Aniket: "Freeze the give gift bar at the top
+   on phones and laptops"): position:sticky at top:64px, z-40 (under the nav's z-50, over the
+   page). Sticky, not fixed, so it keeps its place in the flow and nothing below has to make
+   room for it; it works because the page's overflow wrapper is overflow-x:clip (globals.css
+   .page-clip-x). While it shows, globals.css (.holiday-gift-notice) adds its height to
+   scroll-padding-top, so the nav's /#sports and /#about jumps land below it, not behind it.
 
    Literal colours, not tokens, for the band's reason: a promo strip reads the same in both
    themes (globals.css remaps .text-white and the --color-* tokens under the light theme). A
    server component: no script, and the date is decided where the page is rendered. */
 export default function HolidayGiftNotice() {
   return (
-    <aside aria-label="Holiday offer" style={{ marginTop: 64 }}>
+    <aside aria-label="Holiday offer" className="holiday-gift-notice" style={{ marginTop: 64, position: "sticky", top: 64, zIndex: 40 }}>
       <a
         href={HOLIDAY_GIFT_HREF}
         className="block"
