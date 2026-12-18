@@ -86,7 +86,7 @@ export default function EptclBand() {
               </span>
             </span>
             <span className="eptcl-band-facts hidden md:block text-[0.86rem] mt-1.5" style={{ color: "rgba(221,227,234,0.8)" }}>
-              {EPTCL_TEAMS} teams · {EPTCL_MIN_MATCHES}–{EPTCL_MAX_MATCHES} matches guaranteed · every match streamed live · free T-shirt for every player
+              Up to {EPTCL_TEAMS} teams · {EPTCL_MIN_MATCHES}–{EPTCL_MAX_MATCHES} matches guaranteed · $1,000 Cup prize · free T-shirt for every player
             </span>
           </span>
 

@@ -14,6 +14,13 @@
 // the 15-minute warm-up break Aniket added the same day — so a team's longest wait is 1 hr
 // 30 min, not the spreadsheet's 1 hr 20 min.
 //
+// 2026-12-18 (Aniket: "make it upto 24 teams, other details remain the same", with cash
+// prizes for Bracket 1 and gift vouchers for Brackets 2 and 3): up to 24 teams in 4 groups of
+// 6 (his table: 1st & 2nd Cup, 3rd & 4th Plate, 5th & 6th Bowl), 11–13 matches guaranteed
+// (his choice the same day, over "9+", which also covered groups of 5). The 20-team draw
+// (97 matches) no longer stands, so the page says the draw is published once registration
+// closes. The flyer of the same day says all of this.
+//
 // PAYMENT goes through the club's own pay page (PAY_URL, app.orangish.io/pay/exton-sports):
 // Zelle or card, no fee, and every payment is RECORDED there against Exton. The link is
 // prefilled — amount, a note naming the team, the contact's name and email — using the pay
@@ -40,19 +47,19 @@ export const EPTCL_SHORT = 'EPL 2027'
 export const EPTCL_SPORT = 'Tennis Cricket'
 
 export const EPTCL_FEE_DOLLARS = 600
-export const EPTCL_TEAMS = 20
-/** From the draw (schedule sheet, 9 Dec): every seed plays 8 group matches, and every finishing
- *  place goes into exactly one first knockout round (Cup/Plate QF, Bowl SF) — so at least 9.
- *  At most 11 (Cup and Plate finalists) or 10 (Bowl). */
-export const EPTCL_MIN_MATCHES = 9
-export const EPTCL_MAX_MATCHES = 11
+/** The most teams the league takes (2026-12-18; 20 until then). Always shown as "up to". */
+export const EPTCL_TEAMS = 24
+/** 4 groups of 6, double round-robin: 10 group matches, and every finishing place goes into a
+ *  bracket of 8 (QF, SF, Final), so at least 11 (out in the QF) and at most 13 (a finalist). */
+export const EPTCL_MIN_MATCHES = 11
+export const EPTCL_MAX_MATCHES = 13
 
 /** Registration closes at the end of 31 Dec 2026, club time: midnight ET = 05:00 UTC (EST). */
 export const EPTCL_DEADLINE_LABEL = 'December 31, 2026'
 export const EPTCL_DEADLINE_MS = Date.parse('2027-01-01T05:00:00Z')
 
 /**
- * Open until the deadline, unless EPTCL_REGISTRATION=closed (to close early when the 20
+ * Open until the deadline, unless EPTCL_REGISTRATION=closed (to close early when the 24
  * places are taken — one env var and a redeploy, no code change). Read inside the function
  * so the force-dynamic route sees the current value on every request.
  */
@@ -194,23 +201,31 @@ export const EPTCL_FACTS = {
   // The last line: Aniket, 9 Dec, "also say - free T-shirt for the players for their first
   // match" (the fee card on the page and the confirmation email say it too).
   format: [
-    '20 teams split into 4 groups of 5',
+    `Up to ${EPTCL_TEAMS} teams in 4 groups of 6`,
     'Pure intra-group double round-robin: each team plays its group rivals twice',
-    '97 total league matches',
+    '10 group matches per team, then knockouts',
     'A free T-shirt for every player at their first match',
   ],
   rules: [
     // "matches", never "games" (Aniket, 9 Dec).
     `${EPTCL_MIN_MATCHES}–${EPTCL_MAX_MATCHES} matches guaranteed per team`,
-    '8 group matches, then at least 1 knockout: up to 11 for Cup and Plate finalists, 10 in the Bowl',
+    `10 group matches, then at least 1 knockout: up to ${EPTCL_MAX_MATCHES} for a finalist`,
     '10 overs per innings · 1-hour match slots',
     '15-minute break between matches for warm-ups',
     'Max 2 matches a day · no wait over 1 hr 30 min',
   ],
   tiers: [
-    { name: 'Cup', bracket: 'Bracket 1', who: 'Top 2 per group', rounds: 'QF, SF, Final' },
+    { name: 'Cup', bracket: 'Bracket 1', who: '1st & 2nd per group', rounds: 'QF, SF, Final' },
     { name: 'Plate', bracket: 'Bracket 2', who: '3rd & 4th per group', rounds: 'QF, SF, Final' },
-    { name: 'Bowl', bracket: 'Bracket 3', who: '5th per group', rounds: 'SF, Final' },
+    { name: 'Bowl', bracket: 'Bracket 3', who: '5th & 6th per group', rounds: 'QF, SF, Final' },
+  ],
+  // Aniket, 18 Dec: "In addition to trophies, we also have cash prizes of $1000 for the winner
+  // of bracket 1, cash prize of $500 for the bracket 1 runner up. Gift vouchers for winner and
+  // runner up for bracket 2 and bracket 3." No voucher amount was given, so none is shown.
+  prizes: [
+    { name: 'Cup', bracket: 'Bracket 1', winner: '$1,000 cash', runnerUp: '$500 cash' },
+    { name: 'Plate', bracket: 'Bracket 2', winner: 'Gift voucher', runnerUp: 'Gift voucher' },
+    { name: 'Bowl', bracket: 'Bracket 3', winner: 'Gift voucher', runnerUp: 'Gift voucher' },
   ],
   turf: [
     { value: '100', unit: 'ft', label: 'Turf length', icon: 'lane' },

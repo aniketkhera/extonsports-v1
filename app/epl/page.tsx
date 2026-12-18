@@ -4,7 +4,6 @@ import Footer from "../components/Footer";
 import RegisterForm from "../eptcl/RegisterForm";
 import glow from "./register-glow.module.css";
 import PayWithTeam from "../eptcl/PayWithTeam";
-import DrawsGallery from "../eptcl/DrawsGallery";
 import ScoringSection from "../eptcl/ScoringSection";
 import FeatureIconSvg from "../eptcl/FeatureIcons";
 import FlyerVideoSection from "./FlyerVideoSection";
@@ -31,8 +30,9 @@ import { CONTACT_PHONE, CONTACT_PHONE_E164 } from "@/lib/legal";
 // stream picture are only shown, never linked: they stay in public/eptcl/.
 //
 // Contact is Exton Sports only (Aniket, 9 Dec: "just Exton Sports"). Payment is the club's
-// own pay page, prefilled; the draws are the pages generated from the schedule spreadsheet
-// (public/epl/draws/, with the PDFs beside them).
+// own pay page, prefilled. The draws were the pages generated from the 20-team schedule
+// spreadsheet (public/epl/draws/, with the PDFs beside them); since 2026-12-18 (up to 24 teams)
+// the page says the draw comes once registration closes, and those files are not shown.
 //
 // Rebuilt at most hourly, like the home page, so the form switches to "closed" within the
 // hour after the deadline; the route enforces the deadline to the second regardless.
@@ -41,27 +41,30 @@ export const revalidate = 3600;
 
 /** The link preview (WhatsApp, iMessage, Facebook, X) for extonsports.com/epl: a 1200x630
  *  card made for it, the EPL crest beside the name (with the WINTER tile under LEAGUE 2027,
- *  as in the hero), the dates, the venue, 20 teams, 9–11 matches, the fee and the address.
+ *  as in the hero), the dates, the venue, up to 24 teams, the $1,000 Cup prize and the fee.
  *  Until 2026-12-10 it was the draw poster, whose detail a preview shrinks past reading.
  *  Everything that matters sits clear of the edges, so X's 2:1 crop loses nothing. A JPEG
  *  (~155 KB), well under the ~300 KB WhatsApp is reported to allow for a preview image. A new
  *  picture gets a NEW FILE NAME, as it did on 2026-12-15: the apps keep a preview by the
  *  image's address. One object for both blocks below, so the two previews cannot drift apart;
- *  lib/epl-share-card.test.mjs checks the file and the wiring. */
+ *  lib/epl-share-card.test.mjs checks the file and the wiring. 2026-12-18: up to 24 teams and
+ *  the Cup prize, so a new name again (-24); the old name holds a copy of it, so an old preview
+ *  that fetches its picture again (and /eptcl/tcl-2027-share.jpg, which redirects there) shows
+ *  the new facts, not the 20-team ones. */
 const SHARE_IMAGE = {
-  url: "/epl/epl-2027-share.jpg",
+  url: "/epl/epl-2027-share-24.jpg",
   width: 1200,
   height: 630,
   alt: "Exton Premier League 2027: tennis cricket at Exton Sports Center",
 };
 
 /** The preview's second line. It leads with the sport: the name does not say it. */
-const SHARE_DESCRIPTION = `Tennis-ball cricket · 20 teams · 97 matches · every match streamed live · $${EPTCL_FEE_DOLLARS} per team · register by December 31, 2026.`;
+const SHARE_DESCRIPTION = `Tennis-ball cricket · up to ${EPTCL_TEAMS} teams · $1,000 Cup prize · every match streamed live · $${EPTCL_FEE_DOLLARS} per team · register by December 31, 2026.`;
 
 export const metadata: Metadata = {
   title: { absolute: `${EPTCL_NAME} · ${EPTCL_SPORT} · Exton Sports Center` },
   description:
-    `20-team indoor tennis-ball cricket league in Exton, PA. $${EPTCL_FEE_DOLLARS} per team, register by Dec 31, 2026. Weekends Jan 16–Mar 21, every match streamed live.`,
+    `Indoor tennis-ball cricket for up to ${EPTCL_TEAMS} teams in Exton, PA. $1,000 Cup prize. $${EPTCL_FEE_DOLLARS} per team, register by Dec 31, 2026. Weekends Jan 16–Mar 21.`,
   alternates: { canonical: EPTCL_PATH },
   // openGraph and twitter are set IN FULL here: Next merges metadata shallowly, so a page's
   // openGraph replaces the layout's whole block (site name, type, locale), and without a
@@ -139,12 +142,13 @@ export default function EptclPage() {
               <img src="/eptcl/epl-logo.svg" width={400} height={500} alt="EPL 2027 crest: Exton Premier League, tennis cricket" className="eptcl-crest lg:hidden w-[124px] h-auto mb-7" />
               <div className="flex flex-wrap gap-2">
                 <span className="inline-block bg-[var(--color-ember)] text-black text-mono text-[0.66rem] px-3 py-1.5">
-                  {EPTCL_TEAMS}-team indoor championship · 2027
+                  Up to {EPTCL_TEAMS} teams · indoor championship 2027
                 </span>
                 {/* From the draw (Aniket, 9 Dec: "how many matches (min) each team plays (use the
                    draw)", then "make it matches (and not games)"): 8 group matches for every seed + 1-3 knockout.
                    Then "glow this too on the website, or make it a differnt color": a navy badge
-                   in ember, glowing in time with the crest (globals.css .eptcl-chip-glow). */}
+                   in ember, glowing in time with the crest (globals.css .eptcl-chip-glow).
+                   18 Dec: 11–13, with 4 groups of 6 (24 teams). */}
                 <span className="eptcl-chip-glow inline-block text-mono text-[0.66rem] px-3 py-1.5">
                   {EPTCL_MIN_MATCHES}–{EPTCL_MAX_MATCHES} matches guaranteed per team
                 </span>
@@ -195,7 +199,8 @@ export default function EptclPage() {
                 {[
                   ["#venue", "Venue"],
                   ["#flyer", "Flyer & video"],
-                  ["#draws", "The draws"],
+                  ["#prizes", "Prizes"],
+                  ["#draws", "The draw"],
                   ["#scoring", "Live scoring"],
                   ["#register", "Register"],
                   ["#pay", "Pay"],
@@ -247,7 +252,7 @@ export default function EptclPage() {
                 <br />
                 streamed live
               </h2>
-              <p className="text-white/65 text-[0.95rem] mt-2">All 97 matches, streamed live from the turf.</p>
+              <p className="text-white/65 text-[0.95rem] mt-2">Every match, streamed live from the turf.</p>
             </div>
             <div className="grid gap-3 sm:grid-cols-3">
               {f.stream.map((s) => (
@@ -306,6 +311,26 @@ export default function EptclPage() {
               </ul>
             </div>
             <Card title="Schedule & timeline" items={[`Starts ${f.start}`, f.days, `Championship finals: ${f.finals}`]} />
+            {/* Prizes (2026-12-18, Aniket): on top of the trophies, cash for the Cup's winner and
+               runner-up, gift vouchers for the Plate's and the Bowl's. Full width, under the
+               four cards, as the prizes band sits under them on the flyer. */}
+            <div id="prizes" className="scroll-mt-24 md:col-span-2 border-2 border-[var(--color-ember)] bg-[var(--color-ink)] p-5">
+              <h3 className="text-cond-md text-[var(--ember-ink)] text-[1.05rem]">Trophies, plus prizes</h3>
+              <ul className="mt-3 grid gap-3 md:grid-cols-3">
+                {f.prizes.map((p) => (
+                  <li key={p.name} className="border border-[var(--color-line-2)] p-4">
+                    <p className="flex items-baseline gap-2.5">
+                      <span className="text-cond-md text-black text-[0.8rem] px-2 py-0.5 shrink-0" style={{ background: TIER_BG[p.name] }}>{p.name}</span>
+                      <b className="text-white text-[0.98rem]">{p.bracket}</b>
+                    </p>
+                    <p className="mt-3 text-white/60 text-mono text-[0.6rem]">Winner</p>
+                    <p className="text-cond text-white uppercase text-[1.6rem] leading-none mt-1">{p.winner}</p>
+                    <p className="mt-3 text-white/60 text-mono text-[0.6rem]">Runner-up</p>
+                    <p className="text-cond text-white uppercase text-[1.25rem] leading-none mt-1">{p.runnerUp}</p>
+                  </li>
+                ))}
+              </ul>
+            </div>
           </div>
         </section>
 
@@ -335,13 +360,16 @@ export default function EptclPage() {
         {/* ── The draws ───────────────────────────────────────── */}
         <section id="draws" className="scroll-mt-24 mx-auto max-w-[1180px] px-5 sm:px-8 pb-16" aria-labelledby="eptcl-draw">
           <Label>Road to the finals</Label>
-          <H2 id="eptcl-draw">The draws</H2>
+          <H2 id="eptcl-draw">The draw</H2>
+          {/* 2026-12-18: up to 24 teams, so the 20-team draw (97 matches, public/epl/draws/ and
+             the two PDFs, still in public/ for links already shared) is no longer shown: the draw
+             depends on how many teams enter, and is published once registration closes. */}
           <p className="text-white/70 text-[1rem] mt-3 max-w-[720px]">
-            Four groups of five play a double round-robin. Where you finish decides your bracket: 1st and 2nd
-            go to the Cup, 3rd and 4th to the Plate, 5th to the Bowl. Every match number, date and start time
-            is here; team names go into the seeds after registration closes.
+            Four groups of six play a double round-robin. Where you finish decides your bracket: 1st and
+            2nd go to the Cup, 3rd and 4th to the Plate, 5th and 6th to the Bowl. The full draw, with every
+            match number, date and start time, is published here once registration closes on{" "}
+            {EPTCL_DEADLINE_LABEL}.
           </p>
-          <DrawsGallery />
         </section>
 
         {/* ── Live scoring ────────────────────────────────────── */}

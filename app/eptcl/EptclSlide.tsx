@@ -51,7 +51,7 @@ export default function EptclSlide() {
           <div className={s.tags}>
             <span className={`${s.pill} ${s.solid}`}>Now registering</span>
             <span className={`${s.pill} ${s.line}`}>
-              {EPTCL_TEAMS} teams · {EPTCL_MIN_MATCHES}–{EPTCL_MAX_MATCHES} matches guaranteed
+              Up to {EPTCL_TEAMS} teams · {EPTCL_MIN_MATCHES}–{EPTCL_MAX_MATCHES} matches
             </span>
           </div>
           <h1 className={s.title}>

@@ -13,7 +13,8 @@ export const SITE = "https://www.extonsports.com";
 
 export const SHARE_TITLE = "Exton Premier League – Winter 2027";
 
-export const SHARE_TEXT = "Tennis cricket · 20 teams · 9–11 matches · $600 a team · register by Dec 31: https://www.extonsports.com/epl";
+// 2026-12-18: up to 24 teams, 11–13 matches and the Cup prize (the 24-team flyer of that day).
+export const SHARE_TEXT = "Tennis cricket · up to 24 teams · 11–13 matches · $1,000 Cup prize · $600 a team · register by Dec 31: https://www.extonsports.com/epl";
 
 /** The public URL of a file in public/, e.g. "/epl/video.mp4". Always the live site's, so a
     link shared from a preview or from localhost still works for whoever receives it. */
