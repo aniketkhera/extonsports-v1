@@ -18,10 +18,15 @@ export const FIELD_VIDEO_PATH = "/field-video";
 export const FIELD_BOOK_PATH = "/field";
 
 export const FIELD_VIDEO = { href: "/field-video/open-field.mp4", bytes: 13842291, seconds: 40 } as const;
-/** The title card: link previews only. On a phone the player's own buttons would sit on its words. */
+/** The title card, for link previews. */
 export const FIELD_VIDEO_POSTER = "/field-video/poster.jpg";
-/** What the player shows before play: the same field, no words. */
+/** What the player shows before play on the video's own page: the same field, no words. */
 export const FIELD_VIDEO_STILL = "/field-video/player.jpg";
+/** The EPL page's cover: the video at 9.24 s ("22 yd full pitch, 10-12 step run-up"), the frame Aniket
+ *  picked (2026-12-19, "make this the cover picture to the video on the EPL page"), then straightened
+ *  ("a bit tilted to the left.. i want it to be straight"): turned 3.1 degrees and the phone's
+ *  downward angle taken out (src/level.py beside the video's sources). */
+export const FIELD_VIDEO_EPL_COVER = "/field-video/cover-epl.jpg";
 export const FIELD_VIDEO_LABEL = "The open field at Exton Sports Center: a 40-second video with narration and music";
 
 /** What the video says, as figures. */
