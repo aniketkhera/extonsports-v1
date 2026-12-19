@@ -1,0 +1,72 @@
+/* The cricket ball machine's how-to, 2026-12-18: one place for its address, its files and its
+   words, shared by the page (app/ball-machine/page.tsx), the sitemap and the test
+   (lib/ball-machine.test.mjs).
+
+   The facts are the ones in Sachin's how-to video of the club's machine, and they match the
+   cartoon video and the two-page PDF made from it (sources in
+   ~/exton-sports-marketing/ball-machine-guide-2026-12/ on orangish-home): a two-wheel bowling
+   machine, a speed dial per wheel (0 to 9; 9 and 9 is about 95 mph), black star knobs that lock
+   the aim, a feeder for up to 12 tennis balls that bowls about one every 20 seconds.
+
+   BALL_MACHINE_PATH is the address orangish-app links to from Exton's booking page and booking
+   emails (features.ball_machine_video_url, orangish-app docs/ball-machine.md). Moving the page
+   breaks those links: redirect the old address in next.config.ts if it ever moves. A new video
+   or guide gets the SAME file name here only if the facts are unchanged; the byte counts below
+   are checked against the files by the test. */
+
+export const BALL_MACHINE_PATH = "/ball-machine";
+
+export const BALL_MACHINE_VIDEO = { href: "/ball-machine/how-to.mp4", bytes: 4_521_680 } as const;
+export const BALL_MACHINE_GUIDE = { href: "/ball-machine/guide.pdf", bytes: 1_386_184 } as const;
+export const BALL_MACHINE_POSTER = "/ball-machine/how-to-poster.jpg";
+
+export const BALL_MACHINE_STEPS: readonly { title: string; points: readonly string[] }[] = [
+  {
+    title: "Aim it",
+    points: [
+      "Loosen the black knobs.",
+      "Point the machine at the stumps.",
+      "Tilt it up or down for the length you want.",
+      "Tighten the knobs.",
+    ],
+  },
+  {
+    title: "Set the speed",
+    points: [
+      "Both dials on the same number: a straight ball.",
+      "Start low and build up.",
+      "9 and 9 is about 95 mph.",
+    ],
+  },
+  {
+    title: "Swing and spin",
+    points: [
+      "Set the two dials to different numbers.",
+      "The ball swings in or out, or spins.",
+      "Small differences first; swap the numbers to swing it the other way.",
+    ],
+  },
+  {
+    title: "Load the feeder",
+    points: ["Put up to 12 tennis balls in the chute.", "Do it with the machine switched off."],
+  },
+  {
+    title: "Switch on, then feed",
+    points: [
+      "Switch the machine on and let the wheels get up to speed.",
+      "Press the feeder button.",
+      "It bowls about one ball every 20 seconds.",
+    ],
+  },
+];
+
+export const BALL_MACHINE_SAFETY: readonly string[] = [
+  "Wear a helmet when you bat against the machine.",
+  "Never stand or walk in front of the machine while it is on.",
+  "Switch it off before you adjust it or refill the feeder.",
+  "Done? Switch it off and wheel it to the side of the lane.",
+];
+
+export function fileSize(bytes: number): string {
+  return bytes >= 1_000_000 ? `${(bytes / 1_000_000).toFixed(1)} MB` : `${Math.round(bytes / 1000)} KB`;
+}
