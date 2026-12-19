@@ -2,6 +2,7 @@ import type { MetadataRoute } from 'next'
 import { PACKS_LIVE, PACK_PATH } from '../lib/booking'
 import { EPTCL_PATH } from '../lib/eptcl'
 import { BALL_MACHINE_PATH } from '../lib/ball-machine'
+import { FIELD_VIDEO_PATH } from '../lib/field-video'
 
 // Public pages only. Admin, API and the token-bearing /unsubscribe page are
 // deliberately excluded (they are also disallowed in robots.ts — keep the two
@@ -30,6 +31,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
     // How to use the cricket ball machine (2026-12-18): the video and the guide that Exton's booking
     // page and booking emails link to (orangish-app features.ball_machine_video_url).
     { path: BALL_MACHINE_PATH, changeFrequency: 'monthly', priority: 0.5 },
+    // The open field video (2026-12-19), linked from the home page, /epl and the field's booking page.
+    { path: FIELD_VIDEO_PATH, changeFrequency: 'monthly', priority: 0.5 },
     // The court pack's buy page, 2026-10-21 — listed only once PACKS_LIVE is on, with
     // the Hero and Footer links (orangish-app docs/court-packs.md §12, step 8). Until then
     // the page is deployed but unlinked, and noindex (app/court-packs/page.tsx; /court-packs

@@ -12,6 +12,7 @@ import { BOLLYWOOD_CLASS_URL, SQUAD_CLASS_URL, STARTER_PACK_URL, BOOK_COURT_URL,
 import { SPORT_BOOKING_OPENS_LABEL, sportBookingOpen, sportShutOnDate, sportsNotYetOpen } from "../../lib/opening";
 import { pbaScheduleOn, PBA_COURTS } from "../../lib/pba-schedule";
 import { BALL_MACHINE_PATH, BALL_MACHINE_RATE, BALL_MACHINE_SPORTS } from "../../lib/ball-machine";
+import { FIELD_VIDEO_PATH } from "../../lib/field-video";
 import { SQUAD_SCHEDULE, SQUAD_NOTE, SQUAD_TERM } from "../../lib/squad-schedule";
 import BadmintonEnquiry from "./BadmintonEnquiry";
 import MyBookingsEmail from "./MyBookingsEmail";
@@ -1840,6 +1841,19 @@ function RateCard({ open, stacked }: { open: boolean; stacked: boolean }) {
                 <span className="text-mono whitespace-nowrap" style={{ fontSize: RATE_LABEL, color: "var(--ember-ink)" }}>
                   Ball machine ${BALL_MACHINE_RATE}/hr
                 </span>
+              )}
+              {/* Aniket, 2026-12-19: the field's video "against field". On a phone this line runs
+                  under the price cell's own link, so it sits above it (z-10) to stay tappable; the
+                  price itself starts further right. The padding is the tap area, the negative
+                  margin keeps the row's height. */}
+              {r.sport === "Field" && (
+                <a
+                  href={FIELD_VIDEO_PATH}
+                  className="relative z-10 self-start text-mono whitespace-nowrap underline underline-offset-[3px] hover:no-underline py-2 -my-2"
+                  style={{ fontSize: RATE_LABEL, color: "var(--ember-ink)" }}
+                >
+                  Watch the video
+                </a>
               )}
             </span>
             {/* Only the hovered sport's row paints one. Three weeks at once
