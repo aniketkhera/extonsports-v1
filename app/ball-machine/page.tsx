@@ -63,7 +63,8 @@ export default function BallMachinePage() {
             {TITLE}
           </h1>
           <p className="text-white/70 text-[1.05rem] mt-4 max-w-[720px]">
-            Watch the 70-second video before your session, or download the two-page guide to keep on your phone.
+            It bowls tennis or leather balls. Watch the 70-second video before your session, or download the two-page guide to keep on
+            your phone.
           </p>
 
           <figure className="mt-8 max-w-[960px]">

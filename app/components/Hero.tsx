@@ -11,6 +11,7 @@ import { COURT_RATES, RATE_BANDS, RATE_FOOTNOTE, CLASS_FEES_NOTE, packDiscountNo
 import { BOLLYWOOD_CLASS_URL, SQUAD_CLASS_URL, STARTER_PACK_URL, BOOK_COURT_URL, PAY_URL, CLASS_ONLINE_BOOKING_LIVE, BOOKING_LIST_EMAIL_LIVE, PACKS_LIVE, PACK_PATH } from "../../lib/booking";
 import { SPORT_BOOKING_OPENS_LABEL, sportBookingOpen, sportShutOnDate, sportsNotYetOpen } from "../../lib/opening";
 import { pbaScheduleOn, PBA_COURTS } from "../../lib/pba-schedule";
+import { BALL_MACHINE_PATH } from "../../lib/ball-machine";
 import { SQUAD_SCHEDULE, SQUAD_NOTE, SQUAD_TERM } from "../../lib/squad-schedule";
 import BadmintonEnquiry from "./BadmintonEnquiry";
 import MyBookingsEmail from "./MyBookingsEmail";
@@ -1965,6 +1966,18 @@ function RateCard({ open, stacked }: { open: boolean; stacked: boolean }) {
             card fee on courts as well as classes, so there is no longer any
             such clause: the rate card IS the price. See lib/rates.ts, where
             the constant used to live, before adding a fee line back here. */}
+        {/* Aniket, 2026-12-18, on this table: "add a small link to the ball machine page
+            somewhere here". Under the table, not in Cricket's row: on a phone the sport column
+            is ~84px and the price cell covered a link there, so it could not be tapped. The
+            padding is the tap area; the negative margin keeps the line where it was. */}
+        {" "}
+        <a
+          href={BALL_MACHINE_PATH}
+          className="inline-block -my-2 py-2 whitespace-nowrap underline underline-offset-[3px] hover:no-underline"
+          style={{ color: "var(--ember-ink)" }}
+        >
+          How the cricket ball machine works
+        </a>
       </motion.p>
 
       {/* ── Book, and who already has the floor ─────────────────────────
