@@ -56,6 +56,12 @@ export type BookingView = {
   // 2026-10-21): it only decides whether the cancel sheet may name the pack's date, so a
   // bad ref says less rather than hiding the booking.
   packRef: string | null
+  // The cricket ball machine paid on the SAME card payment as the lanes (2026-12-18; orangish-app
+  // docs/ball-machine.md). The platform's amountPaidCents then already includes it — what the
+  // Cancel refunds — and this says how much of it was the machine, so the row and the confirm can
+  // name it. Present ONLY on a card row that carries a valid one, so every other row is the
+  // object it was.
+  ballMachineCents?: number
 }
 
 export type ListView = {
@@ -193,6 +199,12 @@ function toBooking(raw: unknown): BookingView | null {
     packRef = typeof r.packRef === 'string' && PACK_REF_RE.test(r.packRef) ? r.packRef : null
   }
 
+  // The ball machine's share of a CARD row's amount (2026-12-18): a whole number of cents, more
+  // than 0 and less than the amount it is part of (the lanes cost something too). Anything else —
+  // absent, malformed, or on a pack row — is simply not shown; the row itself stands.
+  const machine = paidWith === 'card' ? cents(r.ballMachineCents) : null
+  const ballMachineCents = machine !== null && machine > 0 && machine < amountPaidCents ? machine : null
+
   return {
     seriesId, sport, whenText, startsAt, cancelBy, cancelByText,
     courts: courts as string[],
@@ -210,6 +222,7 @@ function toBooking(raw: unknown): BookingView | null {
     cancelledBy: status === 'cancelled' ? cancelledBy : null,
     packName,
     packRef,
+    ...(ballMachineCents !== null ? { ballMachineCents } : {}),
   }
 }
 
@@ -587,6 +600,79 @@ export type QuoteView = {
   packs: PackView[]
   choice: PackChoice | null // exactly one of choice / refusal when there is a slot
   refusal: PackRefusalView | null
+  /** The cricket ball machine for this slot (2026-12-18, toQuoteMachine). PRESENT ONLY when the
+   *  platform offers one here and its answer checks out: absent, the view is exactly what it was. */
+  ballMachine?: QuoteBallMachine
+}
+
+/* ── the cricket ball machine (2026-12-18) ───────────────────────────────────────────
+   Aniket, 2026-12-18: "With every cricket booking (with a pack or otherwise), ask if they need
+   a ball machine. If they check that box, that will be $20 for the hour." orangish-app
+   docs/ball-machine.md, "Contract (server)": a pack pays the lane with credit and takes no
+   card, so the machine is paid on its OWN card Checkout straight after the pack books. The
+   quote says whether one is free then and what it costs; the book answer carries that
+   Checkout's URL, or why there is none. The lane is booked either way.
+
+   Allow-listed like everything else here. A machine field that does not check out is DROPPED
+   (the machine is an add-on: a bad one must never take the lane booking's page down with it),
+   and the page then says no machine was free — it never sends the guest to a URL it did not
+   check. */
+
+/** The quote's `ballMachine`: advisory (bm_hold decides under the club's lock at Book). */
+export type QuoteBallMachine = {
+  available: boolean
+  cents: number // this booking's machine price, the server's (hours × the club's rate)
+  centsPerHour: number
+  videoUrl: string | null // "How to use the ball machine", when the club has set one
+}
+
+/**
+ * The how-to video's link, or null. The club sets it on the platform (features.
+ * ball_machine_video_url, which the platform already keeps https-only); it is re-checked here
+ * because this site prints it as a link: https only, no credentials, at most 500 characters.
+ * Any host — the club may host it anywhere (YouTube, Drive, this site) — and it opens in a new
+ * tab with no referrer and no opener (PackConfirm). The one platform-sent link besides the
+ * terms (appHref) and Stripe's Checkout (stripeCheckoutUrl) that reaches a page.
+ */
+export function videoHref(v: unknown): string | null {
+  if (typeof v !== 'string' || v.length === 0 || v.length > 500 || /\s/.test(v)) return null
+  try {
+    const u = new URL(v)
+    return u.protocol === 'https:' && !u.username && !u.password ? u.href : null
+  } catch {
+    return null
+  }
+}
+
+function toQuoteMachine(raw: unknown): QuoteBallMachine | null {
+  const m = obj(raw)
+  if (!m || typeof m.available !== 'boolean') return null
+  const amount = cents(m.cents)
+  const perHour = cents(m.centsPerHour)
+  // The platform's bounds: 100–20000 an hour; a booking is at most 3 hours here.
+  if (amount === null || amount < 1 || perHour === null || perHour < 100 || perHour > 20_000) return null
+  const video = m.videoUrl === undefined || m.videoUrl === null ? null : videoHref(m.videoUrl)
+  return { available: m.available, cents: amount, centsPerHour: perHour, videoUrl: video }
+}
+
+/**
+ * ⛔ A URL THE PLATFORM SENT THAT THIS SITE FOLLOWS, so it is checked: https on
+ * checkout.stripe.com exactly, no credentials, no port. A Checkout the platform created and
+ * this site refuses to follow costs nothing — the pending pack is abandoned by the platform's
+ * reconciler once its session expires (design §4), and a held ball machine lapses with its
+ * hold (2026-12-18). Moved here from ./platform.ts on 2026-12-18 so the pack Checkout
+ * (platform.ts packCheckout) and the ball machine's (toBookedMachine) use the one check.
+ */
+export function stripeCheckoutUrl(v: unknown): string | null {
+  if (typeof v !== 'string' || v.length > 4096) return null
+  try {
+    const u = new URL(v)
+    return u.protocol === 'https:' && u.hostname === 'checkout.stripe.com' && !u.username && !u.password && !u.port
+      ? u.href
+      : null
+  } catch {
+    return null
+  }
 }
 
 function toSlot(raw: unknown, sportId: string): QuoteSlot | null {
@@ -653,6 +739,10 @@ export function toQuote(json: unknown, sel: BookingSlot): QuoteView | null {
     slot, slotProblem, terms: { version, url }, session, cardUrl: bookByCardUrl(sel),
     email: null, packs: [], choice: null, refusal: null,
   }
+  // The ball machine names no holder (the same answer for everyone), so it is kept on 'none'
+  // too. Only with a slot: a slot problem has no time to rent a machine for.
+  const machine = slot && j.ballMachine !== undefined && j.ballMachine !== null ? toQuoteMachine(j.ballMachine) : null
+  if (machine) view.ballMachine = machine
   if (session === 'none') return view
 
   const email = masked(j.email)
@@ -696,11 +786,25 @@ export type BookedPack = {
   // none; the page then uses the quote's choice.clock); a value outside the set drops the block.
   clock: PackClock | null
 }
+/**
+ * The book answer's `ballMachine` (2026-12-18), only when the book asked for one:
+ *  - 'checkout': send the guest to `url` (checked: stripeCheckoutUrl) to pay `cents` by card;
+ *  - 'paid': a repeat of a request whose machine is already paid;
+ *  - 'unavailable': none was free, it is not offered, its hold lapsed, or an error.
+ * The booking's own status is booked/already whatever this says.
+ */
+export type BallMachineUnavailable = 'none_free' | 'not_offered' | 'expired' | 'error'
+export type BookedBallMachine =
+  | { status: 'checkout'; url: string; cents: number }
+  | { status: 'paid'; cents: number }
+  | { status: 'unavailable'; reason: BallMachineUnavailable }
+
 export type BookView = {
   status: BookStatus
   booking?: BookedBooking // booked / already, when the details check out
   pack?: BookedPack
   refusal?: PackRefusalView // a PackRefusalReason status
+  ballMachine?: BookedBallMachine // booked / already, when the book asked for one (2026-12-18)
 }
 
 const BOOK_STATUSES: readonly BookStatus[] = [
@@ -742,14 +846,36 @@ function toBookedPack(raw: unknown): BookedPack | null {
   return { name, creditsLeft, creditsTotal, validUntilText, clockText, clock }
 }
 
+const MACHINE_UNAVAILABLE: readonly BallMachineUnavailable[] = ['none_free', 'not_offered', 'expired', 'error']
+
+/** The book answer's ball machine, or null (= absent) when it does not check out. A Checkout
+ *  whose URL is not Stripe's is null too: the site never sends a guest to a URL it did not check,
+ *  and the machine's hold simply lapses on the platform. */
+function toBookedMachine(raw: unknown): BookedBallMachine | null {
+  const m = obj(raw)
+  if (!m) return null
+  const amount = cents(m.cents)
+  if (m.status === 'checkout') {
+    const url = stripeCheckoutUrl(m.url)
+    return url && amount !== null && amount > 0 ? { status: 'checkout', url, cents: amount } : null
+  }
+  if (m.status === 'paid') return amount !== null && amount > 0 ? { status: 'paid', cents: amount } : null
+  if (m.status === 'unavailable') {
+    return { status: 'unavailable', reason: MACHINE_UNAVAILABLE.find((r) => r === m.reason) ?? 'error' }
+  }
+  return null
+}
+
 /** booked / already, with whichever details check out. A booking whose details do not
  *  parse is STILL booked: the credit is spent, and the page must not say otherwise. */
-function bookedOf(status: 'booked' | 'already', bookingRaw: unknown, packRaw: unknown): BookView {
+function bookedOf(status: 'booked' | 'already', bookingRaw: unknown, packRaw: unknown, machineRaw?: unknown): BookView {
   const v: BookView = { status }
   const booking = toBookedBooking(bookingRaw)
   if (booking) v.booking = booking
   const pack = toBookedPack(packRaw)
   if (pack) v.pack = pack
+  const machine = machineRaw === undefined || machineRaw === null ? null : toBookedMachine(machineRaw)
+  if (machine) v.ballMachine = machine
   return v
 }
 
@@ -767,7 +893,7 @@ export function toBooked(httpStatus: number, json: unknown): BookView {
   const j = obj(json) ?? {}
   const s = typeof j.status === 'string' ? j.status : j.error
   if (httpStatus === 200) {
-    if (s === 'booked' || s === 'already') return bookedOf(s, j.booking, j.pack)
+    if (s === 'booked' || s === 'already') return bookedOf(s, j.booking, j.pack, j.ballMachine)
     return { status: 'unknown' }
   }
   if (httpStatus === 409) {
@@ -800,7 +926,7 @@ export function fromSiteBook(httpStatus: number, json: unknown): BookView {
   if (httpStatus === 200) {
     const status = BOOK_STATUSES.find((s) => s === j.status)
     if (!status) return { status: 'unknown' }
-    if (status === 'booked' || status === 'already') return bookedOf(status, j.booking, j.pack)
+    if (status === 'booked' || status === 'already') return bookedOf(status, j.booking, j.pack, j.ballMachine)
     const r = obj(j.refusal)
     const refusal = refusalOf(r, r?.reason)
     if (PACK_REFUSALS.includes(status as PackRefusalReason)) {
@@ -816,6 +942,44 @@ export function fromSiteBook(httpStatus: number, json: unknown): BookView {
 /** Only these two mean a credit was spent on this booking. */
 export function isBookSuccess(v: BookView): boolean {
   return v.status === 'booked' || v.status === 'already'
+}
+
+/**
+ * What the pack page says about the ball machine before Book (2026-12-18), or null — the
+ * guest did not ask (no bm=1 on the app's link), and then NOTHING about a machine is shown or
+ * sent. 'offer' only when the quote says one is free: the page then shows its price and Book
+ * asks for it. Asked for but not free, not offered, or a quote without one: 'none_free', and
+ * Book books the lane only (the platform is not asked, so a machine that frees up meanwhile
+ * can never send the guest to a Checkout the page said was not there).
+ */
+export type MachineOffer = { kind: 'offer'; cents: number; videoUrl: string | null } | { kind: 'none_free' }
+
+export function machineOffer(asked: boolean, quoted: QuoteBallMachine | null | undefined): MachineOffer | null {
+  if (!asked) return null
+  return quoted && quoted.available ? { kind: 'offer', cents: quoted.cents, videoUrl: quoted.videoUrl } : { kind: 'none_free' }
+}
+
+/**
+ * The booked screen's ball machine (2026-12-18), or null when the guest never asked:
+ *  'checkout' → the page sends them to Stripe (the URL checked by toBookedMachine);
+ *  'paid'     → "$X, paid" (a repeat whose machine is already paid);
+ *  'none'     → "No ball machine was free then; your lane is booked." — for every other case
+ *               once they asked: none free at the quote, none free at Book, its hold lapsed,
+ *               an error, or an answer that carries no machine at all.
+ * Only for a booked/already answer: anything else is no booking, and says nothing of a machine.
+ */
+export type MachineOutcome =
+  | { kind: 'checkout'; url: string; cents: number; videoUrl: string | null }
+  | { kind: 'paid'; cents: number; videoUrl: string | null }
+  | { kind: 'none' }
+
+export function machineOutcome(offer: MachineOffer | null, v: BookView): MachineOutcome | null {
+  if (!offer || !isBookSuccess(v)) return null
+  if (offer.kind !== 'offer') return { kind: 'none' }
+  const m = v.ballMachine
+  if (m?.status === 'checkout') return { kind: 'checkout', url: m.url, cents: m.cents, videoUrl: offer.videoUrl }
+  if (m?.status === 'paid') return { kind: 'paid', cents: m.cents, videoUrl: offer.videoUrl }
+  return { kind: 'none' }
 }
 
 /* ── buying: the offers and the purchase (design §4) ────────────────────────────────── */

@@ -105,7 +105,16 @@ export function clearedCookie(name: string): { name: string; value: ''; options:
    parser below reads s, d, t, h, n and c and NOTHING else, so a link that carries the
    guest's address (or anything else) cannot put it in a cookie. The platform re-checks
    the slot itself on every quote and book (resolveGuestSlot, then ch_create_guest_booking
-   in SQL); these checks only keep junk out. */
+   in SQL); these checks only keep junk out.
+
+   2026-12-18, the cricket ball machine (orangish-app docs/ball-machine.md; Aniket: "With
+   every cricket booking (with a pack or otherwise), ask if they need a ball machine"): ONE
+   more key, bm — "1" when the guest ticked the box on the app's form (packHandoffUrl), "0"
+   or absent when not. It is a wish, not a price: the pack page shows the machine only when
+   the platform's quote offers one, and the book route asks for it only when that page did.
+   Absent, the selection is exactly the six-key object it always was (no ballMachine key at
+   all), so nothing about a booking without a machine changes — the cookie, the relay's
+   `sel` and the page's echo included. */
 
 /** The parked slot: base64url JSON, httpOnly, 30 minutes (design §8.1). */
 export const PACK_SEL_COOKIE = '__Host-exton_pack_sel'
@@ -127,9 +136,13 @@ export type PackSelection = {
   hours: number // 1–3, Exton's maximum
   courts: number // 1–4, the platform's GUEST_MAX_COURTS
   preferCourtId: string | null
+  /** bm=1 on the app's link: the guest asked for a ball machine (2026-12-18). PRESENT ONLY
+   *  WHEN TRUE. Never part of the platform's `sel` (platform.ts sendableSel drops it); the book
+   *  relay sends it as its own top-level `ballMachine`. */
+  ballMachine?: true
 }
 
-const SEL_KEYS = ['s', 'd', 't', 'h', 'n', 'c'] as const
+const SEL_KEYS = ['s', 'd', 't', 'h', 'n', 'c', 'bm'] as const
 type SelKey = (typeof SEL_KEYS)[number]
 const SEL_TIME_RE = /^([01]\d|2[0-3]):[0-5]\d$/
 const SEL_VALUE_RE = /^[A-Za-z0-9_-]{1,400}$/
@@ -149,7 +162,7 @@ function digit(v: unknown, lo: number, hi: number): number | null {
 
 /** The one shape check, for the query string and the cookie alike. */
 function selectionOf(raw: Partial<Record<SelKey, unknown>>): PackSelection | null {
-  const { s, d, t, h, n, c } = raw
+  const { s, d, t, h, n, c, bm } = raw
   if (typeof s !== 'string' || !UUID_RE.test(s)) return null
   if (!realDate(d)) return null
   if (typeof t !== 'string' || !SEL_TIME_RE.test(t)) return null
@@ -162,13 +175,20 @@ function selectionOf(raw: Partial<Record<SelKey, unknown>>): PackSelection | nul
     if (typeof c !== 'string' || !UUID_RE.test(c)) return null
     preferCourtId = c
   }
-  return { sportId: s, date: d, startTime: t, hours, courts, preferCourtId }
+  // The ball machine (2026-12-18): absent is no machine; "1"/1 asks, "0"/0 does not; any other
+  // value means the link was not the app's, like a bad value in any other key.
+  const machine = bm === undefined ? 0 : digit(bm, 0, 1)
+  if (machine === null) return null
+  const sel: PackSelection = { sportId: s, date: d, startTime: t, hours, courts, preferCourtId }
+  if (machine === 1) sel.ballMachine = true
+  return sel
 }
 
 /**
  * GET /my-bookings/pack/start's query string → the slot, or null ("Pick a time first").
- * Reads the six keys by name and ignores every other one. A key given twice is null: two
- * values for one slot means the link was not built by the app.
+ * Reads the six keys (and bm, the ball machine, since 2026-12-18) by name and ignores every
+ * other one. A key given twice is null: two values for one slot means the link was not
+ * built by the app.
  */
 export function parsePackSelection(params: URLSearchParams): PackSelection | null {
   const raw: Partial<Record<SelKey, unknown>> = {}
@@ -193,12 +213,15 @@ function unb64url(s: string): string | null {
   }
 }
 
-/** The compact form the cookie holds: the six short keys, c only when there is one. */
+/** The compact form the cookie holds: the six short keys, c only when there is one, bm: 1
+ *  only when the guest asked for a ball machine (so a cookie without one is byte for byte
+ *  what it was before 2026-12-18). */
 function compact(sel: PackSelection): Partial<Record<SelKey, string | number>> {
   const o: Partial<Record<SelKey, string | number>> = {
     s: sel.sportId, d: sel.date, t: sel.startTime, h: sel.hours, n: sel.courts,
   }
   if (sel.preferCourtId) o.c = sel.preferCourtId
+  if (sel.ballMachine === true) o.bm = 1
   return o
 }
 

@@ -157,12 +157,22 @@ export const rowTitle = (sport: string, whenText: string) => `${sport} · ${when
 // "Courts: BADMINTON 1, BADMINTON 2" — every court by name, never a range: "1-3" against
 // "1, 3" is one character and a different number of courts.
 export const rowCourts = (courts: string[]) => `${courts.length === 1 ? 'Court' : 'Courts'}: ${courts.join(', ')}`
-export const rowPaid = (cents: number) => `Paid ${money(cents)}`
+/** "Paid $90.00". With a ball machine on the same payment (2026-12-18; `machineCents` from the
+ *  platform's ballMachineCents, already inside `cents`): "Paid $110.00 (lanes $90.00 + ball
+ *  machine $20.00)" — what the Cancel refunds, and which part was the machine. */
+export const rowPaid = (cents: number, machineCents?: number) =>
+  machineCents
+    ? `Paid ${money(cents)} (lanes ${money(cents - machineCents)} + ball machine ${money(machineCents)})`
+    : `Paid ${money(cents)}`
 export const rowCancelBy = (cancelByText: string) => `Cancel by ${cancelByText} for a full refund.`
 export const rowCancelled = (cents: number | null) =>
   cents === null ? 'Cancelled.' : `Cancelled · ${money(cents)} refunded`
-export const confirmText = (cents: number) =>
-  `Cancel this booking? We'll refund ${money(cents)} to the card you paid with.`
+/** The cancel sheet. With a ball machine (2026-12-18) the one refund is the lanes AND the machine
+ *  — `cents` is that total — so it says so rather than leave the guest to wonder. */
+export const confirmText = (cents: number, machineCents?: number) =>
+  machineCents
+    ? `Cancel this booking? We'll refund ${money(cents)}, the lanes and the ball machine, to the card you paid with.`
+    : `Cancel this booking? We'll refund ${money(cents)} to the card you paid with.`
 
 /** The spec's own sentence (owner, 2026-10-18). */
 export const tooLate = (phone: string, hours = DEFAULT_CUTOFF_HOURS) =>
@@ -304,6 +314,58 @@ export const PACK_COPY = {
   packsHeading: 'My court packs',
   confirmNo: 'Keep my booking',
 } as const
+
+/* The cricket ball machine on a pack booking, 2026-12-18 (Aniket: "With every cricket booking
+   (with a pack or otherwise), ask if they need a ball machine. If they check that box, that
+   will be $20 for the hour." — orangish-app docs/ball-machine.md). A pack takes no card, so the
+   machine is paid by card on its own Stripe Checkout right after Book; the lane is booked
+   whatever happens to the machine. The price is always the platform's (the quote's cents). */
+export const BALL_MACHINE_COPY = {
+  row: 'Ball machine',
+  video: 'How to use the ball machine',
+  // Before Book: the guest asked (bm=1) but the quote has none free then (or none at all).
+  noneFreeBefore: 'No ball machine is free then; this books your lane only.',
+  // After Book, for every way the machine did not come through.
+  noneFreeAfter: 'No ball machine was free then; your lane is booked.',
+  // /my-bookings?bm=… — where Stripe sends the guest back from the machine's Checkout. The
+  // query string can be typed by anyone, so neither sentence claims more than Stripe's return
+  // says: paid → the payment went through; cancelled → nothing was paid, the lane is untouched.
+  returnedPaid: 'Your ball machine payment went through. Thank you.',
+  returnedCancelled: "The ball machine wasn't paid for, so it isn't booked. Your lane booking is not affected.",
+} as const
+
+/** My bookings' note for ?bm= (Stripe's return from the machine's Checkout), or null for any
+ *  other value — a repeated key included (Next hands that over as an array). */
+export function ballMachineReturnNote(bm: unknown): string | null {
+  if (bm === 'paid') return BALL_MACHINE_COPY.returnedPaid
+  if (bm === 'cancelled') return BALL_MACHINE_COPY.returnedCancelled
+  return null
+}
+
+/** On the pack page, before Book: "Ball machine: $20.00, paid by card right after you book". */
+export function ballMachineOffer(cents: number): string {
+  return `Ball machine: ${money(cents)}, paid by card right after you book`
+}
+
+/** The booked screen's Ball machine row, once paid: "$20.00, paid". */
+export function ballMachinePaid(cents: number): string {
+  return `${money(cents)}, paid`
+}
+
+/** The booked screen's Ball machine row on the way to Stripe: "$20.00, by card now". */
+export function ballMachineToPay(cents: number): string {
+  return `${money(cents)}, by card now`
+}
+
+/** The booked screen while the browser leaves for Stripe. */
+export function ballMachineRedirecting(cents: number): string {
+  return `Taking you to pay ${money(cents)} for the ball machine by card…`
+}
+
+/** The link under it, should the browser not go (or the guest come back). */
+export function ballMachinePayButton(cents: number): string {
+  return `Pay ${money(cents)} for the ball machine`
+}
 
 /* Review UI-4 and UI-10, 2026-10-21: the sentences below were fixed strings in PACK_COPY and
    read in the singular on a booking that used several credits ("Cancel by … to get the

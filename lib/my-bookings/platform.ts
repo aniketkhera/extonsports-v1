@@ -41,6 +41,10 @@
 // GIFTS (2026-12-17, ./gift.ts) add an optional `gift` on packCheckout and a relay of their own,
 // packGiftCard (the printable card) — same rules, no device token: a gift card signs no one in.
 //
+// THE BALL MACHINE (2026-12-18, orangish-app docs/ball-machine.md) adds no relay: an optional
+// top-level `ballMachine: true` on packBook, and a `ballMachine` on the quote and book answers,
+// both through ./view.ts.
+//
 // COUPONS (2026-10-29, Aniket: "let's add a textbox that accepts a COUPON CODE") add a sixth,
 // packCouponQuote, and an optional couponCode on packCheckout — same rules, no device token
 // (buying needs no sign-in). NOT named packQuote: that name is the pack BOOKING's quote (what
@@ -48,7 +52,7 @@
 
 import { CHECKOUT_SESSION_RE, REQUEST_KEY_RE, TOKEN_RE, parsePackSelection, type PackSelection } from './session'
 import {
-  toBooked, toCancelView, toCouponQuote, toEmailQuote, toGiftCard, toOffers, toPurchase, toQuote, toView,
+  stripeCheckoutUrl, toBooked, toCancelView, toCouponQuote, toEmailQuote, toGiftCard, toOffers, toPurchase, toQuote, toView,
   type BookView, type CancelView, type CouponQuoteView, type EmailQuoteView, type GiftCardView, type ListView, type OffersView,
   type PurchaseView, type QuoteView, type RedeemRefusal,
 } from './view'
@@ -302,23 +306,9 @@ export type CheckoutError =
   | 'coupon_invalid' | 'gifts_closed' | 'gift_invalid' | 'gift_same_email' | 'off' | 'slow_down' | 'try_again'
 export type CheckoutResult = { ok: true; url: string } | { ok: false; error: CheckoutError }
 
-/**
- * ⛔ THE ONLY PLACE THIS SITE FOLLOWS A URL THE PLATFORM SENT, so it is checked: https on
- * checkout.stripe.com exactly, no credentials, no port. A Checkout the platform created and
- * this site refuses to follow costs nothing — the pending pack is abandoned by the
- * platform's reconciler once its session expires (design §4).
- */
-function stripeCheckoutUrl(v: unknown): string | null {
-  if (typeof v !== 'string' || v.length > 4096) return null
-  try {
-    const u = new URL(v)
-    return u.protocol === 'https:' && u.hostname === 'checkout.stripe.com' && !u.username && !u.password && !u.port
-      ? u.href
-      : null
-  } catch {
-    return null
-  }
-}
+// ⛔ The Checkout URL this relay hands on is checked by ./view.ts stripeCheckoutUrl (https on
+// checkout.stripe.com exactly, no credentials, no port) — moved there on 2026-12-18 so the ball
+// machine's Checkout on a pack booking goes through the same one check.
 
 const CHECKOUT_ERRORS: readonly CheckoutError[] = [
   'bad_email', 'terms_required', 'terms_changed', 'bad_sport', 'bad_size', 'club_not_payable', 'coupon_invalid',
@@ -510,7 +500,9 @@ export async function packGiftCard(token: string, ip: string): Promise<GiftCardR
   }
 }
 
-/** A slot this module would send: the same rules as the cookie it came from. */
+/** A slot this module would send: the same rules as the cookie it came from. The six slot
+ *  keys only — never the ball machine (2026-12-18): the platform's `sel` is the slot, and
+ *  packBook sends the machine as its own top-level `ballMachine`. */
 function sendableSel(sel: PackSelection): PackSelection | null {
   if (!sel || typeof sel !== 'object') return null
   const q = new URLSearchParams({
@@ -552,6 +544,10 @@ export type PackBookInput = {
   termsVersion: string // the BOOKING terms' version the page showed
   expectCredits: number // what the page said "Book · use N credits" for
   phone?: string | null
+  /** The cricket ball machine (2026-12-18, orangish-app docs/ball-machine.md): true only when
+   *  the parked slot asked for one (bm=1) AND the page showed it on offer. Sent as
+   *  `ballMachine: true`; otherwise not sent at all, so the body is what it always was. */
+  ballMachine?: boolean
 }
 
 /**
@@ -561,6 +557,10 @@ export type PackBookInput = {
  * this site would not present is 'signed_out'. 25 s — the calling route needs a
  * maxDuration of at least 30: no Stripe call is made, but the transaction waits on the
  * club's booking lock. A timeout is 'unknown' (./view.ts toBooked), never "try again".
+ *
+ * With `ballMachine` (2026-12-18) the platform books the lane exactly as before, then holds a
+ * machine and opens its machine-only Checkout (a Stripe call, after the lock is released); the
+ * answer gains `ballMachine` (checkout / paid / unavailable), read by toBooked's allow-list.
  */
 export async function packBook(input: PackBookInput, token: string, ip: string): Promise<BookView> {
   const secret = relaySecret()
@@ -583,6 +583,7 @@ export async function packBook(input: PackBookInput, token: string, ip: string):
     expectCredits: input.expectCredits,
   }
   if (typeof input.phone === 'string' && input.phone.trim()) body.phone = input.phone.trim()
+  if (input.ballMachine === true) body.ballMachine = true
   try {
     const res = await post(secret, ip, '/api/public/guest-packs/book', body, 25_000, token)
     return toBooked(res.status, await jsonOf(res))

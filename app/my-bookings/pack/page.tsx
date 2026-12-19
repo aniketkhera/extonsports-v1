@@ -6,7 +6,7 @@ import { packOffers, packQuote } from "@/lib/my-bookings/platform";
 import { clientIpOf } from "@/lib/my-bookings/guard";
 import { mintRequestKey, type PackSelection } from "@/lib/my-bookings/session";
 import {
-  PICK_ANOTHER_REFUSALS, type PackChoice, type PackClock, type PackRefusalReason, type PackView, type QuoteSlot,
+  PICK_ANOTHER_REFUSALS, machineOffer, type PackChoice, type PackClock, type PackRefusalReason, type PackView, type QuoteSlot,
 } from "@/lib/my-bookings/view";
 import {
   DEFAULT_CUTOFF_HOURS, FALLBACK_PHONE, PACK_COPY, PACK_SIGNIN, bookMessage, bookingAs, buySportPack, cardOpenOn,
@@ -67,6 +67,15 @@ import { BTN_PRIMARY, BTN_SECONDARY, BTN_TEXT } from "../_components/ui";
 // Past it the card link handed the form a date it would not take by card, and the form moved
 // the booking to TODAY at the same start time. So a later date gets "Pick another time" (the
 // form in pack mode, with this slot) where the card link was, and sentences without the card.
+//
+// THE BALL MACHINE, 2026-12-18 (orangish-app docs/ball-machine.md). When the app's link carried
+// bm=1 (the guest ticked "Add a ball machine" on a cricket booking), the Book screen says
+// "Ball machine: $X, paid by card right after you book" (and links the how-to video when the
+// club has one) — but only when the quote offers one free then; otherwise "No ball machine is
+// free then; this books your lane only", and Book does not ask for one (view.ts machineOffer).
+// Without bm=1 nothing about a machine is shown or sent, whatever the quote carries. After
+// Book, PackConfirm sends the guest to the machine's Stripe Checkout, or says plainly that no
+// machine was free and the lane is booked.
 
 export const dynamic = "force-dynamic";
 
@@ -288,6 +297,7 @@ export default async function PackPage() {
         phone={FALLBACK_PHONE}
         insideCutoff={insideCutoff}
         clock={now.clock}
+        ballMachine={machineOffer(sel.ballMachine === true, view.ballMachine)}
         packCard={
           <>
             <PackCard choice={view.choice} now={now} />

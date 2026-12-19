@@ -6,7 +6,7 @@ import { readDeviceToken, readPackSelection } from '@/lib/my-bookings/session-se
 import { isBookSuccess, phoneOf } from '@/lib/my-bookings/view'
 
 // POST /api/my-bookings/pack/book {sel, requestKey, agreeTerms, termsVersion, expectCredits,
-// phone?} — "Book · use N credits" on /my-bookings/pack, 2026-10-21 (owner, 2026-10-20:
+// phone?, ballMachine?} — "Book · use N credits" on /my-bookings/pack, 2026-10-21 (owner, 2026-10-20:
 // "let's go with the implentation.."; orangish-app docs/court-packs.md §6.2, §8.1).
 //
 // This site decides NOTHING about the credit. The platform re-checks the slot, chooses the
@@ -36,6 +36,14 @@ import { isBookSuccess, phoneOf } from '@/lib/my-bookings/view'
 //
 // Every known outcome is 200 {status, …}; this route's own refusals are 400/403/429, which
 // the page reads as "nothing changed" (view.ts fromSiteBook).
+//
+// THE BALL MACHINE (2026-12-18, orangish-app docs/ball-machine.md): `ballMachine: true` in the
+// body asks for one, and is passed on ONLY when the parked slot asked too (bm=1 on the app's
+// link). Both, because each says something the other cannot: the cookie that the guest ticked
+// the box on the app's form, the body that THIS page showed the machine on offer — the page
+// sends it only then (view.ts machineOffer), so a guest told "no ball machine is free" is never
+// sent to a Checkout after all. The echo's ballMachine must match the parked one, like every
+// other key of the slot. Absent, the call to the platform is exactly what it was.
 
 export const runtime = 'nodejs'
 export const dynamic = 'force-dynamic'
@@ -43,12 +51,14 @@ export const dynamic = 'force-dynamic'
 // for at least 30 so the platform's answer, not this function's limit, ends the wait.
 export const maxDuration = 30
 
-/** The page's echo of the slot it showed, against the parked slot. Strict, key by key. */
+/** The page's echo of the slot it showed, against the parked slot. Strict, key by key —
+ *  the ball machine's wish included (2026-12-18; absent on both is the same). */
 function sameSlot(parked: PackSelection, shown: unknown): boolean {
   if (!shown || typeof shown !== 'object' || Array.isArray(shown)) return false
   const s = shown as Record<string, unknown>
   return s.sportId === parked.sportId && s.date === parked.date && s.startTime === parked.startTime
     && s.hours === parked.hours && s.courts === parked.courts && (s.preferCourtId ?? null) === parked.preferCourtId
+    && (s.ballMachine ?? null) === (parked.ballMachine ?? null)
 }
 
 export async function POST(req: Request) {
@@ -74,6 +84,8 @@ export async function POST(req: Request) {
   }
   const phoneRaw = body.phone === undefined || body.phone === null ? '' : body.phone
   if (typeof phoneRaw !== 'string') return json({ error: 'bad_request' }, 400)
+  const machineRaw = body.ballMachine === undefined ? false : body.ballMachine
+  if (typeof machineRaw !== 'boolean') return json({ error: 'bad_request' }, 400)
 
   // The platform refuses these too; saying so here saves the guest a round trip.
   if (body.agreeTerms !== true) return json({ status: 'terms_required' })
@@ -86,6 +98,7 @@ export async function POST(req: Request) {
   if (!sel || !sameSlot(sel, body.sel)) return json({ status: 'changed' })
 
   const input: PackBookInput = { sel, requestKey, agreeTerms: true, termsVersion, expectCredits, phone: phone || null }
+  if (machineRaw && sel.ballMachine === true) input.ballMachine = true
   const view = await packBook(input, token, ip)
   const res = json(view)
   if (isBookSuccess(view) || view.status === 'unknown') return clearCookie(res, PACK_SEL_COOKIE)

@@ -118,7 +118,7 @@ export default function BookingRow({
         <p className="text-white text-[1.02rem] font-semibold leading-snug">{rowTitle(b.sport, b.whenText)}</p>
         <p className="text-white/70 text-[0.92rem] mt-1.5">{rowCourts(b.courts)}</p>
         <p className="text-white/70 text-[0.92rem]">
-          {isPack ? rowPaidWithPack(b.packName!, b.credits!) : rowPaid(b.amountPaidCents)}
+          {isPack ? rowPaidWithPack(b.packName!, b.credits!) : rowPaid(b.amountPaidCents, b.ballMachineCents)}
         </p>
 
         {phase !== "result" && standing && (
@@ -180,7 +180,7 @@ export default function BookingRow({
           <p className="text-white/80 text-[0.95rem] leading-relaxed">
             {isPack
               ? packConfirmText(b.credits!, keptValidUntil, b.courts.length, unitForSport(b.sport))
-              : confirmText(b.amountPaidCents)}
+              : confirmText(b.amountPaidCents, b.ballMachineCents)}
           </p>
           <div className="mt-4 flex flex-wrap gap-3">
             <button type="button" className={BTN_PRIMARY} disabled={phase === "pending"} onClick={cancel}>
