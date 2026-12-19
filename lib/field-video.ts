@@ -7,6 +7,8 @@
    Also to the field bookings page (and main site hero) against field." Sources and the rebuild
    script: ~/exton-sports-marketing/field-video-2026-12/ on orangish-home. Music and voice are made
    for it; nothing is licensed.
+   Later that day every shot was straightened ("a bit tilted to the left.. i want it to be straight"):
+   each leaned 1 to 3 degrees, as the phone was held (src/level_shots.py).
 
    /field is taken: it has redirected to the field's booking page since before this (next.config.ts),
    and is printed on paper. So the video lives at /field-video, which orangish-app's booking page links
@@ -17,7 +19,7 @@ export const FIELD_VIDEO_PATH = "/field-video";
 /** The booking page, opened on the whole field (next.config.ts redirects). */
 export const FIELD_BOOK_PATH = "/field";
 
-export const FIELD_VIDEO = { href: "/field-video/open-field.mp4", bytes: 13842291, seconds: 40 } as const;
+export const FIELD_VIDEO = { href: "/field-video/open-field.mp4", bytes: 13731946, seconds: 40 } as const;
 /** The title card, for link previews. */
 export const FIELD_VIDEO_POSTER = "/field-video/poster.jpg";
 /** What the player shows before play on the video's own page: the same field, no words. */
