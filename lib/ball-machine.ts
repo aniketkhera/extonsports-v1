@@ -18,7 +18,7 @@
 
 export const BALL_MACHINE_PATH = "/ball-machine";
 
-export const BALL_MACHINE_VIDEO = { href: "/ball-machine/how-to.mp4", bytes: 4_595_434 } as const;
+export const BALL_MACHINE_VIDEO = { href: "/ball-machine/how-to.mp4", bytes: 4_585_398 } as const;
 export const BALL_MACHINE_GUIDE = { href: "/ball-machine/guide.pdf", bytes: 1_386_425 } as const;
 export const BALL_MACHINE_POSTER = "/ball-machine/how-to-poster.jpg";
 
