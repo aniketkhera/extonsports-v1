@@ -157,12 +157,22 @@ export const rowTitle = (sport: string, whenText: string) => `${sport} · ${when
 // "Courts: BADMINTON 1, BADMINTON 2" — every court by name, never a range: "1-3" against
 // "1, 3" is one character and a different number of courts.
 export const rowCourts = (courts: string[]) => `${courts.length === 1 ? 'Court' : 'Courts'}: ${courts.join(', ')}`
-export const rowPaid = (cents: number) => `Paid ${money(cents)}`
+/** "Paid $90.00". With a ball machine on the same payment (2026-12-18; `machineCents` from the
+ *  platform's ballMachineCents, already inside `cents`): "Paid $110.00 (lanes $90.00 + ball
+ *  machine $20.00)" — what the Cancel refunds, and which part was the machine. */
+export const rowPaid = (cents: number, machineCents?: number) =>
+  machineCents
+    ? `Paid ${money(cents)} (lanes ${money(cents - machineCents)} + ball machine ${money(machineCents)})`
+    : `Paid ${money(cents)}`
 export const rowCancelBy = (cancelByText: string) => `Cancel by ${cancelByText} for a full refund.`
 export const rowCancelled = (cents: number | null) =>
   cents === null ? 'Cancelled.' : `Cancelled · ${money(cents)} refunded`
-export const confirmText = (cents: number) =>
-  `Cancel this booking? We'll refund ${money(cents)} to the card you paid with.`
+/** The cancel sheet. With a ball machine (2026-12-18) the one refund is the lanes AND the machine
+ *  — `cents` is that total — so it says so rather than leave the guest to wonder. */
+export const confirmText = (cents: number, machineCents?: number) =>
+  machineCents
+    ? `Cancel this booking? We'll refund ${money(cents)}, the lanes and the ball machine, to the card you paid with.`
+    : `Cancel this booking? We'll refund ${money(cents)} to the card you paid with.`
 
 /** The spec's own sentence (owner, 2026-10-18). */
 export const tooLate = (phone: string, hours = DEFAULT_CUTOFF_HOURS) =>

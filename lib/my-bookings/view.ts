@@ -56,6 +56,12 @@ export type BookingView = {
   // 2026-10-21): it only decides whether the cancel sheet may name the pack's date, so a
   // bad ref says less rather than hiding the booking.
   packRef: string | null
+  // The cricket ball machine paid on the SAME card payment as the lanes (2026-12-18; orangish-app
+  // docs/ball-machine.md). The platform's amountPaidCents then already includes it — what the
+  // Cancel refunds — and this says how much of it was the machine, so the row and the confirm can
+  // name it. Present ONLY on a card row that carries a valid one, so every other row is the
+  // object it was.
+  ballMachineCents?: number
 }
 
 export type ListView = {
@@ -193,6 +199,12 @@ function toBooking(raw: unknown): BookingView | null {
     packRef = typeof r.packRef === 'string' && PACK_REF_RE.test(r.packRef) ? r.packRef : null
   }
 
+  // The ball machine's share of a CARD row's amount (2026-12-18): a whole number of cents, more
+  // than 0 and less than the amount it is part of (the lanes cost something too). Anything else —
+  // absent, malformed, or on a pack row — is simply not shown; the row itself stands.
+  const machine = paidWith === 'card' ? cents(r.ballMachineCents) : null
+  const ballMachineCents = machine !== null && machine > 0 && machine < amountPaidCents ? machine : null
+
   return {
     seriesId, sport, whenText, startsAt, cancelBy, cancelByText,
     courts: courts as string[],
@@ -210,6 +222,7 @@ function toBooking(raw: unknown): BookingView | null {
     cancelledBy: status === 'cancelled' ? cancelledBy : null,
     packName,
     packRef,
+    ...(ballMachineCents !== null ? { ballMachineCents } : {}),
   }
 }
 
