@@ -18,6 +18,10 @@
 
 export const BALL_MACHINE_PATH = "/ball-machine";
 
+/** Dollars an hour, cricket and squash alike (Aniket, 2026-12-19: "Rate, same 20 per hour, for both
+ *  sports"). Shown on the home page's rates only; what a guest pays is the platform's own price. */
+export const BALL_MACHINE_RATE = 20;
+
 export const BALL_MACHINE_VIDEO = { href: "/ball-machine/how-to.mp4", bytes: 4_585_398 } as const;
 export const BALL_MACHINE_GUIDE = { href: "/ball-machine/guide.pdf", bytes: 1_386_425 } as const;
 export const BALL_MACHINE_POSTER = "/ball-machine/how-to-poster.jpg";

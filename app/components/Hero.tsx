@@ -11,7 +11,7 @@ import { COURT_RATES, RATE_BANDS, RATE_FOOTNOTE, CLASS_FEES_NOTE, packDiscountNo
 import { BOLLYWOOD_CLASS_URL, SQUAD_CLASS_URL, STARTER_PACK_URL, BOOK_COURT_URL, PAY_URL, CLASS_ONLINE_BOOKING_LIVE, BOOKING_LIST_EMAIL_LIVE, PACKS_LIVE, PACK_PATH } from "../../lib/booking";
 import { SPORT_BOOKING_OPENS_LABEL, sportBookingOpen, sportShutOnDate, sportsNotYetOpen } from "../../lib/opening";
 import { pbaScheduleOn, PBA_COURTS } from "../../lib/pba-schedule";
-import { BALL_MACHINE_PATH } from "../../lib/ball-machine";
+import { BALL_MACHINE_PATH, BALL_MACHINE_RATE } from "../../lib/ball-machine";
 import { SQUAD_SCHEDULE, SQUAD_NOTE, SQUAD_TERM } from "../../lib/squad-schedule";
 import BadmintonEnquiry from "./BadmintonEnquiry";
 import MyBookingsEmail from "./MyBookingsEmail";
@@ -1706,6 +1706,40 @@ function RateCard({ open, stacked }: { open: boolean; stacked: boolean }) {
         visible: { transition: { staggerChildren: 0.09, delayChildren: 0.05 } },
       }}
     >
+      {/* Aniket, 2026-12-19, on a phone screenshot of this table: "a quick note that ball machines
+          are available for both squash and cricket here too. Rate, same 20 per hour, for both
+          sports." Above the table: on a phone its five week grids push anything under it a long
+          way down. It took in the link of 2026-12-18 ("add a small link to the ball machine
+          page") that sat in the footnote. Squash says call because only a cricket booking can add
+          a machine online (orangish-app docs/ball-machine.md); when squash can, drop that clause.
+          The links' padding is the tap area; the negative margin keeps the line height. */}
+      <motion.p
+        className="text-white/80 leading-relaxed"
+        style={{ fontSize: "clamp(0.92rem, 0.8vw, 1.1rem)" }}
+        variants={{
+          hidden: { opacity: 0 },
+          visible: { opacity: 1, transition: { duration: 0.5 } },
+        }}
+      >
+        <strong className="font-semibold">Ball machines for cricket and squash: ${BALL_MACHINE_RATE} an hour.</strong>{" "}
+        Add one when you book a cricket lane, or call{" "}
+        <a
+          href={`tel:${CONTACT_PHONE_E164}`}
+          className="inline-block -my-2 py-2 whitespace-nowrap underline underline-offset-[3px] hover:no-underline"
+          style={{ color: "var(--ember-ink)" }}
+        >
+          {CONTACT_PHONE}
+        </a>{" "}
+        for squash.{" "}
+        <a
+          href={BALL_MACHINE_PATH}
+          className="inline-block -my-2 py-2 underline underline-offset-[3px] hover:no-underline"
+          style={{ color: "var(--ember-ink)" }}
+        >
+          How the cricket machine works
+        </a>
+      </motion.p>
+
       <motion.div
         /* overflow-x-auto is the backstop the flex floor cannot be. Below
            roughly 1150px a hovered panel is still narrower than the table's
@@ -1966,18 +2000,6 @@ function RateCard({ open, stacked }: { open: boolean; stacked: boolean }) {
             card fee on courts as well as classes, so there is no longer any
             such clause: the rate card IS the price. See lib/rates.ts, where
             the constant used to live, before adding a fee line back here. */}
-        {/* Aniket, 2026-12-18, on this table: "add a small link to the ball machine page
-            somewhere here". Under the table, not in Cricket's row: on a phone the sport column
-            is ~84px and the price cell covered a link there, so it could not be tapped. The
-            padding is the tap area; the negative margin keeps the line where it was. */}
-        {" "}
-        <a
-          href={BALL_MACHINE_PATH}
-          className="inline-block -my-2 py-2 whitespace-nowrap underline underline-offset-[3px] hover:no-underline"
-          style={{ color: "var(--ember-ink)" }}
-        >
-          How the cricket ball machine works
-        </a>
       </motion.p>
 
       {/* ── Book, and who already has the floor ─────────────────────────
