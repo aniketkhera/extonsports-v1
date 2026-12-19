@@ -1,5 +1,6 @@
 "use client";
 
+import { CRICKET_MACHINE_OUT } from "../../lib/ball-machine";
 import { motion } from "framer-motion";
 
 type Sport = {
@@ -21,7 +22,7 @@ const sports: Sport[] = [
     count: "3",
     unit: "lanes",
     spec: "Indoor practice lanes · full bowler run-up",
-    body: "Three full-length indoor lanes with leather ball, ball machines and full run-up — bookable by the hour, at any hour.",
+    body: `Three full-length indoor lanes with leather ball${CRICKET_MACHINE_OUT ? "" : ", ball machines"} and full run-up — bookable by the hour, at any hour.`,
     decoration: "cricket",
   },
   {

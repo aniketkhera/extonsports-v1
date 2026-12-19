@@ -11,7 +11,7 @@ import { COURT_RATES, RATE_BANDS, RATE_FOOTNOTE, CLASS_FEES_NOTE, packDiscountNo
 import { BOLLYWOOD_CLASS_URL, SQUAD_CLASS_URL, STARTER_PACK_URL, BOOK_COURT_URL, PAY_URL, CLASS_ONLINE_BOOKING_LIVE, BOOKING_LIST_EMAIL_LIVE, PACKS_LIVE, PACK_PATH } from "../../lib/booking";
 import { SPORT_BOOKING_OPENS_LABEL, sportBookingOpen, sportShutOnDate, sportsNotYetOpen } from "../../lib/opening";
 import { pbaScheduleOn, PBA_COURTS } from "../../lib/pba-schedule";
-import { BALL_MACHINE_PATH, BALL_MACHINE_RATE, BALL_MACHINE_SPORTS } from "../../lib/ball-machine";
+import { BALL_MACHINE_PATH, BALL_MACHINE_RATE, BALL_MACHINE_SPORTS, CRICKET_MACHINE_OUT } from "../../lib/ball-machine";
 import { FIELD_VIDEO_PATH } from "../../lib/field-video";
 import { SQUAD_SCHEDULE, SQUAD_NOTE, SQUAD_TERM } from "../../lib/squad-schedule";
 import BadmintonEnquiry from "./BadmintonEnquiry";
@@ -1991,25 +1991,30 @@ function RateCard({ open, stacked }: { open: boolean; stacked: boolean }) {
             the constant used to live, before adding a fee line back here. */}
         {/* How to get the ball machine the two rows name (Aniket, 2026-12-18: "add a small link to
             the ball machine page somewhere here"). Squash says call because only a cricket booking
-            can add one online (orangish-app docs/ball-machine.md); when squash can, drop that. The
+            can add one online (orangish-app docs/ball-machine.md); when squash can, drop that. While
+            the cricket machine is out for repair, only the squash half is said. The
             links' padding is the tap area; the negative margin keeps the line where it was. */}
         {" "}
-        Ball machine: add one when you book a cricket lane, or call{" "}
+        {CRICKET_MACHINE_OUT ? "Squash ball machine: call" : "Ball machine: add one when you book a cricket lane, or call"}{" "}
         <a
           href={`tel:${CONTACT_PHONE_E164}`}
           className="inline-block -my-2 py-2 whitespace-nowrap underline underline-offset-[3px] hover:no-underline"
           style={{ color: "var(--ember-ink)" }}
         >
           {CONTACT_PHONE}
-        </a>{" "}
-        for squash.{" "}
-        <a
-          href={BALL_MACHINE_PATH}
-          className="inline-block -my-2 py-2 underline underline-offset-[3px] hover:no-underline"
-          style={{ color: "var(--ember-ink)" }}
-        >
-          How the cricket machine works
         </a>
+        {CRICKET_MACHINE_OUT ? "." : (
+          <>
+            {" "}for squash.{" "}
+            <a
+              href={BALL_MACHINE_PATH}
+              className="inline-block -my-2 py-2 underline underline-offset-[3px] hover:no-underline"
+              style={{ color: "var(--ember-ink)" }}
+            >
+              How the cricket machine works
+            </a>
+          </>
+        )}
       </motion.p>
 
       {/* ── Book, and who already has the floor ─────────────────────────
