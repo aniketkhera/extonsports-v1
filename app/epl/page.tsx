@@ -8,6 +8,7 @@ import ScoringSection from "../eptcl/ScoringSection";
 import FeatureIconSvg from "../eptcl/FeatureIcons";
 import FlyerVideoSection from "./FlyerVideoSection";
 import VenueGallery from "./VenueGallery";
+import FieldVideo from "../components/FieldVideo";
 import DrawsGallery from "../eptcl/DrawsGallery";
 import {
   EPTCL_DEADLINE_LABEL, EPTCL_FACTS, EPTCL_FEE_DOLLARS, EPTCL_MAX_MATCHES, EPTCL_MIN_MATCHES, EPTCL_NAME, EPTCL_PATH, EPTCL_SPORT, EPTCL_TEAMS,
@@ -349,6 +350,9 @@ export default function EptclPage() {
             Every match is played on the indoor cricket turf at Exton Sports Center: the three netted
             lanes you see here, used together as one field for the league.
           </p>
+          {/* 2026-12-19, Aniket: "Add the video to the EPL page". Above the photos: it shows the three
+              lanes opened into the one field this section describes. */}
+          <FieldVideo className="mt-8 max-w-[960px]" />
           <VenueGallery />
         </section>
 
