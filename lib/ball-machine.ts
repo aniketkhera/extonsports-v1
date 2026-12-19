@@ -21,8 +21,12 @@ export const BALL_MACHINE_PATH = "/ball-machine";
 /** Dollars an hour, cricket and squash alike (Aniket, 2026-12-19: "Rate, same 20 per hour, for both
  *  sports"). Shown on the home page's rates only; what a guest pays is the platform's own price. */
 export const BALL_MACHINE_RATE = 20;
+/** The cricket machine is out for repair (it smoked on 2026-12-19; Aniket: "switch it off until it's
+ *  repaired"). While true the home page offers no cricket machine. Set false when it is back, together
+ *  with orangish-app's features.ball_machine, which is what stops it being booked. */
+export const CRICKET_MACHINE_OUT = true;
 /** The rate-card rows (lib/rates.ts `sport`) that carry the "Ball machine" line. */
-export const BALL_MACHINE_SPORTS: readonly string[] = ["Cricket", "Squash"];
+export const BALL_MACHINE_SPORTS: readonly string[] = CRICKET_MACHINE_OUT ? ["Squash"] : ["Cricket", "Squash"];
 
 export const BALL_MACHINE_VIDEO = { href: "/ball-machine/how-to.mp4", bytes: 4_585_398 } as const;
 export const BALL_MACHINE_GUIDE = { href: "/ball-machine/guide.pdf", bytes: 1_386_425 } as const;
