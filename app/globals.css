@@ -485,14 +485,11 @@ html { scroll-behavior: smooth; }
      where #F89B72 on pale grey falls under 2:1 and is unreadable. */
   --ember-ink: var(--color-ember);
 
-  /* The orangish.io pill (2026-10-15) — the opposite of the ground it sits on,
-     so on dark it is WHITE, with "orang" in the light theme's ember-ink.
-     Literals, not var(--ember-ink): that one is the bright salmon here, which
-     vanishes on white. Read only by OrangishPill.tsx. The wall screens show the
-     new logo instead since 2026-12-21 (OrangishPill `tv`), so nothing copies these. */
-  --pill-bg: #FFFFFF;
-  --pill-orang: #CE5718;
-  --pill-ish: #0A0A0A;
+  /* The Orangish logo's boxes and letters (2026-12-21, OrangishPill): white on this dark
+     ground, as orangish.io draws it; black under [data-theme="light"]. Its dots are always
+     peach. Read only by OrangishPill.tsx (the wall screens use a literal: they never follow a
+     theme). It replaced the --pill-* tokens of the old orangish.io pill. */
+  --logo-ink: #FAFAFA;
 
   /* Footer and legal pages ran their own near-black, separate from the
      navy palette, so they stayed black in light mode while their text
@@ -534,10 +531,8 @@ html { scroll-behavior: smooth; }
      is mostly used at, marginally under the 4.5 bar for body copy. */
   --ember-ink: #CE5718;
 
-  /* On a light ground, the pill as first approved: black, salmon, white. */
-  --pill-bg: #0A0A0A;
-  --pill-orang: #F89B72;
-  --pill-ish: #FFFFFF;
+  /* The Orangish logo in black on a light ground (OrangishPill). */
+  --logo-ink: #0A0A0A;
 
   --hero-rec-bg:
     radial-gradient(60% 80% at 80% 60%, rgba(66,181,77,0.13) 0%, transparent 65%),
