@@ -66,6 +66,16 @@ const nextConfig: NextConfig = {
       { source: '/careers', destination: '/', permanent: true },
       { source: '/careers/:path*', destination: '/', permanent: true },
 
+      // ── /live → / (2026-12-21) ─────────────────────────────────────────────
+      // Aniket, 2026-12-21: stop livestreaming the coaching sessions ("no one watches it, and
+      // it just uses up computation"). The page, its LIVE NOW badge and the wall TVs' band
+      // went with the stream (orangish-cameras stream-gate removed the same day). /live was
+      // on the club's walls and in emailed day links (/live/<token>), so both forms land on
+      // the home page instead of a bare 404. Temporary (307) rather than 308 on purpose: a
+      // browser caches a 308 for good, and the address may be wanted for something else.
+      { source: '/live', destination: '/', permanent: false },
+      { source: '/live/:path*', destination: '/', permanent: false },
+
       // ── /5-pack → /court-packs (2026-10-22) ────────────────────────────────
       // Aniket, 2026-10-22: the product is "court packs" now, in two sizes, so the buy page
       // and its terms moved (lib/booking.ts PACK_PATH, PACK_TERMS_PATH). Nothing public ever

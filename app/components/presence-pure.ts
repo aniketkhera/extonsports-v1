@@ -16,8 +16,8 @@
    ⛔ FAIL QUIET (design D8, the owner's rule: never accuse on missing data):
      · a reply that is not exactly the contract's shape is a MISS (parsePresence: null);
      · two misses in a row (a non-200, a network error, a bad shape) mean normal; one keeps
-       the last good answer for one more poll, never longer than holdMs (LiveBand's two
-       strikes: one dropped request on club Wi-Fi is not evidence);
+       the last good answer for one more poll, never longer than holdMs (two strikes, as
+       the old LIVE NOW band had: one dropped request on club Wi-Fi is not evidence);
      · a 429 or a 401 means normal AT ONCE, never a stale "on";
      · fresh:false, mode off, or a TV reply whose mode is not "on": every sport normal;
      · the thank-you face ends at the server's thanks_until, measured as a duration from the

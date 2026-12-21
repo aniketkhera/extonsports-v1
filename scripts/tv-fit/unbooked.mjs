@@ -82,7 +82,6 @@ async function routeAll(ctx, { board, presence, box } = {}) {
   })
   await ctx.route('**/api/screen-version**', (r) => r.fulfill({ contentType: 'application/json', body: '{"version":"tv-fit"}' }))
   await ctx.route('**/api/court-slots**', (r) => r.fulfill({ contentType: 'application/json', body: JSON.stringify(board) }))
-  await ctx.route('**/api/live/status**', (r) => r.fulfill({ contentType: 'application/json', body: '{"live":false}' }))
   await ctx.route(`${BOX}/**`, box ?? ((r) => r.fulfill({ contentType: 'text/html', body: '<p>the unbooked shell</p>' })))
   return seen
 }

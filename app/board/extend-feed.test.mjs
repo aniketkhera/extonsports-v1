@@ -518,7 +518,7 @@ test("the music code: badminton TV only, gone with the extend panel, image and U
   // No other screen passes a face or computes one.
   for (const p of [
     "../reception/ReceptionBoard.tsx", "../vestibule/VestibuleScreen.tsx", "../our-club/OurClubScreen.tsx",
-    "../exit/ExitScreen.tsx", "../components/LiveBand.tsx",
+    "../exit/ExitScreen.tsx",
   ]) {
     const src = read(p);
     // Each whole <BookingBand …/> call line, because `stamp={<ScreenStamp … />}` carries a `>`
