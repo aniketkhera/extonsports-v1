@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
-import Link from 'next/link'
 import BookingsCalendar from '@/app/components/BookingsCalendar'
+import Nav from '@/app/components/Nav'
+import Footer from '@/app/components/Footer'
 
 /* The bookings calendar as a PAGE, so it has a URL that can be put in an email.
    ───────────────────────────────────────────────────────────────────────────────
@@ -44,21 +45,21 @@ export const metadata: Metadata = {
 }
 
 export default function CalendarPage() {
+  /* 2026-12-21 (Aniket: "add the extonsports.com header and footer to this page"): the
+     site's own Nav and Footer, as on /field-video and /epl, in place of the small
+     "← Exton Sports Center" link this page had. The Nav is fixed and 64 px tall, so the
+     page starts below it (pt-24 / sm:pt-28). */
   return (
-    <main className="min-h-screen bg-[var(--color-ink)] pt-10 pb-16 px-4">
-      <div className="mx-auto" style={{ maxWidth: 1100 }}>
-        <Link
-          href="/"
-          className="inline-block text-mono text-[0.62rem] tracking-[0.14em] uppercase text-white/45 hover:text-white transition-colors mb-5"
-        >
-          ← Exton Sports Center
-        </Link>
-      </div>
-      {/* `open` is always true: there is no trigger to open it and no overlay to
-          dismiss. onClose is deliberately NOT passed — this is a Server Component
-          and a function cannot cross the client boundary; in standalone nothing
-          can call it anyway. */}
-      <BookingsCalendar open standalone />
-    </main>
+    <div className="relative">
+      <Nav />
+      <main className="min-h-screen bg-[var(--color-ink)] pt-24 sm:pt-28 pb-16 px-4">
+        {/* `open` is always true: there is no trigger to open it and no overlay to
+            dismiss. onClose is deliberately NOT passed — this is a Server Component
+            and a function cannot cross the client boundary; in standalone nothing
+            can call it anyway. */}
+        <BookingsCalendar open standalone />
+      </main>
+      <Footer />
+    </div>
   )
 }
