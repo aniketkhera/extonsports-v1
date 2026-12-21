@@ -488,8 +488,8 @@ html { scroll-behavior: smooth; }
   /* The orangish.io pill (2026-10-15) — the opposite of the ground it sits on,
      so on dark it is WHITE, with "orang" in the light theme's ember-ink.
      Literals, not var(--ember-ink): that one is the bright salmon here, which
-     vanishes on white. Read only by OrangishPill.tsx, whose `tv` pill copies
-     these three (the wall screens never follow a theme). */
+     vanishes on white. Read only by OrangishPill.tsx. The wall screens show the
+     new logo instead since 2026-12-21 (OrangishPill `tv`), so nothing copies these. */
   --pill-bg: #FFFFFF;
   --pill-orang: #CE5718;
   --pill-ish: #0A0A0A;

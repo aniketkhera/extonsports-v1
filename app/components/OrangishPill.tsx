@@ -1,5 +1,6 @@
 import type { CSSProperties } from "react";
 import spin from "./OrangishPill.module.css";
+import { LOGO_DOTS, LOGO_DOTS_PATH, LOGO_HEIGHT, LOGO_INK_PATH, LOGO_WIDTH } from "./orangish-logo-paths";
 
 /* The orangish.io credit, as a pill — one piece for all six Exton surfaces.
    ────────────────────────────────────────────────────────────────────────
@@ -32,12 +33,36 @@ import spin from "./OrangishPill.module.css";
 
    The WALL SCREENS (`tv`) are always a dark ground and never follow a theme —
    the same rule as board.css, comingsoon.module.css and ReceptionBoard: literals,
-   so a visitor's preference can never wash out a television. Always the white
-   pill, as a <span>, because nobody can tap a television. On the web it is a
-   link, in the same tab.
+   so a visitor's preference can never wash out a television. Not a link, because
+   nobody can tap a television (since 2026-12-21 the new logo, below, not the white
+   pill). On the web it is a link, in the same tab.
 
    Sized in em of whatever small text it sits in (1.05em), so each call site
-   keeps setting the size it already had. */
+   keeps setting the size it already had.
+
+   THE WALL SCREENS SHOW THE NEW LOGO (2026-12-21, Aniket: "Change the orangish logo on the
+   TVs at Exton", then "See orangish website and pick from there"): the booking-slot O and
+   "orangish.io" as orangish.io shows it on its own dark pages, white boxes and letters with
+   peach dots, no pill. It still turns. The website's pill below is unchanged. */
+
+/** The logo's height in em of the text it sits in: about the pill's own height (1.05em text
+ *  plus its padding), so each screen's band keeps its size. The width follows. */
+const TV_LOGO_EM = 1.45;
+const TV_INK = "#FAFAFA";
+
+function TvLogo() {
+  return (
+    <svg
+      viewBox={`0 0 ${LOGO_WIDTH} ${LOGO_HEIGHT}`}
+      role="img"
+      aria-label="orangish.io"
+      style={{ display: "block", height: `${TV_LOGO_EM}em`, width: "auto" }}
+    >
+      <path fill={TV_INK} d={LOGO_INK_PATH} />
+      <path fill={LOGO_DOTS} d={LOGO_DOTS_PATH} />
+    </svg>
+  );
+}
 
 const PILL: CSSProperties = {
   display: "inline-block",
@@ -57,8 +82,6 @@ const PILL: CSSProperties = {
 
 type Ink = { bg: string; orang: string; ish: string };
 
-/** The white pill, for a dark ground. Keep in step with the :root --pill-* tokens. */
-const ON_DARK: Ink = { bg: "#FFFFFF", orang: "#CE5718", ish: "#0A0A0A" };
 /** Whichever the visitor's theme says — see the --pill-* tokens in globals.css. */
 const THEMED: Ink = { bg: "var(--pill-bg)", orang: "var(--pill-orang)", ish: "var(--pill-ish)" };
 
@@ -78,8 +101,8 @@ export default function OrangishPill({ tv = false }: { tv?: boolean }) {
        it sits in a footer people read, not on a wall people glance at. */
     return (
       <span className={spin.stage}>
-        <span className={spin.spin} style={{ ...PILL, background: ON_DARK.bg }}>
-          <Word ink={ON_DARK} />
+        <span className={spin.spin} style={{ display: "inline-block", verticalAlign: "middle" }}>
+          <TvLogo />
         </span>
       </span>
     );
