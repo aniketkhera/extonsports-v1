@@ -32,7 +32,7 @@ import { CONTACT_EMAIL, CONTACT_PHONE } from '@/lib/legal'
 //      visitor typed. The answer says whether it went, so the page never claims an email that
 //      was not sent.
 //
-// Sent as noreply@extonsports.com, like /api/live/request: Exton's mail comes from its own
+// Sent as noreply@extonsports.com, as the old /live link mail was: Exton's mail comes from its own
 // domain (Aniket, 2026-10-21), not the platform's shared orangish.io sender.
 
 export const runtime = 'nodejs'

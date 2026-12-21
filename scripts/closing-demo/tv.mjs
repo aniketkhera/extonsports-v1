@@ -45,7 +45,6 @@ export async function openTv(browser, { base, tv, start, keyed = true, evening: 
       return down ? null : platform(u.href, authorization, now(), e)
     }
     if (u.pathname === '/api/screen-version') return { status: 200, body: { version: 'local' } }
-    if (u.pathname === '/api/live/status') return { status: 200, body: { live: false } }
     if (u.pathname === '/api/court-slots') {
       const { body } = platform('https://app.orangish.io/api/public/court-board', `Bearer ${TVS.reception.key}`, now(), e)
       return { status: 200, body: { ...body, extend: undefined } }

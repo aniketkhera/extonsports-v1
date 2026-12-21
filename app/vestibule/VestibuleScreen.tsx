@@ -3,7 +3,6 @@
 import { useEffect, useRef, useState, type CSSProperties, type RefObject } from "react";
 import useReloadOnDeploy from "../components/useReloadOnDeploy";
 import { ScreenHeader, BookingBand, BAND_GAP, BOOK_BAND, BAND_STAMP } from "../components/ScreenChrome";
-import LiveBand from "../components/LiveBand";
 import ScreenStamp from "../components/ScreenStamp";
 import { BG, INK, BOX, PANEL } from "../components/tv-palette";
 import {
@@ -112,8 +111,9 @@ function Big({ e, sport, labels }: { e: Entry; sport: string; labels: string[] }
 
 /** The slot's scale, 0.6–1: how much the ON NOW / UP NEXT area has to shrink to fit
  *  its card (2026-11-25). Aniket, with a photo of the set at 6:30 pm: "Vestibule.
- *  Text is being cut. Pls resize." The LIVE NOW band (LiveBand.tsx, 12 Nov) takes 7.3%
- *  of the screen's height while a stream is on, and that came out of these three cards:
+ *  Text is being cut. Pls resize." The LIVE NOW band (LiveBand.tsx, 12 Nov; removed with the
+ *  coaching stream 21 Dec) took 7.3% of the screen's height while a stream was on, and
+ *  that came out of these three cards:
  *  each slot was 1.9 vh short (measured at 1920×1080), so every big time line lost its
  *  foot. Off air nothing changes — the content fits and the scale stays 1.
  *  How: the slot's sizes are all calc(N * var(--vw|--vh)), so the slot redefines those
@@ -256,7 +256,6 @@ export default function VestibuleScreen() {
         }}
       >
         <ScreenHeader stale={stale} />
-        <LiveBand />
 
         <div className={v.body}>
           {/* One equal row per sport the feed carries — three at Exton today. Not a
