@@ -339,8 +339,10 @@ export const PACKS_LIVE = false
  * exist only once the platform's migrate_court_pack_field_packs.sql is applied, its new pack terms
  * approved by Aniket and the app deployed; until then /court-packs/field would land on the lane
  * packs, so the links stay off. Flip it the day field packs are on sale.
+ * ON since 2026-12-21 ~5 PM: field packs on sale (orangish-app #839 and both SQL files applied);
+ * Aniket: "Put it up, nothing to hide. Show on website".
  */
-export const FIELD_PACKS_LIVE = false
+export const FIELD_PACKS_LIVE = true
 
 /**
  * The field packs' short link: /court-packs/field, which app/court-packs/[sport]/route.ts sends to
