@@ -4,11 +4,17 @@ import Footer from "../components/Footer";
 import FieldVideo from "../components/FieldVideo";
 import { fileSize } from "@/lib/ball-machine";
 import { FIELD_BOOK_PATH, FIELD_FACTS, FIELD_VIDEO, FIELD_VIDEO_PATH, FIELD_VIDEO_POSTER } from "@/lib/field-video";
+import { FIELD_PACKS_LIVE, FIELD_PACKS_PATH } from "@/lib/booking";
 import { CONTACT_PHONE, CONTACT_PHONE_E164 } from "@/lib/legal";
 import { COURT_RATES } from "@/lib/rates";
 
 // www.extonsports.com/field-video: the open field, 2026-12-19 (lib/field-video.ts says why and where it
 // is linked from). The price is lib/rates.ts's own Field row, so it cannot drift from the home page.
+//
+// Field packs, 2026-12-21 (Aniket: "set up the field packs and then put those on the website too for
+// bookings"): a "Field packs" button beside "Book the field", to the buy page's Field tile by its
+// short link — only while FIELD_PACKS_LIVE is on (lib/booking.ts: off until field packs are on sale).
+// No pack price is written here: they are the platform's rows, shown on the buy page.
 
 const TITLE = "The open field";
 const DESCRIPTION =
@@ -59,6 +65,11 @@ export default function FieldVideoPage() {
                 <a href={FIELD_BOOK_PATH} className={FILLED}>
                   <span className="inline-block px-5 py-3">Book the field</span>
                 </a>
+                {FIELD_PACKS_LIVE && (
+                  <a href={FIELD_PACKS_PATH} className={OUTLINED}>
+                    <span className="inline-block px-5 py-3">Field packs</span>
+                  </a>
+                )}
                 <a href={FIELD_VIDEO.href} download="exton-open-field.mp4" className={OUTLINED}>
                   <span className="inline-block px-5 py-3">Download the video (MP4)</span>
                 </a>

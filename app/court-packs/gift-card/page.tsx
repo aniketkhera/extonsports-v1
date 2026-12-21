@@ -7,7 +7,7 @@ import { packGiftCard } from "@/lib/my-bookings/platform";
 import { isGiftToken } from "@/lib/my-bookings/gift";
 import {
   FALLBACK_PHONE, GIFT_COPY, giftCardBookWith, giftCardFor, giftCardFrom, giftCardHow, giftCardUseBy, giftCardWhat,
-  unitForSport,
+  packUnit,
 } from "@/lib/my-bookings/copy";
 import { FACILITY_ADDRESS_LINE } from "@/lib/legal";
 import { qrMatrix, qrSvgPath } from "@/lib/qr";
@@ -30,6 +30,9 @@ import css from "./gift-card.module.css";
 //     there asks the recipient's own inbox for a code at the end;
 //   • the recipient's address MASKED (view.ts refuses a whole one), so they know which email
 //     to book with.
+//   • a FIELD pack (2026-12-21; view.ts GiftCardView.hallKey, or the sport "Field") in its own
+//     words: "5 hours of the whole field (all three cricket lanes)", and to start, the form's
+//     “Field” choice, where each credit is the whole field for one hour.
 //
 // THE TOKEN is the platform's signed reference to the pack ("<pack id>.<MAC>"). Only its shape
 // is checked here (anything else: "can't find that card", no call); the platform verifies the
@@ -104,7 +107,7 @@ export default async function GiftCardPage({
         </div>
 
         <h1 className={`${css.title} text-cond`}>{giftCardFor(c.recipientName)}</h1>
-        <p className={css.what}>{giftCardWhat(c.credits, c.sport, c.clubName)}</p>
+        <p className={css.what}>{giftCardWhat(c.credits, c.sport, c.clubName, c.hallKey)}</p>
         <p className={css.from}>{giftCardFrom(c.fromName)}</p>
         {c.message && <p className={css.message}>{c.message}</p>}
 
@@ -123,7 +126,7 @@ export default async function GiftCardPage({
           )}
           <div className={css.startText}>
             {c.startUrl && <p className={css.how}>{giftCardHow(c.startUrl)}</p>}
-            <p className={css.small}>{giftCardBookWith(c.recipientEmailMasked, unitForSport(c.sport))}</p>
+            <p className={css.small}>{giftCardBookWith(c.recipientEmailMasked, packUnit(c))}</p>
             {useBy && <p className={css.small}>{useBy}</p>}
           </div>
         </section>
