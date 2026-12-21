@@ -114,7 +114,13 @@ export function clearedCookie(name: string): { name: string; value: ''; options:
    the platform's quote offers one, and the book route asks for it only when that page did.
    Absent, the selection is exactly the six-key object it always was (no ballMachine key at
    all), so nothing about a booking without a machine changes — the cookie, the relay's
-   `sel` and the page's echo included. */
+   `sel` and the page's echo included.
+
+   2026-12-21, field packs (Aniket: "set up the field packs and then put those on the website
+   too for bookings"): the app's form hands over the WHOLE FIELD the same way, s = the field's own
+   court_halls.id (a uuid, like a sport's) — no new key. Nothing here knows it is the field: the
+   platform's quote says so (view.ts toSlot, unit 'field'), and only then does the pack page ask
+   for the setup tick. n may be 0 for it (PackSelection.courts). */
 
 /** The parked slot: base64url JSON, httpOnly, 30 minutes (design §8.1). */
 export const PACK_SEL_COOKIE = '__Host-exton_pack_sel'
@@ -130,11 +136,17 @@ export const CHECKOUT_SESSION_RE = /^cs_(live|test)_[A-Za-z0-9]{1,250}$/
  * resolveGuestSlot; parseGuestRequest's field names), so the relay sends it as it is.
  */
 export type PackSelection = {
+  /** The sport's uuid — or, for the whole field (2026-12-21, field packs), the hall's own uuid
+   *  (court_halls.id), which the platform maps back to the field: the same shape either way. */
   sportId: string
   date: string // YYYY-MM-DD, club-local
   startTime: string // HH:MM
   hours: number // 1–3, Exton's maximum
-  courts: number // 1–4, the platform's GUEST_MAX_COURTS
+  /** 1–4, the platform's GUEST_MAX_COURTS. 0 is let through too (2026-12-21): the app counts a
+   *  whole hall as 0 courts (lib/guest-court-booking-rules.ts GuestRequest, "0 for a whole hall,
+   *  which is every court of its sport"), and a field hand-off may carry its count as it holds it;
+   *  the platform decides the lanes itself, and refuses a lane slot of 0 (bad_courts). */
+  courts: number
   preferCourtId: string | null
   /** bm=1 on the app's link: the guest asked for a ball machine (2026-12-18). PRESENT ONLY
    *  WHEN TRUE. Never part of the platform's `sel` (platform.ts sendableSel drops it); the book
@@ -167,7 +179,8 @@ function selectionOf(raw: Partial<Record<SelKey, unknown>>): PackSelection | nul
   if (!realDate(d)) return null
   if (typeof t !== 'string' || !SEL_TIME_RE.test(t)) return null
   const hours = digit(h, 1, 3)
-  const courts = digit(n, 1, 4)
+  // 0 is the app's count for a whole hall (2026-12-21, field packs; PackSelection.courts).
+  const courts = digit(n, 0, 4)
   if (hours === null || courts === null) return null
   // The app adds &c= only when the guest picked a court; an empty one is no court.
   let preferCourtId: string | null = null

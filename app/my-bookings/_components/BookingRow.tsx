@@ -5,9 +5,8 @@ import { useRouter } from "next/navigation";
 import type { BookingView, CancelView } from "@/lib/my-bookings/view";
 import { fromSiteCancel, isCancelSuccess } from "@/lib/my-bookings/view";
 import {
-  COPY, PACK_COPY, callClub, cancelMessage, confirmText, packConfirmText, packConfirmYes, rowCancelBy, rowCancelled,
-  rowCourts, rowPackCancelBy, rowPackCancelled, rowPackTooLate, rowPaid, rowPaidWithPack, rowTitle, tooLate,
-  unitForSport,
+  COPY, PACK_COPY, bookingTitle, bookingWhere, callClub, cancelMessage, confirmText, packConfirmText, packConfirmYes, packUnit,
+  rowCancelBy, rowCancelled, rowPackCancelBy, rowPackCancelled, rowPackTooLate, rowPaid, rowPaidWithPack, tooLate,
 } from "@/lib/my-bookings/copy";
 import { BTN_PRIMARY, BTN_SECONDARY, BTN_TEXT, postJson } from "./ui";
 import PhoneText from "./PhoneText";
@@ -45,7 +44,13 @@ import { PackMeter } from "./PackCard";
    above were drawn when the page loaded, so they kept "1 of 5 left" and the cancelled game
    under "Upcoming" while this row said "3 of 5 left". A refresh re-renders the server page,
    which asks the platform again (cp_holder_packs) — nothing is worked out here. The list
-   keys this row by its series, so its state, and the result message below, stay put. */
+   keys this row by its series, so its state, and the result message below, stay put.
+
+   THE WHOLE FIELD (2026-12-21, field packs): a series the platform marks as the field (view.ts
+   BookingView.hallKey) reads "Field (all three lanes)" in place of its three lanes by name
+   (copy.ts bookingWhere, D11), under the title "Field · …" (bookingTitle: the app's own sport text
+   for it is "Field (all three lanes)", said once), and its cancel sheet says the whole field goes
+   back on sale. */
 type Phase = "idle" | "confirm" | "pending" | "result";
 
 export default function BookingRow({
@@ -115,8 +120,8 @@ export default function BookingRow({
       {/* Muted = the booking itself, not what was just said about it: a fresh
           "Cancelled. $90.00 is on its way back" must read at full strength. */}
       <div className={`transition-opacity ${muted ? "opacity-55" : ""}`}>
-        <p className="text-white text-[1.02rem] font-semibold leading-snug">{rowTitle(b.sport, b.whenText)}</p>
-        <p className="text-white/70 text-[0.92rem] mt-1.5">{rowCourts(b.courts)}</p>
+        <p className="text-white text-[1.02rem] font-semibold leading-snug">{bookingTitle(b)}</p>
+        <p className="text-white/70 text-[0.92rem] mt-1.5">{bookingWhere(b)}</p>
         <p className="text-white/70 text-[0.92rem]">
           {isPack ? rowPaidWithPack(b.packName!, b.credits!) : rowPaid(b.amountPaidCents, b.ballMachineCents)}
         </p>
@@ -179,7 +184,7 @@ export default function BookingRow({
         <div ref={sheet} tabIndex={-1} className="mt-4 border-t border-[var(--legal-line)] pt-4 outline-none">
           <p className="text-white/80 text-[0.95rem] leading-relaxed">
             {isPack
-              ? packConfirmText(b.credits!, keptValidUntil, b.courts.length, unitForSport(b.sport))
+              ? packConfirmText(b.credits!, keptValidUntil, b.courts.length, packUnit(b))
               : confirmText(b.amountPaidCents, b.ballMachineCents)}
           </p>
           <div className="mt-4 flex flex-wrap gap-3">

@@ -6,7 +6,7 @@ import { readDeviceToken, readPackSelection } from '@/lib/my-bookings/session-se
 import { isBookSuccess, phoneOf } from '@/lib/my-bookings/view'
 
 // POST /api/my-bookings/pack/book {sel, requestKey, agreeTerms, termsVersion, expectCredits,
-// phone?, ballMachine?} — "Book · use N credits" on /my-bookings/pack, 2026-10-21 (owner, 2026-10-20:
+// phone?, ballMachine?, agreeSetup?} — "Book · use N credits" on /my-bookings/pack, 2026-10-21 (owner, 2026-10-20:
 // "let's go with the implentation.."; orangish-app docs/court-packs.md §6.2, §8.1).
 //
 // This site decides NOTHING about the credit. The platform re-checks the slot, chooses the
@@ -44,6 +44,14 @@ import { isBookSuccess, phoneOf } from '@/lib/my-bookings/view'
 // sends it only then (view.ts machineOffer), so a guest told "no ball machine is free" is never
 // sent to a Checkout after all. The echo's ballMachine must match the parked one, like every
 // other key of the slot. Absent, the call to the platform is exactly what it was.
+//
+// THE WHOLE FIELD'S SETUP TICK (2026-12-21, field packs; Aniket: "set up the field packs and
+// then put those on the website too for bookings"): `agreeSetup: true` in the body — the page
+// sends it only for a field slot, once the guest ticked the setup box (lane nets back, bowling
+// machines aside, both put back before the time ends) — is passed on as `agreeSetup: true`. This
+// route cannot tell a field slot from a lane one (the parked slot is a uuid either way; only the
+// platform's quote says), so it does not refuse an absent tick itself: the platform does, with
+// setup_required (view.ts), as its card form does. Anything but a boolean is a malformed body.
 
 export const runtime = 'nodejs'
 export const dynamic = 'force-dynamic'
@@ -86,6 +94,8 @@ export async function POST(req: Request) {
   if (typeof phoneRaw !== 'string') return json({ error: 'bad_request' }, 400)
   const machineRaw = body.ballMachine === undefined ? false : body.ballMachine
   if (typeof machineRaw !== 'boolean') return json({ error: 'bad_request' }, 400)
+  const setupRaw = body.agreeSetup === undefined ? false : body.agreeSetup
+  if (typeof setupRaw !== 'boolean') return json({ error: 'bad_request' }, 400)
 
   // The platform refuses these too; saying so here saves the guest a round trip.
   if (body.agreeTerms !== true) return json({ status: 'terms_required' })
@@ -99,6 +109,7 @@ export async function POST(req: Request) {
 
   const input: PackBookInput = { sel, requestKey, agreeTerms: true, termsVersion, expectCredits, phone: phone || null }
   if (machineRaw && sel.ballMachine === true) input.ballMachine = true
+  if (setupRaw) input.agreeSetup = true
   const view = await packBook(input, token, ip)
   const res = json(view)
   if (isBookSuccess(view) || view.status === 'unknown') return clearCookie(res, PACK_SEL_COOKIE)

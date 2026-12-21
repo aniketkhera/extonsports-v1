@@ -10,10 +10,11 @@ import {
 import {
   BALL_MACHINE_COPY, COPY, PACK_COPY, PACK_SIGNIN, ballMachineOffer, ballMachinePaid, ballMachinePayButton,
   ballMachineRedirecting, ballMachineToPay, bookButton, bookMessage, bookedLead, bookedPaidWith, buySportPack,
-  cancelThisNote, ofLeft, packFinePrint, packInsideCutoff, payByCard, refusalText, type RefusalContext,
+  cancelThisNote, ofLeft, packFinePrint, packInsideCutoff, payByCard, refusalText, type HallSetup, type RefusalContext,
 } from "@/lib/my-bookings/copy";
 import { BTN_PRIMARY, BTN_SECONDARY, ERROR, INPUT, LABEL, postJson } from "./ui";
 import PhoneText from "./PhoneText";
+import { BAR_COMPACT_OVER } from "./PackCard";
 
 /* The terms box, the phone, "Book · use N credits", and what happens after — on
    /my-bookings/pack once the device's session matches and a pack can pay, 2026-10-21
@@ -68,7 +69,14 @@ import PhoneText from "./PhoneText";
    books the lane only. After a booking whose answer carries the machine's Checkout, the booked
    screen shows and the browser goes straight to Stripe (the URL checked by view.ts, never
    rebuilt here); every other way the machine did not come through says "No ball machine was
-   free then; your lane is booked." The booking itself is never in doubt because of the machine. */
+   free then; your lane is booked." The booking itself is never in doubt because of the machine.
+
+   2026-12-21, field packs (Aniket: "set up the field packs and then put those on the website too
+   for bookings"). `setup` is the whole field's setup (copy.ts HALL_SETUP — the app card form's
+   box word for word): null for a lane or court slot, and then nothing here changes. For the field
+   it shows the steps and a second tick, unticked, under the terms box; Book needs both ticks
+   (setup_required otherwise, as the platform answers) and sends `agreeSetup: true`. The booked
+   screen names the booking "Field · All three lanes", not the three lanes one by one. */
 
 type Phase = "idle" | "pending" | "booked";
 
@@ -121,16 +129,22 @@ function bareRefusal(reason: PackRefusalReason): PackRefusalView {
  * their gaps (334 px) overflow the ember card on a 375 px phone (about 307 px inside its
  * padding) — a horizontal scroll. Each block now SHARES the row (flex 1 1 0) up to its old
  * 28 px and no thinner than 10 px, so a 5-pack looks as before and a 10-pack fits.
+ *
+ * 2026-12-21, the Field 20-pack (review): twenty 10 px blocks and nineteen 6 px gaps are 314 px,
+ * past the card's ~307 px on a 375 px phone and ~294 px on a 360 px one. Past 12 credits
+ * (BAR_COMPACT_OVER) the blocks may go to 8 px with 4 px gaps — 236 px for twenty — and the row
+ * wraps rather than scrolls on anything narrower still. 5- and 10-packs are exactly as before.
  */
 export function PackBar({ left, total }: { left: number; total: number }) {
   const n = Math.max(0, Math.min(total, 20));
+  const compact = n > BAR_COMPACT_OVER;
   return (
-    <div className="flex gap-1.5 my-2" aria-hidden="true">
+    <div className={`flex flex-wrap ${compact ? "gap-1" : "gap-1.5"} my-2`} aria-hidden="true">
       {Array.from({ length: n }, (_, i) => (
         <span
           key={i}
           data-bar-credit
-          className={`block h-2 flex-1 min-w-[10px] max-w-7 ${i < n - left ? "bg-[var(--color-ember)]/30" : "bg-[var(--color-ember)]"}`}
+          className={`block h-2 flex-1 ${compact ? "min-w-[8px]" : "min-w-[10px]"} max-w-7 ${i < n - left ? "bg-[var(--color-ember)]/30" : "bg-[var(--color-ember)]"}`}
         />
       ))}
     </div>
@@ -191,6 +205,7 @@ export function Booked({
   insideCutoff,
   phone,
   machine = null,
+  field = false,
 }: {
   v: BookView;
   email: string;
@@ -199,6 +214,7 @@ export function Booked({
   insideCutoff: boolean;
   phone: string;
   machine?: MachineOutcome | null; // view.ts machineOutcome; null when no machine was asked for (2026-12-18)
+  field?: boolean; // the whole field was booked (2026-12-21): one row, "Field · All three lanes"
 }) {
   const b = v.booking;
   const p = v.pack;
@@ -225,7 +241,8 @@ export function Booked({
       <p className="text-white/70 text-[0.98rem] leading-relaxed">{bookedLead(email || null)}</p>
 
       <dl className="mt-5 border-t border-[var(--legal-line)]">
-        {b && <Row label={b.courts.length === 1 ? PACK_COPY.rowCourt : PACK_COPY.rowCourts}>{b.courts.join(", ")}</Row>}
+        {b && field && <Row label={PACK_COPY.rowField}>{PACK_COPY.rowFieldValue}</Row>}
+        {b && !field && <Row label={b.courts.length === 1 ? PACK_COPY.rowCourt : PACK_COPY.rowCourts}>{b.courts.join(", ")}</Row>}
         {b && <Row label={PACK_COPY.rowWhen}>{b.whenText}</Row>}
         {b && p && <Row label={PACK_COPY.rowPaidWith}>{bookedPaidWith(p.name, b.credits)}</Row>}
         {p && (
@@ -317,6 +334,7 @@ export default function PackConfirm({
   insideCutoff,
   clock,
   ballMachine = null,
+  setup = null,
 }: {
   children: ReactNode; // the heading, "Booking as …" and the slot — true whatever Book answers
   packCard: ReactNode; // the pack as quoted, and the savings — hidden once Book says the pack can't pay
@@ -337,10 +355,12 @@ export default function PackConfirm({
   insideCutoff: boolean; // the slot starts within the self-cancel cutoff (review UI-6)
   clock: PackClock | null; // the quote's clock for the pack after this booking (review UI-7)
   ballMachine?: MachineOffer | null; // view.ts machineOffer — null: not asked for, nothing shown or sent (2026-12-18)
+  setup?: HallSetup | null; // the whole field's setup (copy.ts hallSetup) — null for a lane or court (2026-12-21)
 }) {
   const [phase, setPhase] = useState<Phase>("idle");
   const [result, setResult] = useState<BookView | null>(null);
   const [agree, setAgree] = useState(false);
+  const [agreeSetup, setAgreeSetup] = useState(false);
   const [mobile, setMobile] = useState("");
 
   async function book() {
@@ -348,6 +368,11 @@ export default function PackConfirm({
     // The route refuses an unticked box too; saying so here saves a round trip.
     if (!agree) {
       setResult({ status: "terms_required" });
+      return;
+    }
+    // The whole field's setup box (2026-12-21): the platform refuses without it, so does this.
+    if (setup && !agreeSetup) {
+      setResult({ status: "setup_required" });
       return;
     }
     setResult(null);
@@ -361,6 +386,8 @@ export default function PackConfirm({
       phone: mobile.trim() || undefined,
       // Only when this page showed the machine on offer (2026-12-18); otherwise not sent at all.
       ...(ballMachine?.kind === "offer" ? { ballMachine: true } : {}),
+      // Only for the whole field, ticked (2026-12-21); otherwise not sent at all.
+      ...(setup && agreeSetup ? { agreeSetup: true } : {}),
     });
     const v = fromSiteBook(r.status, r.json);
     setResult(v);
@@ -386,6 +413,7 @@ export default function PackConfirm({
         insideCutoff={insideCutoff}
         phone={phone}
         machine={machineOutcome(ballMachine, result)}
+        field={setup !== null}
       />
     );
   }
@@ -410,7 +438,7 @@ export default function PackConfirm({
   } else if (result) {
     message = bookMessage(result, phone, card);
   }
-  const quiet = status === "terms_required" || status === "bad_phone";
+  const quiet = status === "terms_required" || status === "bad_phone" || status === "setup_required";
 
   const at = PACK_COPY.termsLabel.indexOf(TERMS_WORDS);
   const termsLink = (
@@ -454,6 +482,34 @@ export default function PackConfirm({
               )}
             </span>
           </label>
+
+          {/* The whole field's setup (2026-12-21), the app card form's box word for word: the
+              steps, then a tick of its own, unticked. Only for the field. */}
+          {setup && (
+            <div data-hall-setup className="mt-5 border border-[var(--legal-line)] bg-[var(--legal-surface)]" style={{ padding: "12px 14px" }}>
+              <p className="text-white text-[0.95rem] font-semibold">{setup.title}</p>
+              <ol className="mt-2 space-y-1 list-decimal pl-5">
+                {setup.steps.map((s) => (
+                  <li key={s} className="text-white/80 text-[0.92rem] leading-snug">
+                    {s}
+                  </li>
+                ))}
+              </ol>
+              <label className="mt-3 flex items-start gap-3 text-white/80 text-[0.95rem] leading-snug cursor-pointer">
+                <input
+                  type="checkbox"
+                  name="agreeSetup"
+                  checked={agreeSetup}
+                  onChange={(e) => {
+                    setAgreeSetup(e.target.checked);
+                    if (status === "setup_required") setResult(null);
+                  }}
+                  className="mt-0.5 h-5 w-5 shrink-0 accent-[var(--color-ember)]"
+                />
+                <span>{setup.tick}</span>
+              </label>
+            </div>
+          )}
 
           <div className="mt-5">
             <label htmlFor="pk-phone" className={LABEL}>
@@ -502,7 +558,7 @@ export default function PackConfirm({
           </a>
           {buyHref && (
             <Link href={buyHref} className={BTN_SECONDARY}>
-              {buySportPack(sport)}
+              {buySportPack(sport, refusalCtx.unit === "field" ? "field" : null)}
             </Link>
           )}
         </div>
@@ -518,7 +574,7 @@ export default function PackConfirm({
           </a>
           {buyHref && (
             <Link href={buyHref} className={BTN_SECONDARY}>
-              {buySportPack(sport)}
+              {buySportPack(sport, refusalCtx.unit === "field" ? "field" : null)}
             </Link>
           )}
         </div>

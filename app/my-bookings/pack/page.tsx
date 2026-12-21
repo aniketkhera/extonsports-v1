@@ -10,7 +10,7 @@ import {
 } from "@/lib/my-bookings/view";
 import {
   DEFAULT_CUTOFF_HOURS, FALLBACK_PHONE, PACK_COPY, PACK_SIGNIN, bookMessage, bookingAs, buySportPack, cardOpenOn,
-  packLine, payByCard, refusalText, savesLine, slotSummary, type RefusalContext,
+  hallSetup, packLine, payByCard, refusalText, savesLine, slotSummary, type RefusalContext,
 } from "@/lib/my-bookings/copy";
 import { PACKS_LIVE, bookByCardUrl, bookWithPackUrl, packBuyUrl } from "@/lib/booking";
 import { clubDate, startsWithinHours } from "@/lib/opening";
@@ -76,6 +76,20 @@ import { BTN_PRIMARY, BTN_SECONDARY, BTN_TEXT } from "../_components/ui";
 // Without bm=1 nothing about a machine is shown or sent, whatever the quote carries. After
 // Book, PackConfirm sends the guest to the machine's Stripe Checkout, or says plainly that no
 // machine was free and the lane is booked.
+//
+// FIELD PACKS, 2026-12-21 (Aniket: "set up the field packs and then put those on the website too
+// for bookings"). The app form hands over the whole field like any slot — s = the field's own id —
+// and only the quote says it is the field (view.ts toSlot: unit 'field', hallKey 'field', one
+// credit an hour). Then: the summary reads "The whole field (all three lanes), …"; Book needs the
+// field's setup tick as well as the terms (copy.ts HALL_SETUP, the app card form's words) and sends
+// agreeSetup; and every link back to the app's form — Pay by card, Pick another time, Book again —
+// opens it on the field (sport_id=hall:field, lib/booking.ts), since the form does not know the
+// field by its id. A slot problem ("Part of the hall is booked then.") has no slot, but its answer
+// still names the hall (view.ts quoteHall: its hallKey, or the form choice in its own card link),
+// so Pick another time opens the field there too (review, 2026-12-21: it opened the form's first
+// sport with three courts). Before a quote (the platform off or out of reach) nothing here knows
+// it is the field, and those two links carry the id as they always did — there only the app's form
+// can map a hall's id to its own choice (orangish-app app/book-court/[slug]/page.tsx).
 
 export const dynamic = "force-dynamic";
 
@@ -106,10 +120,11 @@ function SlotBox({ slot, sel, card }: { slot: QuoteSlot; sel: PackSelection; car
 }
 
 /** "Pick another time": back to the app's form in pack mode with this slot, where the guest
- *  moves the date or time (lib/booking.ts bookWithPackUrl — never a URL the platform sent). */
-function PickAnother({ sel, className }: { sel: PackSelection; className: string }) {
+ *  moves the date or time (lib/booking.ts bookWithPackUrl — never a URL the platform sent). The
+ *  whole field's slot (2026-12-21) opens the form on the field: `hallKey` from the quote. */
+function PickAnother({ sel, className, hallKey = null }: { sel: PackSelection; className: string; hallKey?: string | null }) {
   return (
-    <a href={bookWithPackUrl(sel.sportId, sel)} className={className}>
+    <a href={bookWithPackUrl(sel.sportId, sel, hallKey)} className={className}>
       {PACK_COPY.pickAnother}
     </a>
   );
@@ -225,16 +240,34 @@ export default async function PackPage() {
 
   const view = r.view;
   if (view.slotProblem || !view.slot) {
+    // "Part of the hall is booked then." and the like (2026-12-21, review): no slot, but the answer
+    // may still say it is the field (view.ts quoteHall), so Pick another time opens the form on the
+    // field rather than on its first sport.
     return (
       <>
         <Heading>{PACK_COPY.title}</Heading>
         <Problem text={view.slotProblem?.message ?? unreachable}>
-          <PickAnother sel={sel} className={BTN_PRIMARY} />
+          <PickAnother sel={sel} hallKey={view.hallKey ?? null} className={BTN_PRIMARY} />
         </Problem>
       </>
     );
   }
   const slot = view.slot;
+  // The whole field (2026-12-21): its key, and the setup the guest ticks before Book. view.ts
+  // takes a hall's slot only for a hall copy.ts has setup words for (PACK_HALLS / HALL_SETUP).
+  const hallKey = slot.hallKey ?? null;
+  const setup = hallSetup(hallKey);
+  if (hallKey && !setup) {
+    // Belt and braces: a hall with no setup words is never booked from here (no Book without them).
+    return (
+      <>
+        <Heading>{PACK_COPY.title}</Heading>
+        <Problem text={unreachable}>
+          <PickAnother sel={sel} hallKey={hallKey} className={BTN_PRIMARY} />
+        </Problem>
+      </>
+    );
+  }
 
   if (view.session === "none") {
     // Past the card window there is no "Pay by card instead"; the other way on is another
@@ -252,7 +285,7 @@ export default async function PackPage() {
               {PACK_SIGNIN.payByCardInstead}
             </a>
           ) : (
-            <PickAnother sel={sel} className={BTN_TEXT} />
+            <PickAnother sel={sel} hallKey={hallKey} className={BTN_TEXT} />
           )}
         </div>
       </>
@@ -290,14 +323,17 @@ export default async function PackPage() {
         sport={slot.sport}
         cardUrl={card ? view.cardUrl : null}
         cardTotalCents={slot.cardTotalCents}
-        pickAnotherUrl={bookWithPackUrl(sel.sportId, sel)}
-        bookAgainUrl={bookWithPackUrl(sel.sportId)}
+        pickAnotherUrl={bookWithPackUrl(sel.sportId, sel, hallKey)}
+        bookAgainUrl={bookWithPackUrl(sel.sportId, null, hallKey)}
         buyUrl={buyUrl}
         refusalCtx={ctx}
         phone={FALLBACK_PHONE}
         insideCutoff={insideCutoff}
         clock={now.clock}
-        ballMachine={machineOffer(sel.ballMachine === true, view.ballMachine)}
+        // Never for the whole field (2026-12-21): the machine is a lane's, and a hall never has one
+        // (orangish-app ballMachineQualifies) — so a stray bm=1 says nothing about a "lane" here.
+        ballMachine={machineOffer(sel.ballMachine === true && !hallKey, view.ballMachine)}
+        setup={setup}
         packCard={
           <>
             <PackCard choice={view.choice} now={now} />
@@ -336,7 +372,7 @@ export default async function PackPage() {
       <div className="mt-6">
         <Problem text={refusal ? refusalText(refusal, ctx) : unreachable}>
           {pickAnother ? (
-            <PickAnother sel={sel} className={BTN_PRIMARY} />
+            <PickAnother sel={sel} hallKey={hallKey} className={BTN_PRIMARY} />
           ) : (
             <a href={view.cardUrl} className={BTN_PRIMARY}>
               {payByCard(slot.cardTotalCents)}
@@ -344,7 +380,7 @@ export default async function PackPage() {
           )}
           {buyUrl && refusal && BUY_FIXES.has(refusal.reason) && (
             <Link href={buyUrl} className={BTN_SECONDARY}>
-              {buySportPack(slot.sport)}
+              {buySportPack(slot.sport, hallKey)}
             </Link>
           )}
         </Problem>

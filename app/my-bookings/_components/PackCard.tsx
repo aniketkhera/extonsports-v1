@@ -25,6 +25,9 @@ import { BTN_PRIMARY } from "./ui";
    the remembered phone lives. Same tab for that reason, and the layout's no-referrer
    keeps this page's address out of the hop. No sign-in token ever rides on it.
 
+   A FIELD PACK (2026-12-21; view.ts PackView.hallKey) says "Book the field with my pack", and
+   its bookUrl opens the form on the field (sport_id=hall:field) — never "a court" or "a lane".
+
    No "use client" and no hooks: BookingList renders the cards, and BookingRow (a client
    component) borrows PackMeter for a cancel's result. */
 
@@ -48,20 +51,30 @@ const SEGMENT: Record<"left" | "booked" | "used", string> = {
  * 2026-10-22, the 10-pack: fixed 28 px segments wrapped a 10-pack's bar to nine on one row
  * and one on the next on a phone. Each segment now shares the row (flex 1 1 0), up to its
  * old 28 px and no thinner than 10 px, so a 5-pack looks as before and ten fit on one line.
+ *
+ * 2026-12-21, the Field 20-pack (review): twenty 10 px segments and nineteen 6 px gaps (314 px)
+ * wrapped to nineteen and one on a phone. Past 12 credits — as PackConfirm's PackBar — they may go
+ * to 8 px with 4 px gaps (236 px for twenty), so twenty fit on one line; 5 and 10 are as before.
  */
+/** Past this many credits a pack's bar draws its blocks narrower (PackMeter here, PackConfirm's
+ *  PackBar). Defined here, not in PackConfirm: that file is "use client", and a server page that
+ *  imported a plain value from it would get a client reference, not the number. */
+export const BAR_COMPACT_OVER = 12;
+
 export function PackMeter({ left, booked = 0, total }: { left: number; booked?: number; total: number }) {
   const kinds: Array<keyof typeof SEGMENT> = [];
   for (let i = 0; i < total; i++) {
     kinds.push(i < total - left - booked ? "used" : i < total - left ? "booked" : "left");
   }
+  const compact = total > BAR_COMPACT_OVER;
   return (
-    <span className="flex flex-wrap gap-[6px] my-2.5" aria-hidden="true">
+    <span className={`flex flex-wrap ${compact ? "gap-[4px]" : "gap-[6px]"} my-2.5`} aria-hidden="true">
       {kinds.map((k, i) => (
         <span
           key={i}
           data-credit={k}
           className="block"
-          style={{ flex: "1 1 0", minWidth: "10px", maxWidth: "28px", height: "8px", background: SEGMENT[k] }}
+          style={{ flex: "1 1 0", minWidth: compact ? "8px" : "10px", maxWidth: "28px", height: "8px", background: SEGMENT[k] }}
         />
       ))}
     </span>
@@ -107,7 +120,7 @@ export default function PackCard({ pack: p }: { pack: PackView }) {
 
       {usable && (
         <a href={p.bookUrl} rel="noreferrer" className={`${BTN_PRIMARY} inline-block mt-4`}>
-          {bookWithMyPack(p.sport)}
+          {bookWithMyPack(p.sport, p.hallKey)}
         </a>
       )}
     </li>

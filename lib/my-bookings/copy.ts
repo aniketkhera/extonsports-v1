@@ -11,11 +11,11 @@
 // fallback for answers that carry none — a timeout has no body to carry it in.
 
 import { CONTACT_EMAIL, CONTACT_PHONE } from '../legal'
-import { MY_BOOKINGS_PATH } from '../booking'
+import { FIELD_PACKS_LIVE, MY_BOOKINGS_PATH } from '../booking'
 import { DEVICE_MAX_AGE_S } from './session'
 import { shortUrl } from './gift'
 import type {
-  BookView, CancelView, OfferView, PackClock, PackRefusalView, PackStatus, PackUseView, QuoteSlot,
+  BookView, CancelView, OfferView, PackClock, PackRefusalView, PackStatus, PackUnit, PackUseView, QuoteSlot,
 } from './view'
 
 export const FALLBACK_PHONE = CONTACT_PHONE
@@ -304,6 +304,10 @@ export const PACK_COPY = {
   bookedTitle: "You're booked",
   rowCourt: 'Court',
   rowCourts: 'Courts',
+  // 2026-12-21, field packs: the booked screen's row for the whole field — "Field · All three
+  // lanes" — in place of the three lanes by name.
+  rowField: 'Field',
+  rowFieldValue: 'All three lanes',
   rowWhen: 'When',
   rowPaidWith: 'Paid with',
   rowCreditsLeft: 'Credits left',
@@ -392,9 +396,11 @@ export function packConfirmYes(credits: number): string {
   return `Yes, cancel — return my ${creditWord(credits)}`
 }
 
-/** A pack card's button: "Book a court with my pack", "Book a lane with my pack" for cricket. */
-export function bookWithMyPack(sport: string): string {
-  return `Book a ${unitForSport(sport)} with my pack`
+/** A pack card's button: "Book a court with my pack", "Book a lane with my pack" for cricket —
+ *  and "Book the field with my pack" for a field pack (2026-12-21; `hallKey` from view.ts). */
+export function bookWithMyPack(sport: string, hallKey?: string | null): string {
+  const unit = packUnit({ sport, hallKey })
+  return unit === 'field' ? 'Book the field with my pack' : `Book a ${unit} with my pack`
 }
 
 /**
@@ -416,8 +422,12 @@ export function packInsideCutoff(phone: string, credits: number, hours = DEFAULT
 export const PACK_BUY_COPY = {
   chip: 'No account needed',
   title: 'Court packs.',
+  // 2026-12-21, field packs: still true of every pack on sale — a field-hour from a pack is $127,
+  // $115 or $104 against the field's $130 off-peak and $150 peak (court_halls), as a lane's is.
   titleAccent: 'Peak for off-peak.',
-  lead: "Five or ten one-hour bookings, any hour we're open — peak hours at the off-peak price, or less.",
+  // 2026-12-21: no sizes in it ("Five or ten one-hour bookings…" until the Field 20-pack, Aniket,
+  // 21 Dec): the sizes are the platform's rows, on the tiles below this line.
+  lead: "Packs of one-hour bookings, any hour we're open — peak hours at the off-peak price, or less.",
   // /court-packs's <meta name="description">, 2026-10-25 (site review, low). It was `lead`,
   // which states the sizes and a price claim in a STATIC string that search results and link
   // previews keep long after the platform's offers change (sizes, prices and windows are all
@@ -426,8 +436,13 @@ export const PACK_BUY_COPY = {
   // call (2026-10-22, badminton and cricket, no squash; 2026-12-09, squash sold again at
   // badminton's prices — "same prices are for the badminton packs"), not a price that moves with
   // a row; when that call changes, this line changes with it. `lead` stays on the page, beside
-  // the offers it describes.
-  metaDescription: 'Prepaid court and lane time at Exton Sports Center — badminton, cricket and squash.',
+  // the offers it describes. 2026-12-21: and the whole field (Aniket: "set up the field packs and
+  // then put those on the website too for bookings") — but only once field packs are on sale
+  // (FIELD_PACKS_LIVE, lib/booking.ts; review, 2026-12-21): the line ships with this deploy, and
+  // until the platform sells a field pack search results and link previews must not promise one.
+  metaDescription: FIELD_PACKS_LIVE
+    ? 'Prepaid court, lane and field time at Exton Sports Center — badminton, cricket, squash and the whole indoor field.'
+    : 'Prepaid court and lane time at Exton Sports Center — badminton, cricket and squash.',
   sportLabel: 'Sport',
   // 2026-10-22: the second choice, under the sport — 5 credits or 10.
   sizeLabel: 'Pack',
@@ -476,6 +491,9 @@ export const PACK_BUY_COPY = {
   // app/book-court/[slug]/GuestCourtBooking.tsx, "My court pack" since 2026-10-22): the
   // instruction must name a button that exists.
   alreadyHave: 'Already have a pack? Book a court and choose “My court pack” when you pay.',
+  // The same under a FIELD offer (2026-12-21): the link opens the form on the field
+  // (sport_id=hall:field), so it says so, and never "a court" (D11).
+  alreadyHaveField: 'Already have a field pack? Book the field and choose “My court pack” when you pay.',
   notOnSale: "Court packs aren't on sale online right now.",
   // 2026-10-25: the box under the form (howToUsePack, below).
   howToTitle: 'How to use your pack',
@@ -529,7 +547,7 @@ export const PACK_HOWTO_LABELS = {
   cancel: COPY.cancelButton,
 } as const
 
-type HowToOffer = Pick<OfferView, 'sport' | 'name' | 'credits' | 'windowDays' | 'unusedMonths'>
+type HowToOffer = Pick<OfferView, 'sport' | 'name' | 'credits' | 'windowDays' | 'unusedMonths' | 'hallKey'>
 
 /** ["a", "b", "c"] → "a, b and c". */
 function andList(xs: string[]): string {
@@ -565,12 +583,22 @@ export function howToUsePack(
 ): { steps: string[]; rules: string } {
   const L = PACK_HOWTO_LABELS
   // "court"; "court or lane" while a cricket pack is on sale (a cricket booking is a lane).
-  const units = [...new Set(offers.map((o) => unitForSport(o.sport)))].sort()
+  // 2026-12-21, field packs: the whole field is not a third unit in that list — one credit is the
+  // whole field, not "1 field" among several — so it gets its own sentence after the lanes' (or
+  // alone, when only field packs are on sale), naming the form's “Field” choice.
+  const isField = (o: HowToOffer) => packUnit(o) === 'field'
+  const fieldOnSale = offers.some(isField)
+  const units = [...new Set(offers.filter((o) => !isField(o)).map((o) => unitForSport(o.sport)))].sort()
   const one = units.length > 0 ? units.join(' or ') : 'court'
   const many = units.length > 0 ? units.map((u) => `${u}s`).join(' or ') : 'courts'
+  const fieldStep = `1 credit = ${FIELD_COPY.whole} for 1 hour`
+  const choose = fieldOnSale && units.length === 0
+    ? `Choose “${FIELD_COPY.choice}”, the date, time and hours (${fieldStep}, whole hours only).`
+    : `Choose your sport, date, time, ${many} and hours (1 credit = 1 ${one} for 1 hour, whole hours only).${
+      fieldOnSale ? ` For a field pack, choose “${FIELD_COPY.choice}”: ${fieldStep}.` : ''}`
   const steps = [
     `Book: go to extonsports.com and choose “${L.siteBook}” — or tap “${L.receiptBook}” in your receipt email.`,
-    `Choose your sport, date, time, ${many} and hours (1 credit = 1 ${one} for 1 hour, whole hours only).`,
+    choose,
     `Under “${L.payWith}” choose “${L.myPack}”, then “${L.continueWithPack}”.`,
     `Confirm: the first time on a phone, we email you a 6‑digit code. After that, the phone is remembered for ${rememberDays} days.`,
     `Need to cancel? At least ${hours} hours before, go to extonsports.com${MY_BOOKINGS_PATH} and press “${L.cancel}” — the credit goes back on your pack. Later than that, call ${phone}.`,
@@ -579,11 +607,14 @@ export function howToUsePack(
   const sizes = [...new Set(offers.map((o) => o.credits))].sort((a, b) => a - b)
   const windowsOf = (c: number) => [...new Set(offers.filter((o) => o.credits === c).map((o) => o.windowDays))]
   const perSize = sizes.every((c) => windowsOf(c).length === 1)
+  // 2026-12-21: a size only the field sells (the Field 20-pack) says so — "a field 20-pack for
+  // 240" — beside packs of other sports, so nobody reads it as a lane 20-pack.
+  const fieldOnly = (c: number) => offers.some((o) => !isField(o)) && offers.filter((o) => o.credits === c).every(isField)
   const firstGame = sizes.length === 0
     ? []
     : perSize
       ? [`${andList(sizes.map((c, i) => {
-          const pack = aPack(c)
+          const pack = fieldOnly(c) ? aPack(c).replace(/^an? /, 'a field ') : aPack(c)
           return i === 0
             ? `${pack.charAt(0).toUpperCase()}${pack.slice(1)} is good for ${windowsOf(c)[0]} days from your first game`
             : `${pack} for ${windowsOf(c)[0]}`
@@ -598,6 +629,8 @@ export function howToUsePack(
       ? [`Unused packs expire ${orList(months)} ${months.length === 1 && months[0] === 1 ? 'month' : 'months'} after purchase.`]
       : []),
     'One sport per pack.',
+    // The two kinds never pay for each other (D1) — said only while a field pack is on sale.
+    ...(fieldOnSale ? [FIELD_COPY.kinds] : []),
   ].join(' ')
   return { steps, rules }
 }
@@ -612,13 +645,93 @@ export function ofLeft(left: number, total: number): string {
   return `${left} of ${total}`
 }
 
-/** "court" or "lane" — a cricket booking is a lane (the platform's unitFor). */
-export function unitForSport(sport: string): 'court' | 'lane' {
+/** "court" or "lane" — a cricket booking is a lane (the platform's unitFor) — or, since
+ *  2026-12-21, "field" for the whole field (the offers' and packs' sport "Field"). */
+export function unitForSport(sport: string): PackUnit {
+  if (/field/i.test(sport)) return 'field'
   return /cricket/i.test(sport) ? 'lane' : 'court'
 }
 
-function unitText(unit: 'court' | 'lane', n: number): string {
+/**
+ * What one credit of THIS pack, offer or booking books (2026-12-21): 'field' when the platform
+ * named the whole field (view.ts hallOf → hallKey 'field'), else by the sport's name, as ever.
+ */
+export function packUnit(x: { sport: string; hallKey?: string | null }): PackUnit {
+  return x.hallKey === 'field' ? 'field' : unitForSport(x.sport)
+}
+
+/** Whether a sport name in a list is the field's ("Field", decision D3). */
+function isFieldName(sport: string): boolean {
+  return /^field$/i.test(sport.trim())
+}
+
+function unitText(unit: PackUnit, n: number): string {
   return n === 1 ? unit : `${unit}s`
+}
+
+/* ── field packs (2026-12-21) ──────────────────────────────────────────────────────────
+   Aniket, 21 Dec 2026: "set up the field packs and then put those on the website too for
+   bookings." A field pack is hours of the WHOLE field — all three cricket lanes opened into one
+   (orangish-app court_halls 'field') — sold as a Field 5-pack, 10-pack and 20-pack; one credit is
+   one hour of the whole field. The rule for every sentence about one (decision D11): a field pack
+   is "N hours of the whole field (all three cricket lanes)", its unit an hour of the field, and it
+   is never called a court or a lane; the booking reads "Field (all three lanes)". Field credits
+   book only the whole field, and lane packs never book it. */
+
+export const FIELD_COPY = {
+  /** In a sentence: "this is the whole field (all three lanes)". */
+  whole: 'the whole field (all three lanes)',
+  /** At the start of a line: the pack page's slot. */
+  wholeCap: 'The whole field (all three lanes)',
+  /** A booking's row and the booked screen, D11's own words. */
+  booking: 'Field (all three lanes)',
+  /** What a pack is OF: "5 hours of the whole field (all three cricket lanes)". */
+  of: 'the whole field (all three cricket lanes)',
+  /** The app booking form's Sport-row choice for it (orangish-app lib/court-hall-rules.ts
+   *  HALL_COPY.field.name), quoted where a guest is told what to pick. A cross-repo pair. */
+  choice: 'Field',
+  /** The rule between the two kinds — the platform's (D1), in the pack terms' suggested words. */
+  kinds: "Field credits can't be used for single lanes, and lane packs can't be used for the whole field.",
+} as const
+
+/**
+ * The whole field's setup, as the guest agrees to it before Book (2026-12-21, decision D6) — WORD
+ * FOR WORD the app's card form's box (orangish-app lib/court-hall-rules.ts HALL_COPY.field:
+ * setupTitle, steps, tick; Aniket, 2026-10-31: "nets pull back, bowling machines are mobile"), so a
+ * field booked with a pack says what one paid by card says. A cross-repo pair: a change there
+ * changes this. The platform requires the tick (agreeSetup) and refuses without it; a hall missing
+ * here is never offered a Book button (view.ts PACK_HALLS lists only the halls this has).
+ */
+export type HallSetup = { title: string; steps: readonly string[]; tick: string }
+export const HALL_SETUP: Readonly<Record<string, HallSetup>> = {
+  field: {
+    title: 'Setting up the field',
+    steps: [
+      'Pull the nets between the three lanes back to the wall.',
+      'Wheel the bowling machines to the side.',
+      'Before your time ends, draw the lane nets back across and wheel the bowling machines back.',
+    ],
+    tick: "We'll put the lane nets and bowling machines back before our time ends.",
+  },
+}
+
+/** A hall's setup, or null — a lane or court slot, or a hall this site has no words for. */
+export function hallSetup(hallKey: string | null | undefined): HallSetup | null {
+  return (typeof hallKey === 'string' && Object.prototype.hasOwnProperty.call(HALL_SETUP, hallKey) && HALL_SETUP[hallKey]) || null
+}
+
+/** A My bookings row's courts line: "Courts: CRICKET 1, CRICKET 2, CRICKET 3" — or, for the whole
+ *  field (view.ts BookingView.hallKey), "Field (all three lanes)" (2026-12-21, D11). */
+export function bookingWhere(b: { courts: string[]; hallKey?: string }): string {
+  return b.hallKey === 'field' ? FIELD_COPY.booking : rowCourts(b.courts)
+}
+
+/** A My bookings row's title: "Badminton · Mon, Dec 28 · 6:00–7:00 PM" — and for the whole field
+ *  "Field · …", whatever its sport text (2026-12-21, review). The app names a field series "Field
+ *  (all three lanes)" (orangish-app lib/guest-bookings.ts seriesSportText), and the line under the
+ *  title already says that (bookingWhere), so the title says it once, short. */
+export function bookingTitle(b: { sport: string; whenText: string; hallKey?: string }): string {
+  return rowTitle(b.hallKey === 'field' ? FIELD_COPY.choice : b.sport, b.whenText)
 }
 
 const DAY = new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' })
@@ -669,6 +782,10 @@ export function slotWhenText(sel: { date: string; startTime: string; hours: numb
  *
  * `card` false (2026-10-22: the date is past the card window, cardOpenOn) drops the
  * "· By card $45.00" part — a price for something the guest cannot do on that date.
+ *
+ * The whole field (2026-12-21, field packs; unit 'field'): never "3 field fields" — "The whole
+ * field (all three lanes), 6:00 PM–8:00 PM, Sun, Oct 25 · 2 credits · By card $300.00", where one
+ * credit is one hour of the field and the card price is the hall's own.
  */
 export function slotSummary(
   slot: QuoteSlot,
@@ -676,7 +793,10 @@ export function slotSummary(
   card = true,
 ): string {
   const when = (sel && slotWhenText(sel)) ?? slot.whenText
-  const base = `${slot.courts} ${slot.sport.toLowerCase()} ${unitText(slot.unit, slot.courts)}, ${when} · ${creditsText(slot.credits)}`
+  const what = slot.unit === 'field'
+    ? FIELD_COPY.wholeCap
+    : `${slot.courts} ${slot.sport.toLowerCase()} ${unitText(slot.unit, slot.courts)}`
+  const base = `${what}, ${when} · ${creditsText(slot.credits)}`
   return card ? `${base} · By card ${money(slot.cardTotalCents)}` : base
 }
 
@@ -754,15 +874,16 @@ export function payByCard(cents: number): string {
  * "Buy a badminton court pack" — the size is chosen on the buy page (2026-10-22: two sizes,
  * so the button names the product, not one of them). Only ever shown for a sport the club
  * sells packs for (lib/booking.ts packBuyUrl): never "Buy a squash court pack".
+ * "Buy a field pack" for the whole field (2026-12-21: never "court" for one, D11).
  */
-export function buySportPack(sport: string): string {
-  return `Buy a ${sport.toLowerCase()} court pack`
+export function buySportPack(sport: string, hallKey?: string | null): string {
+  return packUnit({ sport, hallKey }) === 'field' ? 'Buy a field pack' : `Buy a ${sport.toLowerCase()} court pack`
 }
 
 /** Context a refusal sentence needs that the refusal itself does not carry. */
 export type RefusalContext = {
   sport: string // the slot's sport, "Badminton"
-  unit: 'court' | 'lane'
+  unit: PackUnit // 'field' for the whole field (2026-12-21)
   need: number // the slot's credits
   email: string | null // masked
   phone: string
@@ -774,8 +895,10 @@ export type RefusalContext = {
   card: boolean
 }
 
+/** ["Badminton", "Cricket"] → "badminton and cricket". The field's name reads "the whole field"
+ *  (2026-12-21): "Court packs are for badminton, cricket and the whole field." */
 function sportList(sports: string[]): string {
-  const s = sports.map((x) => x.toLowerCase())
+  const s = sports.map((x) => (isFieldName(x) ? 'the whole field' : x.toLowerCase()))
   return s.length <= 1 ? (s[0] ?? 'another sport') : `${s.slice(0, -1).join(', ')} and ${s[s.length - 1]}`
 }
 
@@ -795,22 +918,34 @@ export function refusalText(r: PackRefusalView, ctx: RefusalContext): string {
   const on = dayText(ctx.date)
   // 2026-10-22: no card past the card window (RefusalContext.card), so no "or pay by card".
   const orCard = ctx.card === false ? '' : ', or pay by card'
+  // 2026-12-21, field packs: the whole field is all its lanes or nothing, so its only fix is
+  // fewer HOURS — never "fewer fields", and never "1 field for 1 hour" as if there were others.
+  const field = ctx.unit === 'field'
+  const fewer = field ? 'Book fewer hours' : `Book fewer ${units} or hours`
   switch (r.reason) {
     case 'no_pack':
       return `There's no court pack on ${ctx.email ?? 'this email'}.`
     case 'wrong_sport': {
       const many = r.sports.length > 1
+      // 2026-12-21: a lane pack on the whole field, or a field pack on a lane — the two kinds
+      // never pay for each other (D1), and the sentence says that, not "one sport".
+      if (field || r.sports.some(isFieldName)) {
+        const what = field ? FIELD_COPY.whole : `a ${sport} ${ctx.unit}`
+        const rule = field ? "Lane and court packs can't book the whole field." : 'A field pack books only the whole field.'
+        return `Your pack${many ? 's are' : ' is'} for ${sportList(r.sports)}, and this is ${what}. ${rule}`
+      }
       return `Your court pack${many ? 's are' : ' is'} for ${sportList(r.sports)}, and this is a ${sport} ${ctx.unit}. A pack covers one sport.`
     }
     case 'too_many_credits':
       return r.maxCredits !== null
-        ? `This booking needs ${creditsText(need)} and your largest ${sport} pack holds ${creditsText(r.maxCredits)}. Book fewer ${units} or hours${orCard}.`
-        : `This booking needs ${creditsText(need)}, more than one ${sport} pack holds. Book fewer ${units} or hours${orCard}.`
+        ? `This booking needs ${creditsText(need)} and your largest ${sport} pack holds ${creditsText(r.maxCredits)}. ${fewer}${orCard}.`
+        : `This booking needs ${creditsText(need)}, more than one ${sport} pack holds. ${fewer}${orCard}.`
     case 'not_enough_credits': {
       if (r.creditsLeft === null) {
-        return `This booking needs ${creditsText(need)} and your ${sport} pack doesn't have enough left. Book fewer ${units} or hours${orCard}.`
+        return `This booking needs ${creditsText(need)} and your ${sport} pack doesn't have enough left. ${fewer}${orCard}.`
       }
-      const fix = r.creditsLeft === 1 ? `Book 1 ${ctx.unit} for 1 hour` : `Book fewer ${units} or hours`
+      const one = field ? 'Book the field for 1 hour' : `Book 1 ${ctx.unit} for 1 hour`
+      const fix = r.creditsLeft === 1 ? one : fewer
       return `This booking needs ${creditsText(need)} and your ${sport} pack has ${r.creditsLeft} left. ${fix}${orCard}.`
     }
     case 'too_far_ahead':
@@ -830,7 +965,8 @@ export function refusalText(r: PackRefusalView, ctx: RefusalContext): string {
     }
     case 'expired': {
       const hi = dayText(r.hi)
-      return hi ? `Your ${sport} court pack expired on ${hi}.` : `Your ${sport} court pack has expired.`
+      const pack = field ? 'field pack' : `${sport} court pack`
+      return hi ? `Your ${pack} expired on ${hi}.` : `Your ${pack} has expired.`
     }
     case 'used_up':
       return `All ${r.creditsTotal ?? 'the'} credits on your ${sport} pack are used.`
@@ -885,6 +1021,9 @@ export function bookMessage(v: BookView, phone: string = FALLBACK_PHONE, card = 
       return 'This booking changed while you were looking. Check it and press Book again.'
     case 'terms_required':
       return 'Tick the box to agree to the terms first.'
+    case 'setup_required':
+      // 2026-12-21, field packs: the whole field's setup box (HALL_SETUP), unticked.
+      return 'Tick the setup box first: you put the lane nets and bowling machines back before your time ends.'
     case 'terms_changed':
       return 'The terms have just changed. Read them and tick the box again.'
     case 'bad_phone':
@@ -943,9 +1082,12 @@ export function packConfirmText(
   credits: number,
   validUntilText: string | null,
   courts = 1,
-  unit: 'court' | 'lane' = 'court',
+  unit: PackUnit = 'court',
 ): string {
-  const goes = `The ${unitText(unit, courts)} ${courts === 1 ? 'goes' : 'go'} back on sale straight away.`
+  // The whole field (2026-12-21) goes back as one, however many lanes it is.
+  const goes = unit === 'field'
+    ? 'The whole field goes back on sale straight away.'
+    : `The ${unitText(unit, courts)} ${courts === 1 ? 'goes' : 'go'} back on sale straight away.`
   const keeps = validUntilText
     ? ` Your ${credits === 1 ? 'credit keeps' : 'credits keep'} your pack's date: valid until ${validUntilText}.`
     : ''
@@ -982,9 +1124,11 @@ export function packCancelledMessage(view: CancelView): string {
 
 /* ── buying (design §8.2) ─────────────────────────────────────────────────────────── */
 
-/** "Per hour $40.00 — peak hours are $45.00 by card" (the card part only when it is dearer). */
-export function perHourLine(o: Pick<OfferView, 'perHourCents' | 'cardPeakCents'>): string {
-  const base = `Per hour ${money(o.perHourCents)}`
+/** "Per hour $40.00 — peak hours are $45.00 by card" (the card part only when it is dearer).
+ *  A field pack (2026-12-21, D11): "Per field-hour $127.00 — peak hours are $150.00 by card",
+ *  the card price being the whole field's (the platform sends the hall's, not a lane's). */
+export function perHourLine(o: Pick<OfferView, 'perHourCents' | 'cardPeakCents'> & { hallKey?: string }): string {
+  const base = `${o.hallKey === 'field' ? 'Per field-hour' : 'Per hour'} ${money(o.perHourCents)}`
   return o.cardPeakCents !== null && o.cardPeakCents > o.perHourCents
     ? `${base} — peak hours are ${money(o.cardPeakCents)} by card`
     : base
@@ -995,8 +1139,23 @@ export function perHourLine(o: Pick<OfferView, 'perHourCents' | 'cardPeakCents'>
  * the window and the unused expiry are the offer's (a 5-pack's 60 days, a 10-pack's 120),
  * no longer one page-wide number that would have told a 10-pack buyer "60 days".
  */
-export function whatYouGet(o: Pick<OfferView, 'credits' | 'sport' | 'windowDays' | 'unusedMonths'>): string[] {
-  const unit = unitForSport(o.sport)
+export function whatYouGet(o: Pick<OfferView, 'credits' | 'sport' | 'windowDays' | 'unusedMonths' | 'hallKey'>): string[] {
+  const unit = packUnit(o)
+  if (unit === 'field') {
+    // 2026-12-21, field packs (D11): hours of the whole field, the setup the booker does (the
+    // app's hall rule; HALL_SETUP has the steps the pack page asks them to tick), and the rule
+    // between the two kinds. Short and plain, like the lines below it.
+    return [
+      `${o.credits} hours of ${FIELD_COPY.of}. 1 credit books the whole field for one hour.`,
+      "Any hour we're open — peak included.",
+      `Use within ${o.windowDays} days of your first game. The clock doesn't start until you play.`,
+      `Unused, a pack expires ${o.unusedMonths} months after purchase.`,
+      'You pull the lane nets back and wheel the bowling machines aside, and put both back before your time ends.',
+      FIELD_COPY.kinds,
+      `Cancel up to ${DEFAULT_CUTOFF_HOURS} hours before and the credit comes back.`,
+      'No password: book with your email and a code we send you.',
+    ]
+  }
   return [
     `${o.credits} bookings of one ${unit} for one hour. Two ${unit}s, or two hours, use two.`,
     "Any hour we're open — peak included.",
@@ -1355,8 +1514,10 @@ export function giftCardFor(name: string): string {
  * "5 hours of badminton at Exton Sports Center" — the pack in hours, never in dollars (a credit
  * is one court or lane for one hour). "1 hour of cricket" for a 1-credit pack.
  */
-export function giftCardWhat(credits: number, sport: string, club: string): string {
-  return `${credits} ${credits === 1 ? 'hour' : 'hours'} of ${sport.toLowerCase()} at ${club}`
+export function giftCardWhat(credits: number, sport: string, club: string, hallKey?: string | null): string {
+  // 2026-12-21, a field pack (D11): "5 hours of the whole field (all three cricket lanes) at …".
+  const what = packUnit({ sport, hallKey }) === 'field' ? FIELD_COPY.of : sport.toLowerCase()
+  return `${credits} ${credits === 1 ? 'hour' : 'hours'} of ${what} at ${club}`
 }
 
 /** "From Priya". */
@@ -1385,8 +1546,12 @@ export function giftCardHow(startUrl: string): string {
  * for one hour; to confirm, we email a 6-digit code to a•••@gmail.com — no password." The address
  * is the masked one the gift was sent to; without it, "your email".
  */
-export function giftCardBookWith(masked: string | null, unit: 'court' | 'lane'): string {
+export function giftCardBookWith(masked: string | null, unit: PackUnit): string {
   const L = PACK_HOWTO_LABELS
+  // 2026-12-21, a field pack: the form's “Field” choice first, and one credit is the whole field.
+  if (unit === 'field') {
+    return `Choose “${FIELD_COPY.choice}”, pick a day and time, then under “${L.payWith}” choose “${L.myPack}”. Each credit is the whole field for one hour; to confirm, we email a 6‑digit code to ${masked ?? 'your email'} — no password.`
+  }
   return `Pick a day and time, then under “${L.payWith}” choose “${L.myPack}”. Each credit is one ${unit} for one hour; to confirm, we email a 6‑digit code to ${masked ?? 'your email'} — no password.`
 }
 

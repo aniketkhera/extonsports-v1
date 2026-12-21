@@ -322,6 +322,50 @@ export const PACK_GIFT_CARD_PATH = '/court-packs/gift-card'
 export const PACKS_LIVE = false
 
 /**
+ * FIELD PACKS, 2026-12-21. Aniket: "set up the field packs and then put those on the website too
+ * for bookings." A field pack is prepaid hours of the WHOLE field — all three cricket lanes at once
+ * (court_halls key 'field'): a Field 5-pack, 10-pack and 20-pack, 60 / 120 / 240 days from the
+ * first booked session, startable for 12 months. 1 credit = 1 hour of the whole field. On every
+ * contract with the platform a field offer, pack or slot is named by `sportId` = the hall's own
+ * court_halls.id (a uuid, so every check on this site takes it as it takes a sport's) and
+ * `sport: "Field"`, with `hallKey: "field"` beside it where the answer has room (orangish-app
+ * docs/court-packs.md, "Field packs (2026-12-21)"). Prices, sizes and windows are the platform's
+ * court_pack_offers rows, as for every pack: nothing about them is written on this site.
+ *
+ * THIS SWITCH governs only the two "Field packs" links Aniket's ask puts "on the website": the
+ * home page rate card's Field row and /field-video. It is NOT PACKS_LIVE, on purpose — the same
+ * exception as the holiday notice (lib/holiday-promo.ts): PACKS_LIVE still hides the standing
+ * "Court packs" links while the buy page itself is on sale (court_packs_public is on). Field packs
+ * exist only once the platform's migrate_court_pack_field_packs.sql is applied, its new pack terms
+ * approved by Aniket and the app deployed; until then /court-packs/field would land on the lane
+ * packs, so the links stay off. Flip it the day field packs are on sale.
+ */
+export const FIELD_PACKS_LIVE = false
+
+/**
+ * The field packs' short link: /court-packs/field, which app/court-packs/[sport]/route.ts sends to
+ * /court-packs?sport=<the field's id> by the offer named "Field" (lib/my-bookings/pack-links.ts), or
+ * to the plain buy page while no field pack is on sale — a printed or linked address never breaks.
+ */
+export const FIELD_PACKS_PATH = `${PACK_PATH}/field`
+
+/**
+ * A whole hall's key as the platform holds it (court_halls.key; orangish-app lib/court-hall-rules.ts
+ * hallKeyOf checks the same shape): 'field' at Exton, 2026-12-21.
+ */
+export const HALL_KEY_RE = /^[a-z][a-z0-9_]{1,30}$/
+
+/**
+ * The app booking form's id for a whole hall, "hall:field" (orangish-app lib/court-hall-rules.ts
+ * hallChoiceId): on that form a hall is one more choice in the Sport row, under this id rather than
+ * a uuid. A field pack's links to the form carry it (2026-12-21), since the form does not know the
+ * hall by the uuid the pack contracts use. null for anything that is not a hall key.
+ */
+export function hallChoiceId(hallKey: string | null | undefined): string | null {
+  return typeof hallKey === 'string' && HALL_KEY_RE.test(hallKey) ? `hall:${hallKey}` : null
+}
+
+/**
  * The buy page for one sport — "/court-packs?sport=<id>", with "&credits=<n>" when a size
  * is asked for and on sale — or null when the club sells no pack for that sport, 2026-10-22.
  *
@@ -364,12 +408,18 @@ export type BookingSlot = {
 const SLOT_UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 
 /** The form's existing deep-link parameters (orangish-app app/book-court/[slug]/page.tsx):
- *  sport_id, date, start_time, hours, courts, court_id. Unchanged by the pack. */
-function slotParams(p: URLSearchParams, slot: BookingSlot): void {
-  p.set('sport_id', slot.sportId)
+ *  sport_id, date, start_time, hours, courts, court_id. Unchanged by the pack.
+ *
+ *  A whole hall (2026-12-21, field packs): sport_id is the hall's choice id, "hall:field", and
+ *  there is no courts or court_id — a hall is always every court of its sport, and the form takes
+ *  no count for it. */
+function slotParams(p: URLSearchParams, slot: BookingSlot, hallKey?: string | null): void {
+  const hall = hallChoiceId(hallKey)
+  p.set('sport_id', hall ?? slot.sportId)
   p.set('date', slot.date)
   p.set('start_time', slot.startTime)
   p.set('hours', String(slot.hours))
+  if (hall) return
   p.set('courts', String(slot.courts))
   if (slot.preferCourtId) p.set('court_id', slot.preferCourtId)
 }
@@ -383,18 +433,26 @@ function slotParams(p: URLSearchParams, slot: BookingSlot): void {
  * ⚠️ THIS LEAVES extonsports.com, on purpose (design §0): the booking form — prices, live
  * availability, the pack switch — is the app's, and the pack path returns to it to pick a
  * time. The guest's own pages still never carry a sign-in token there.
+ *
+ * FIELD PACKS, 2026-12-21: `hallKey` ('field') when the pack, offer or slot is a whole hall's.
+ * The link then names the form's hall choice, sport_id=hall:field, instead of the uuid — a field
+ * pack's sportId is the hall's court_halls.id, which the form's Sport row does not list. It is
+ * still built only from values this site checked (the uuid as ever, the key by HALL_KEY_RE).
  */
-export function bookWithPackUrl(sportId?: string | null, slot?: BookingSlot | null): string {
+export function bookWithPackUrl(sportId?: string | null, slot?: BookingSlot | null, hallKey?: string | null): string {
   const p = new URLSearchParams({ pay: 'pack' })
-  if (slot && SLOT_UUID_RE.test(slot.sportId)) slotParams(p, slot)
+  const hall = hallChoiceId(hallKey)
+  if (slot && SLOT_UUID_RE.test(slot.sportId)) slotParams(p, slot, hallKey)
+  else if (hall) p.set('sport_id', hall)
   else if (sportId && SLOT_UUID_RE.test(sportId)) p.set('sport_id', sportId)
   return `${BOOK_COURT_URL}?${p}`
 }
 
-/** The same slot on the app's form, paying by card — "Pay by card instead". */
-export function bookByCardUrl(slot: BookingSlot): string {
+/** The same slot on the app's form, paying by card — "Pay by card instead". A whole hall's slot
+ *  (2026-12-21) opens on the hall's choice, as bookWithPackUrl does. */
+export function bookByCardUrl(slot: BookingSlot, hallKey?: string | null): string {
   const p = new URLSearchParams()
-  slotParams(p, slot)
+  slotParams(p, slot, hallKey)
   return `${BOOK_COURT_URL}?${p}`
 }
 

@@ -45,6 +45,11 @@
 // top-level `ballMachine: true` on packBook, and a `ballMachine` on the quote and book answers,
 // both through ./view.ts.
 //
+// FIELD PACKS (2026-12-21, orangish-app docs/court-packs.md "Field packs") add no relay either:
+// a field offer, pack or slot travels under the field's own id as its sportId (./view.ts says
+// how it is read), and packBook gains an optional top-level `agreeSetup: true` — the whole
+// field's setup tick, which the platform requires for it as its card form does.
+//
 // COUPONS (2026-10-29, Aniket: "let's add a textbox that accepts a COUPON CODE") add a sixth,
 // packCouponQuote, and an optional couponCode on packCheckout — same rules, no device token
 // (buying needs no sign-in). NOT named packQuote: that name is the pack BOOKING's quote (what
@@ -548,6 +553,11 @@ export type PackBookInput = {
    *  the parked slot asked for one (bm=1) AND the page showed it on offer. Sent as
    *  `ballMachine: true`; otherwise not sent at all, so the body is what it always was. */
   ballMachine?: boolean
+  /** The whole field's setup tick (2026-12-21, field packs; orangish-app's hall rule, as its card
+   *  form's agreeSetup): true only when the page showed the field's setup box and the guest ticked
+   *  it. Sent as `agreeSetup: true`; otherwise not sent at all. The platform refuses a field booking
+   *  without it (setup_required) and ignores it on a lane booking. */
+  agreeSetup?: boolean
 }
 
 /**
@@ -584,6 +594,7 @@ export async function packBook(input: PackBookInput, token: string, ip: string):
   }
   if (typeof input.phone === 'string' && input.phone.trim()) body.phone = input.phone.trim()
   if (input.ballMachine === true) body.ballMachine = true
+  if (input.agreeSetup === true) body.agreeSetup = true
   try {
     const res = await post(secret, ip, '/api/public/guest-packs/book', body, 25_000, token)
     return toBooked(res.status, await jsonOf(res))

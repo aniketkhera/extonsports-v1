@@ -21,7 +21,7 @@
 // Split out of ./platform.ts so node:test can load it without fetch or env.
 
 import { UUID_RE } from './guard'
-import { BOOK_COURT_URL, appHref, bookByCardUrl, bookWithPackUrl, type BookingSlot } from '../booking'
+import { BOOK_COURT_URL, HALL_KEY_RE, appHref, bookByCardUrl, bookWithPackUrl, type BookingSlot } from '../booking'
 import { COUPON_CODE_RE } from './coupon'
 import { GIFT_TOKEN_RE, startHref, type GiftsWindow } from './gift'
 
@@ -62,6 +62,10 @@ export type BookingView = {
   // name it. Present ONLY on a card row that carries a valid one, so every other row is the
   // object it was.
   ballMachineCents?: number
+  /** A whole hall's booking (2026-12-21, field packs; hallOf, lenient): 'field' when the platform
+   *  says the series is the whole field — its hallKey, or the sport "Field" — so the row reads
+   *  "Field (all three lanes)" and not three lanes. Present ONLY then. */
+  hallKey?: string
 }
 
 export type ListView = {
@@ -154,6 +158,59 @@ function masked(v: unknown): string | null {
   return typeof v === 'string' && v.length <= 254 && /^(?:[^\s@]•••@[^\s@]+|•••)$/.test(v) ? v : null
 }
 
+/* ══ FIELD PACKS (2026-12-21) ════════════════════════════════════════════════════════
+   Aniket, 21 Dec 2026: "set up the field packs and then put those on the website too for
+   bookings." A field pack buys hours of the WHOLE field — all three cricket lanes together, the
+   app's court_halls row 'field' — and 1 credit is 1 hour of it, never a lane-hour. The two kinds
+   never mix (the platform's rule, in SQL and in its TypeScript): field credits pay only for the
+   whole field, lane packs only for lanes.
+
+   THE WIRE (orangish-app docs/court-packs.md, "Field packs (2026-12-21)", decision D3): on every
+   answer — offers, coupon and email quotes, purchase, pack cards, the slot, the gift card — a
+   field offer, pack or slot is named by `sportId` = the hall's court_halls.id, a uuid like any
+   sport's, and `sport: "Field"`; beside it `hallKey: "field"` and, on the slot, `unit: "field"`.
+   So every (sportId, credits) key on this site already tells a field pack from a cricket one,
+   and nothing here REQUIRES hallKey (a platform deployed before it sends none, and sells no field
+   pack). What the hall key decides is wording — "the whole field (all three lanes)", never
+   "court" or "lane" — the app form's links (sport_id=hall:field, lib/booking.ts), and on the pack
+   page the setup tick a field booking needs (copy.ts HALL_SETUP).
+
+   hallOf reads it in one way for every answer, most explicit first:
+     • `hallKey` sent: the hall key's shape (HALL_KEY_RE) or the record is refused (`strict`) /
+       the key ignored (lenient: the display-only answers);
+     • else `unit: "field"` → 'field';
+     • else a sport named "Field" → 'field' (the D3 name, for an answer with no room for the key),
+       or "Field (…)" — the app's My bookings rows name a whole-field series "Field (all three
+       lanes)" (orangish-app lib/guest-bookings.ts seriesSportText) and, from an app deployed
+       before it sends hallKey on them, nothing else says it is the field (review, 2026-12-21:
+       the row then listed "Courts: CRICKET 1, CRICKET 2, CRICKET 3" under it, against D11).
+   Absent all three it is null — a court or lane pack, exactly the object it was before. */
+
+/** The whole halls this site words and can book with a pack (copy.ts HALL_SETUP has each one's
+ *  setup steps): the field, 2026-12-21. Throwball has no pack. */
+export const PACK_HALLS: readonly string[] = ['field']
+
+/** What one credit books: a court, a lane (cricket), or — a field pack — the whole field. */
+export type PackUnit = 'court' | 'lane' | 'field'
+const PACK_UNITS: readonly PackUnit[] = ['court', 'lane', 'field']
+
+/**
+ * The hall a record names (see above), null for none, or undefined when it sent a hallKey that is
+ * not one and `strict` — the caller then drops the record, as for any malformed field.
+ */
+function hallOf(r: Record<string, unknown>, sport: string | null, strict = true): string | null | undefined {
+  if (r.hallKey !== undefined && r.hallKey !== null) {
+    if (typeof r.hallKey === 'string' && HALL_KEY_RE.test(r.hallKey)) return r.hallKey
+    if (strict) return undefined
+  }
+  if (r.unit === 'field') return 'field'
+  return sport !== null && FIELD_SPORT_RE.test(sport.trim()) ? 'field' : null
+}
+
+/** The field's sport name on the wire: "Field" (D3), or "Field (all three lanes)" (a My bookings
+ *  row, seriesSportText) — "Field" and, optionally, one parenthesis after it. */
+const FIELD_SPORT_RE = /^field(?:\s*\([^()]*\))?$/i
+
 function toBooking(raw: unknown): BookingView | null {
   const r = obj(raw)
   if (!r) return null
@@ -204,6 +261,8 @@ function toBooking(raw: unknown): BookingView | null {
   // absent, malformed, or on a pack row — is simply not shown; the row itself stands.
   const machine = paidWith === 'card' ? cents(r.ballMachineCents) : null
   const ballMachineCents = machine !== null && machine > 0 && machine < amountPaidCents ? machine : null
+  // The whole field (2026-12-21): wording only, so a key we cannot read is ignored, not fatal.
+  const hallKey = hallOf(r, sport, false)
 
   return {
     seriesId, sport, whenText, startsAt, cancelBy, cancelByText,
@@ -223,6 +282,7 @@ function toBooking(raw: unknown): BookingView | null {
     packName,
     packRef,
     ...(ballMachineCents !== null ? { ballMachineCents } : {}),
+    ...(hallKey ? { hallKey } : {}),
   }
 }
 
@@ -429,6 +489,10 @@ export type PackView = {
   unusedUntilText: string | null // "Oct 20, 2027" — the 12-month start-by date
   bookUrl: string
   uses: PackUseView[] // the last ≤10
+  /** A field pack (2026-12-21; hallOf, strict): 'field'. Present ONLY then — then sportId is the
+   *  hall's id, the card reads "Book the field with my pack", and bookUrl opens the form on the
+   *  field (sport_id=hall:field). */
+  hallKey?: string
 }
 
 const PACK_STATUSES: readonly PackStatus[] = PACK_ORDER
@@ -458,6 +522,8 @@ export function toPack(raw: unknown): PackView | null {
   const status = PACK_STATUSES.find((s) => s === p.status)
   const clock = PACK_CLOCKS.find((c) => c === p.clock)
   if (!ref || !sport || !sportId || !name || creditsTotal === null || !status || !clock) return null
+  const hallKey = hallOf(p, sport)
+  if (hallKey === undefined) return null
   const creditsLeft = count(p.creditsLeft, 0, creditsTotal)
   if (creditsLeft === null) return null
   const creditsBooked = count(p.creditsBooked, 0, creditsTotal - creditsLeft)
@@ -476,8 +542,9 @@ export function toPack(raw: unknown): PackView | null {
   return {
     ref, sport, sportId, name, creditsTotal, creditsLeft, creditsBooked, status,
     validUntil, validUntilText, clock, clockText, unusedUntilText,
-    bookUrl: bookWithPackUrl(sportId),
+    bookUrl: bookWithPackUrl(sportId, null, hallKey),
     uses,
+    ...(hallKey ? { hallKey } : {}),
   }
 }
 
@@ -559,11 +626,17 @@ function refusalOf(r: Record<string, unknown> | null, reason: unknown): PackRefu
   }
 }
 
-/** The slot as the platform priced it. credits = courts × hours, always (design §3). */
+/**
+ * The slot as the platform priced it. credits = courts × hours, always (design §3) — except the
+ * whole field (2026-12-21, field packs): one credit is one hour of all three lanes, so a field
+ * slot is credits = hours, unit 'field', courts = the lanes it takes (3), cardTotalCents the
+ * hall's own card price (court_halls, $130 / $150 an hour), and hallKey 'field'. The pack page
+ * then asks for the setup tick (copy.ts HALL_SETUP) and sends agreeSetup with Book.
+ */
 export type QuoteSlot = {
   sport: string
   sportId: string
-  unit: 'court' | 'lane'
+  unit: PackUnit
   courts: number
   hours: number
   whenText: string
@@ -571,6 +644,8 @@ export type QuoteSlot = {
   cardTotalCents: number // the same slot by card
   creditValueCents: number
   savesCents: number // may be ≤ 0; copy.ts savesLine shows it only when positive
+  /** The whole field (2026-12-21): 'field'. Present ONLY for a hall's slot. */
+  hallKey?: string
 }
 export type SlotProblem = { code: string; message: string }
 /**
@@ -603,6 +678,40 @@ export type QuoteView = {
   /** The cricket ball machine for this slot (2026-12-18, toQuoteMachine). PRESENT ONLY when the
    *  platform offers one here and its answer checks out: absent, the view is exactly what it was. */
   ballMachine?: QuoteBallMachine
+  /** The whole hall this quote is about (2026-12-21, field packs; quoteHall): 'field'. PRESENT ONLY
+   *  when known — the slot's own, or, on a slot problem, the hall the answer names — so "Pick
+   *  another time" and "Pay by card" open the app's form on the field and not on its first sport. */
+  hallKey?: string
+}
+
+/**
+ * Which whole hall a quote answer is about (2026-12-21, field packs; review: "the site's fallback
+ * links send a field booker to the wrong sport"). With a slot, the slot's (toSlot checked it).
+ * WITHOUT one — "Part of the hall is booked then.", a time that has started — nothing in the
+ * answer's shape says it is the field, and the parked `s` is the hall's uuid, which the app's form
+ * does not list: "Pick another time" opened the form on its FIRST sport with three courts. So, on
+ * a slot problem only, most explicit first:
+ *   • the answer's own `hallKey` (an app that sends it beside slotProblem);
+ *   • else the hall the platform's own card link names — the app builds `cardUrl` from the request
+ *     it resolved, whose sport_id is the form's hall choice "hall:field" (orangish-app
+ *     lib/guest-court-slot.ts resolveHallSlot). Only that ONE parameter is read, as a hint: the
+ *     link this site prints is still built here from the parked slot (lib/booking.ts), never the
+ *     platform's URL.
+ * Either way only a hall this site can word and book (PACK_HALLS); anything else is no hall — the
+ * links then carry the parked id, as they always did.
+ */
+function quoteHall(j: Record<string, unknown>, slot: QuoteSlot | null): string | undefined {
+  if (slot) return slot.hallKey
+  const listed = (k: unknown): string | undefined =>
+    typeof k === 'string' && HALL_KEY_RE.test(k) && PACK_HALLS.includes(k) ? k : undefined
+  if (j.hallKey !== undefined && j.hallKey !== null) return listed(j.hallKey)
+  if (typeof j.cardUrl !== 'string' || j.cardUrl.length > 2000) return undefined
+  try {
+    const choice = new URL(j.cardUrl).searchParams.get('sport_id')
+    return choice?.startsWith('hall:') ? listed(choice.slice('hall:'.length)) : undefined
+  } catch {
+    return undefined
+  }
 }
 
 /* ── the cricket ball machine (2026-12-18) ───────────────────────────────────────────
@@ -679,7 +788,7 @@ function toSlot(raw: unknown, sportId: string): QuoteSlot | null {
   const s = obj(raw)
   if (!s) return null
   const sport = text(s.sport, 60)
-  const unit = s.unit === 'court' || s.unit === 'lane' ? s.unit : null
+  const unit = PACK_UNITS.find((u) => u === s.unit) ?? null
   const courts = count(s.courts, 1, 4)
   const hours = count(s.hours, 1, 12)
   const whenText = text(s.whenText)
@@ -691,7 +800,17 @@ function toSlot(raw: unknown, sportId: string): QuoteSlot | null {
   if (!sport || !unit || courts === null || hours === null || !whenText || credits === null
     || cardTotalCents === null || creditValueCents === null || savesCents === null) return null
   // The answer must be about the slot we asked about, priced by the one cost rule.
-  if (s.sportId !== sportId || credits !== courts * hours) return null
+  if (s.sportId !== sportId) return null
+  // 2026-12-21, field packs: a hall's slot is the whole field — unit 'field', a hall this site
+  // can word and set up (PACK_HALLS), and one credit an hour whatever the lanes. A lane's 'field'
+  // unit, or a hall worded as courts, is neither rule, and is refused.
+  const hallKey = hallOf(s, sport)
+  if (hallKey === undefined) return null
+  if (hallKey !== null) {
+    if (unit !== 'field' || !PACK_HALLS.includes(hallKey) || credits !== hours) return null
+    return { sport, sportId, unit, courts, hours, whenText, credits, cardTotalCents, creditValueCents, savesCents, hallKey }
+  }
+  if (unit === 'field' || credits !== courts * hours) return null
   return { sport, sportId, unit, courts, hours, whenText, credits, cardTotalCents, creditValueCents, savesCents }
 }
 
@@ -735,9 +854,12 @@ export function toQuote(json: unknown, sel: BookingSlot): QuoteView | null {
   const slot = hasSlot ? toSlot(j.slot, sel.sportId) : null
   const slotProblem = hasProblem ? toSlotProblem(j.slotProblem) : null
   if (hasSlot ? !slot : !slotProblem) return null
+  const hallKey = quoteHall(j, slot)
   const view: QuoteView = {
-    slot, slotProblem, terms: { version, url }, session, cardUrl: bookByCardUrl(sel),
+    // A field slot's card link opens the form on the field (sport_id=hall:field, 2026-12-21).
+    slot, slotProblem, terms: { version, url }, session, cardUrl: bookByCardUrl(sel, hallKey),
     email: null, packs: [], choice: null, refusal: null,
+    ...(hallKey ? { hallKey } : {}),
   }
   // The ball machine names no holder (the same answer for everyone), so it is kept on 'none'
   // too. Only with a slot: a slot problem has no time to rent a machine for.
@@ -761,11 +883,18 @@ export function toQuote(json: unknown, sel: BookingSlot): QuoteView | null {
 
 /* ── the book answer (POST /api/public/guest-packs/book, design §6.2) ───────────────── */
 
+/**
+ * 'setup_required', 2026-12-21 (field packs): the whole field is booked only with the setup tick —
+ * the lane nets pulled back and the bowling machines wheeled aside, both put back before the time
+ * ends — as on the app's card form (its postHall refuses `agreeSetup` other than true with 400
+ * setup_required). The pack page asks for it and sends `agreeSetup: true`; the platform's 400 for a
+ * field booking without it reads as this, refused at the door like terms_required.
+ */
 export type BookStatus =
   | 'booked' | 'already' // the only two that spent a credit (isBookSuccess)
   | PackRefusalReason
   | 'taken' | 'started' | 'no_rate' | 'club_closed_hours'
-  | 'changed' | 'credits_changed' | 'terms_required' | 'terms_changed' | 'bad_phone'
+  | 'changed' | 'credits_changed' | 'terms_required' | 'terms_changed' | 'bad_phone' | 'setup_required'
   | 'signed_out' | 'off' | 'slow_down' | 'try_again' | 'unknown'
 
 export type BookedBooking = {
@@ -810,13 +939,13 @@ export type BookView = {
 const BOOK_STATUSES: readonly BookStatus[] = [
   'booked', 'already', ...PACK_REFUSALS,
   'taken', 'started', 'no_rate', 'club_closed_hours',
-  'changed', 'credits_changed', 'terms_required', 'terms_changed', 'bad_phone',
+  'changed', 'credits_changed', 'terms_required', 'terms_changed', 'bad_phone', 'setup_required',
   'signed_out', 'off', 'slow_down', 'try_again', 'unknown',
 ]
 /** Refused before anything was written (409 from the platform). */
 const BOOK_409: readonly BookStatus[] = ['taken', 'started', 'no_rate', 'club_closed_hours', 'credits_changed', 'terms_changed', 'changed']
-/** Refused at the door (400 from the platform). */
-const BOOK_400: readonly BookStatus[] = ['changed', 'credits_changed', 'terms_required', 'terms_changed', 'bad_phone']
+/** Refused at the door (400 from the platform). setup_required since 2026-12-21 (field packs). */
+const BOOK_400: readonly BookStatus[] = ['changed', 'credits_changed', 'terms_required', 'terms_changed', 'bad_phone', 'setup_required']
 
 function toBookedBooking(raw: unknown): BookedBooking | null {
   const b = obj(raw)
@@ -995,13 +1124,20 @@ export type OfferView = {
   sportId: string
   sport: string
   name: string // "Badminton 10-pack"
-  credits: number // 5 or 10 at Exton; any whole 1–20 the platform's CHECK allows
+  credits: number // 5 or 10 at Exton (and 20 for the field, 2026-12-21); any whole 1–20 the platform's CHECK allows
   priceCents: number
   perHourCents: number // priceCents / credits, exactly
   cardStandardCents: number | null // the same hour by card, from the published rates
   cardPeakCents: number | null
   windowDays: number // 60 for a 5-pack, 120 for a 10-pack: days from the first game played
   unusedMonths: number // 12: an unused pack expires this long after purchase
+  /**
+   * A field pack (2026-12-21; hallOf, strict): 'field'. Present ONLY then. Its sportId is the
+   * hall's own id, so it is its own tile on /court-packs ("Field", 5, 10 or 20 hours of the whole
+   * field, 60 / 120 / 240 days), its card prices are the hall's ($130 / $150 an hour, not a
+   * lane's), and every sentence about it says field, never court or lane.
+   */
+  hallKey?: string
 }
 /** The court pack terms (orangish-app lib/court-pack-terms.ts), as text only — no links. */
 export type PackTermsSection = { heading: string; body: string }
@@ -1048,7 +1184,13 @@ function toOffer(raw: unknown, fallback: OfferFallback): OfferView | null {
     || cardStandardCents === undefined || cardPeakCents === undefined || windowDays === null || unusedMonths === null) return null
   // The platform's own CHECK (price_cents % credits = 0): a credit is whole cents.
   if (priceCents % credits !== 0 || perHourCents !== priceCents / credits) return null
-  return { sportId, sport, name, credits, priceCents, perHourCents, cardStandardCents, cardPeakCents, windowDays, unusedMonths }
+  // 2026-12-21: a field offer says so (hallOf); a hall key we cannot read drops the offer.
+  const hallKey = hallOf(o, sport)
+  if (hallKey === undefined) return null
+  return {
+    sportId, sport, name, credits, priceCents, perHourCents, cardStandardCents, cardPeakCents, windowDays, unusedMonths,
+    ...(hallKey ? { hallKey } : {}),
+  }
 }
 
 /**
@@ -1056,6 +1198,12 @@ function toOffer(raw: unknown, fallback: OfferFallback): OfferView | null {
  * platform sent them (2026-10-22). The platform's unique (location_id, sport_id, credits)
  * makes a repeat impossible; if one arrives anyway, the site cannot tell which price is
  * real, so it shows NEITHER — that size is simply not offered here.
+ *
+ * Field packs, 2026-12-21: the platform's key is now (location, sport, hall key, credits), and a
+ * Field 5-pack shares its SQL sport (Cricket) with the cricket lane 5-pack. On the wire the field's
+ * sportId is the hall's own id (decision D3), so the two never meet here; a platform that sent
+ * cricket's id for both would be the repeat above, and both would be hidden rather than sold as
+ * each other.
  */
 function offerList(offers: OfferView[]): OfferView[] {
   const key = (o: OfferView) => `${o.sportId}:${o.credits}`
@@ -1134,6 +1282,9 @@ export type PurchaseView = {
    * screen — never "Book your first game": the buyer cannot sign in as the recipient.
    */
   gift?: PurchaseGiftView
+  /** A field pack (2026-12-21; hallOf, lenient): 'field', so "Book your first game" opens the
+   *  form on the field. Present ONLY then. */
+  hallKey?: string
 }
 
 /**
@@ -1171,9 +1322,11 @@ export function toPurchase(json: unknown): PurchaseView | null {
   const list = cents(j.listPriceCents)
   const coupon = couponCode !== null && list !== null && priceCents !== null && list > priceCents
   const gift = toPurchaseGift(j.gift)
+  const sport = text(j.sport, 60)
+  const hallKey = hallOf(j, sport, false)
   return {
     state,
-    sport: text(j.sport, 60),
+    sport,
     credits: count(j.credits, 1, 20),
     priceCents,
     maskedEmail: masked(j.maskedEmail),
@@ -1183,6 +1336,7 @@ export function toPurchase(json: unknown): PurchaseView | null {
     couponCode: coupon ? couponCode : null,
     listPriceCents: coupon ? list : null,
     ...(gift ? { gift } : {}),
+    ...(hallKey ? { hallKey } : {}),
   }
 }
 
@@ -1208,6 +1362,9 @@ export type GiftCardView = {
   /** The pack's own window once started (60 or 120 days) — the platform sends it beside the
    *  spec's fields — or null. */
   windowDays: number | null
+  /** A field pack's card (2026-12-21; hallOf, lenient): 'field', so it reads "hours of the whole
+   *  field (all three cricket lanes)". Present ONLY then. */
+  hallKey?: string
 }
 
 /**
@@ -1224,6 +1381,7 @@ export function toGiftCard(json: unknown): GiftCardView | null {
   const sport = text(j.sport, 60)
   const credits = count(j.credits, 1, 20)
   if (!recipientName || !fromName || !sport || credits === null) return null
+  const hallKey = hallOf(j, sport, false)
   return {
     clubName: text(j.clubName, 80) ?? 'Exton Sports Center',
     recipientName,
@@ -1236,6 +1394,7 @@ export function toGiftCard(json: unknown): GiftCardView | null {
     recipientEmailMasked: masked(j.recipientEmailMasked),
     startUrl: startHref(j.startUrl, BOOK_COURT_URL),
     windowDays: count(j.windowDays, 7, 366),
+    ...(hallKey ? { hallKey } : {}),
   }
 }
 

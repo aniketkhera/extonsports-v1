@@ -121,6 +121,9 @@ export default async function PackReadyPage({
   const offer = offerFor(v, offerList);
   const sportId = v.sportId ?? offer?.sportId ?? sportOffers(v, offerList)[0]?.sportId;
   const windowDays = v.windowDays ?? offer?.windowDays ?? null;
+  // A field pack (2026-12-21): "Book your first game" opens the form on the field (hall:field) —
+  // the purchase's own hall key, else the matched offer's.
+  const hallKey = v.hallKey ?? offer?.hallKey ?? sportOffers(v, offerList)[0]?.hallKey ?? null;
 
   const rows: Array<[string, string]> = [];
   const name = v.name ?? offer?.name ?? v.sport;
@@ -191,7 +194,7 @@ export default async function PackReadyPage({
         </>
       ) : (
         <>
-          <a href={bookWithPackUrl(sportId)} rel="noreferrer" className={`${BTN_PRIMARY} block text-center mt-6`}>
+          <a href={bookWithPackUrl(sportId, null, hallKey)} rel="noreferrer" className={`${BTN_PRIMARY} block text-center mt-6`}>
             {PACK_BUY_COPY.bookFirst}
           </a>
           <p className="text-white/60 text-[0.88rem] leading-relaxed mt-4">{PACK_BUY_COPY.receiptNote}</p>

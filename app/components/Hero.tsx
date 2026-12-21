@@ -8,7 +8,7 @@ import type { CourtAvailability } from "../api/court-availability/route";
 import type { SchedulePayload } from "../api/schedule/route";
 import type { ProgramSchedule } from "@/lib/club-schedule";
 import { COURT_RATES, RATE_BANDS, RATE_FOOTNOTE, CLASS_FEES_NOTE, packDiscountNote } from "../../lib/rates";
-import { BOLLYWOOD_CLASS_URL, SQUAD_CLASS_URL, STARTER_PACK_URL, BOOK_COURT_URL, PAY_URL, CLASS_ONLINE_BOOKING_LIVE, BOOKING_LIST_EMAIL_LIVE, PACKS_LIVE, PACK_PATH } from "../../lib/booking";
+import { BOLLYWOOD_CLASS_URL, SQUAD_CLASS_URL, STARTER_PACK_URL, BOOK_COURT_URL, PAY_URL, CLASS_ONLINE_BOOKING_LIVE, BOOKING_LIST_EMAIL_LIVE, PACKS_LIVE, PACK_PATH, FIELD_PACKS_LIVE, FIELD_PACKS_PATH } from "../../lib/booking";
 import { SPORT_BOOKING_OPENS_LABEL, sportBookingOpen, sportShutOnDate, sportsNotYetOpen } from "../../lib/opening";
 import { pbaScheduleOn, PBA_COURTS } from "../../lib/pba-schedule";
 import { BALL_MACHINE_PATH, BALL_MACHINE_RATE, BALL_MACHINE_SPORTS, CRICKET_MACHINE_OUT } from "../../lib/ball-machine";
@@ -1853,6 +1853,20 @@ function RateCard({ open, stacked }: { open: boolean; stacked: boolean }) {
                   style={{ fontSize: RATE_LABEL, color: "var(--ember-ink)" }}
                 >
                   Watch the video
+                </a>
+              )}
+              {/* Field packs, 2026-12-21 (Aniket: "set up the field packs and then put those on the
+                  website too for bookings"): the buy page on the Field tile, by its short link
+                  (lib/booking.ts FIELD_PACKS_PATH). Its own switch, FIELD_PACKS_LIVE, off until field
+                  packs are on sale — not PACKS_LIVE, as the holiday notice is not. Same tab and the
+                  same tappable treatment as the video's line above it. */}
+              {r.sport === "Field" && FIELD_PACKS_LIVE && (
+                <a
+                  href={FIELD_PACKS_PATH}
+                  className="relative z-10 self-start text-mono whitespace-nowrap underline underline-offset-[3px] hover:no-underline py-2 -my-2"
+                  style={{ fontSize: RATE_LABEL, color: "var(--ember-ink)" }}
+                >
+                  Field packs
                 </a>
               )}
             </span>

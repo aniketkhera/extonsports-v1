@@ -7,7 +7,7 @@ import {
 import {
   COPY, FALLBACK_PHONE, GIFT_COPY, PACK_BUY_COPY, bookingAndChanges, checkoutMessage, couponApplied, couponAppliedNotice,
   couponMessage, giftFormMessage, giftMessageCount, money,
-  packSportsLine, payButton, perHourLine, sizeTile, sportTilePrice, whatYouGet, youSave,
+  packSportsLine, packUnit, payButton, perHourLine, sizeTile, sportTilePrice, whatYouGet, youSave,
 } from "@/lib/my-bookings/copy";
 import { couponCoversAny, couponTyped, normaliseCouponCode, pricedOfferFor } from "@/lib/my-bookings/coupon";
 import { isEmailShape } from "@/lib/my-bookings/guard";
@@ -109,7 +109,21 @@ import PhoneText from "../my-bookings/_components/PhoneText";
    personal price and the terms tick are all exactly as before. Pay checks the gift as the
    platform will (gift.ts parseGift — the two addresses must differ) and sends it beside the
    rest, never a price; the platform refuses a gift outside its window itself. Unticking keeps
-   what was typed, so ticking again does not lose it, and sends no gift. */
+   what was typed, so ticking again does not lose it, and sends no gift.
+
+   FIELD PACKS, 2026-12-21. Aniket: "set up the field packs and then put those on the website too
+   for bookings." The whole field — all three cricket lanes at once — is sold as its own packs, a
+   Field 5-pack, 10-pack and 20-pack (60, 120 and 240 days), and arrives as one more sport in the
+   offers: its sportId is the field's own id (view.ts, decision D3), so it is a FOURTH sport tile,
+   "Field", with three size tiles under it, and Pay sends {sportId, credits} exactly as for any
+   pack — the platform knows the id for the field. Four sport tiles lay out two by two (cols): a
+   row of four is too tight for "BADMINTON" on a 375 px phone, and three plus one looked unfinished.
+   Everything under the tiles is the chosen offer's own words — "5 hours of the whole field (all
+   three cricket lanes)", "Per field-hour $127.00 — peak hours are $150.00 by card" (the field's own
+   card price), its setup and the rule that field and lane credits never pay for each other
+   (copy.ts whatYouGet) — and "Already have a field pack? Book the field…" opens the app's form on
+   the field (sport_id=hall:field). Coupons, personal prices and gifts are unchanged: they key on
+   (sportId, credits), which names a field pack as it names any other. */
 
 type BuyError = Parameters<typeof checkoutMessage>[0];
 const BUY_ERRORS: readonly BuyError[] = [
@@ -159,6 +173,8 @@ export function initialChoice(
 }
 
 const ALREADY_LINK = "Book a court";
+/** The same link's words under a field offer (2026-12-21; copy.ts PACK_BUY_COPY.alreadyHaveField). */
+const ALREADY_LINK_FIELD = "Book the field";
 
 const TILE = "cursor-pointer border text-center py-3 px-2 transition-colors has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-[var(--color-ember)]";
 const TILE_ON = "bg-[var(--color-ember)] border-[var(--color-ember)] text-black";
@@ -168,8 +184,11 @@ const TILE_OFF = "border-[var(--color-line-2)] text-white/80 hover:border-[var(-
    not one); on the picked tile it is the tile's own black, dimmed by opacity, which reads the
    same on the ember ground in either theme. */
 const STRUCK = "line-through decoration-1";
-/** Up to three tiles a row, as before — two sports and two sizes each fit a phone. */
-const cols = (n: number) => ({ gridTemplateColumns: `repeat(${Math.max(1, Math.min(n, 3))}, minmax(0, 1fr))` });
+/** Up to three tiles a row, as before — two sports and two sizes each fit a phone. Four (the four
+ *  sport tiles once the field is sold, 2026-12-21) go two by two: four in one row squeezes
+ *  "BADMINTON" on a 375 px phone, and three then one leaves a lone tile under a full row. */
+export const colsOf = (n: number) => (n === 4 ? 2 : Math.max(1, Math.min(n, 3)));
+const cols = (n: number) => ({ gridTemplateColumns: `repeat(${colsOf(n)}, minmax(0, 1fr))` });
 
 /** Ask THIS site's email-quote route what an address pays (2026-12-09). Never throws; null
  *  when it has no personal price, or cannot be asked — the list prices then stand. */
@@ -449,7 +468,11 @@ export default function BuyForm({
     setError(checkoutMessage(why, phone));
   }
 
-  const at = PACK_BUY_COPY.alreadyHave.indexOf(ALREADY_LINK);
+  // A field offer's own words and link (2026-12-21): "Book the field", on the form's field choice.
+  const fieldOffer = offer !== null && packUnit(offer) === "field";
+  const already = fieldOffer ? PACK_BUY_COPY.alreadyHaveField : PACK_BUY_COPY.alreadyHave;
+  const alreadyLink = fieldOffer ? ALREADY_LINK_FIELD : ALREADY_LINK;
+  const at = already.indexOf(alreadyLink);
 
   return (
     <form onSubmit={pay} noValidate>
@@ -902,14 +925,19 @@ export default function BuyForm({
           on the public site. */}
       <p className="text-white/60 text-[0.88rem] leading-relaxed mt-5">
         {at < 0 ? (
-          PACK_BUY_COPY.alreadyHave
+          already
         ) : (
           <>
-            {PACK_BUY_COPY.alreadyHave.slice(0, at)}
-            <a href={bookWithPackUrl(offer?.sportId)} target="_blank" rel="noreferrer" className="text-[var(--color-ember)] font-semibold">
-              {ALREADY_LINK}
+            {already.slice(0, at)}
+            <a
+              href={bookWithPackUrl(offer?.sportId, null, fieldOffer ? (offer?.hallKey ?? "field") : null)}
+              target="_blank"
+              rel="noreferrer"
+              className="text-[var(--color-ember)] font-semibold"
+            >
+              {alreadyLink}
             </a>
-            {PACK_BUY_COPY.alreadyHave.slice(at + ALREADY_LINK.length)}
+            {already.slice(at + alreadyLink.length)}
           </>
         )}
       </p>
