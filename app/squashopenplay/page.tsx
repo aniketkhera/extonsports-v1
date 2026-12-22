@@ -139,7 +139,7 @@ export default async function SquashOpenPlayPage() {
               <p className="text-mono text-[0.66rem] text-[var(--ember-ink)]">Registration required</p>
               <h2 className="text-cond text-white uppercase mt-2" style={{ fontSize: "clamp(1.9rem,5vw,3rem)", lineHeight: 0.98 }}>Register</h2>
               <p className="text-white/70 text-[1rem] leading-relaxed mt-3 mb-6 max-w-[620px]">
-                Pick the evenings you&rsquo;re coming and tell us how to reach you. Register once for each evening.
+                Tick every evening you&rsquo;re coming, then tell us how to reach you.
               </p>
               <RegisterForm evenings={evenings} phone={CONTACT_PHONE} phoneHref={phoneHref} />
             </div>
