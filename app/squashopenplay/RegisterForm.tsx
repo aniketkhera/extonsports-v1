@@ -18,7 +18,9 @@ import { eveningParts, eveningPrice, localDate, SOP, type Evening } from "@/lib/
    with aria-describedby; after a successful one, focus goes to the success heading. */
 
 type Field = "evenings" | "name" | "email" | "phone" | "contact";
-type Result = { id: string; start: string; end: string; outcome: "registered" | "already" | "unavailable" };
+/* The platform never says "already" to the public (a repeat reads as registered, so nobody can ask
+   whether a person is on the list); 'failed' is an evening not filed after an error partway. */
+type Result = { id: string; start: string; end: string; outcome: "registered" | "unavailable" | "failed" };
 
 const INPUT =
   "w-full bg-[var(--color-ink-2)] border border-[var(--color-line-2)] focus:border-[var(--color-ember)] text-white placeholder:text-[var(--color-muted)] px-3.5 py-3 text-[1rem] outline-none transition-colors";
@@ -43,6 +45,8 @@ export default function RegisterForm({ evenings, phone, phoneHref }: { evenings:
   const [error, setError] = useState("");
   const [bad, setBad] = useState<Field | null>(null);
   const [done, setDone] = useState<null | { results: Result[]; name: string }>(null);
+  // Bumped on every failed submit, so the same error twice still moves focus and is announced again.
+  const [attempt, setAttempt] = useState(0);
   const successHeading = useRef<HTMLHeadingElement>(null);
   const weeks = useMemo(() => byWeek(evenings || []), [evenings]);
 
@@ -54,7 +58,7 @@ export default function RegisterForm({ evenings, phone, phoneHref }: { evenings:
     if (!bad) return;
     const id = bad === "evenings" ? "sop-evenings" : bad === "contact" ? "sop-email" : `sop-${bad}`;
     document.getElementById(id)?.focus();
-  }, [bad, error]);
+  }, [bad, error, attempt]);
 
   if (!evenings || !evenings.length) {
     return (
@@ -73,8 +77,8 @@ export default function RegisterForm({ evenings, phone, phoneHref }: { evenings:
 
   if (done) {
     const got = done.results.filter((r) => r.outcome === "registered");
-    const already = done.results.filter((r) => r.outcome === "already");
     const gone = done.results.filter((r) => r.outcome === "unavailable");
+    const failed = done.results.filter((r) => r.outcome === "failed");
     const line = (r: Result) => {
       const { day, time } = eveningParts(r);
       return <li key={r.id} className="text-white text-[1rem]"><b>{day}</b> <span className="text-white/70">· {time}</span></li>;
@@ -90,14 +94,12 @@ export default function RegisterForm({ evenings, phone, phoneHref }: { evenings:
         >
           You&rsquo;re registered, {done.name.split(" ")[0]}
         </h3>
-        {got.length + already.length > 0 && (
-          <ul className="mt-4 space-y-1.5">{[...got, ...already].sort((a, b) => Date.parse(a.start) - Date.parse(b.start)).map(line)}</ul>
-        )}
-        {already.length > 0 && got.length > 0 && (
-          <p className="text-white/60 text-[0.85rem] mt-2">You were already registered for {already.length === 1 ? "one of these" : `${already.length} of these`}.</p>
-        )}
-        {already.length > 0 && got.length === 0 && (
-          <p className="text-white/60 text-[0.85rem] mt-2">You were already registered for {already.length === 1 ? "this evening" : "these evenings"}.</p>
+        <ul className="mt-4 space-y-1.5">{[...got].sort((a, b) => Date.parse(a.start) - Date.parse(b.start)).map(line)}</ul>
+        {failed.length > 0 && (
+          <p className="text-white/80 text-[0.9rem] mt-3">
+            {failed.length === 1 ? "One more evening" : `${failed.length} more evenings`} could not be registered just now. Please try again for{" "}
+            {failed.length === 1 ? "it" : "them"}, or call or text <a href={phoneHref} className="text-[var(--ember-ink)] underline whitespace-nowrap">{phone}</a>.
+          </p>
         )}
         {gone.length > 0 && (
           <p className="text-white/70 text-[0.9rem] mt-3">
@@ -142,9 +144,10 @@ export default function RegisterForm({ evenings, phone, phoneHref }: { evenings:
       phone: String(fd.get("phone") || "").trim(),
       website: String(fd.get("website") || ""),
     };
-    if (!payload.eventIds.length) { setBad("evenings"); setError("Please pick at least one evening."); return; }
-    if (!payload.name) { setBad("name"); setError("Please give your name."); return; }
-    if (!payload.email && !payload.phone) { setBad("contact"); setError("Please give an email address or a phone number, or both."); return; }
+    const fail = (f: Field, msg: string) => { setBad(f); setError(msg); setAttempt((n) => n + 1); };
+    if (!payload.eventIds.length) return fail("evenings", "Please pick at least one evening.");
+    if (!payload.name) return fail("name", "Please give your name.");
+    if (!payload.email && !payload.phone) return fail("contact", "Please give an email address or a phone number, or both.");
     setState("sending");
     try {
       let res: Response;
@@ -163,9 +166,15 @@ export default function RegisterForm({ evenings, phone, phoneHref }: { evenings:
         if (f && ["evenings", "name", "email", "phone", "contact"].includes(f)) setBad(f);
         throw new Error(data?.error || `Could not register that. Please call or text ${phone}.`);
       }
-      setDone({ results: Array.isArray(data.evenings) ? data.evenings : [], name: payload.name.replace(/\s+/g, " ") });
+      const results: Result[] = Array.isArray(data.evenings) ? data.evenings : [];
+      // Never show "You're registered" unless an evening was (review, 2026-12-22).
+      if (!results.some((r) => r.outcome === "registered")) {
+        throw new Error(`We couldn't confirm that registration. Please call or text ${phone}.`);
+      }
+      setDone({ results, name: payload.name.replace(/\s+/g, " ") });
     } catch (err) {
       setError(err instanceof Error ? err.message : "Something went wrong.");
+      setAttempt((n) => n + 1);
     } finally {
       setState("idle");
     }
@@ -188,12 +197,15 @@ export default function RegisterForm({ evenings, phone, phoneHref }: { evenings:
       <fieldset
         id="sop-evenings"
         tabIndex={-1}
+        aria-labelledby="sop-evenings-legend"
         aria-invalid={bad === "evenings"}
         aria-describedby={bad === "evenings" && error ? ERROR_ID : undefined}
         className={`outline-none ${bad === "evenings" ? "ring-1 ring-red-500 ring-offset-4 ring-offset-[var(--color-ink)]" : ""}`}
       >
         <div className="flex items-baseline justify-between gap-3 mb-2">
-          <legend className="text-mono text-[0.62rem] text-white/60">Pick your evenings · {SOP.time}</legend>
+          {/* Not the fieldset's first child (the Pick all button shares its row), so it names the group
+             through aria-labelledby, and is a <p>, not a <legend>. */}
+          <p id="sop-evenings-legend" className="text-mono text-[0.62rem] text-white/60">Pick your evenings · {SOP.time}</p>
           <button
             type="button"
             onClick={() => setPicked(allPicked ? new Set() : new Set(all))}
@@ -222,7 +234,7 @@ export default function RegisterForm({ evenings, phone, phoneHref }: { evenings:
                       <input type="checkbox" checked={on} onChange={() => toggle(ev.id)} className="accent-[var(--color-ember)] w-4 h-4 shrink-0" />
                       <span className="text-white text-[0.95rem] leading-tight">{day}</span>
                     </span>
-                    <span className={`text-mono text-[0.58rem] pl-6 ${price.free ? "text-[var(--color-green-hi)]" : "text-white/55"}`}>{price.label}</span>
+                    <span className={`text-mono text-[0.58rem] pl-6 ${price.free ? "text-[var(--green-ink)]" : "text-white/55"}`}>{price.label}</span>
                   </label>
                 );
               })}
@@ -254,7 +266,7 @@ export default function RegisterForm({ evenings, phone, phoneHref }: { evenings:
       </p>
 
       {error && (
-        <p id={ERROR_ID} role="alert" className="mt-4 border border-red-500/40 bg-red-500/10 text-red-200 text-[0.9rem] px-3.5 py-2.5">
+        <p key={attempt} id={ERROR_ID} role="alert" className="mt-4 border border-red-500/40 bg-red-500/10 text-red-200 text-[0.9rem] px-3.5 py-2.5">
           {error}
         </p>
       )}

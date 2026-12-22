@@ -44,6 +44,10 @@ export const SOP_FLYER = {
 
 export type Evening = { id: string; start: string; end: string };
 
+/** The most evenings the page offers and one registration may pick (orangish-app
+ *  lib/open-play-registration.ts MAX_EVENINGS; the platform also caps its answer). */
+export const MAX_EVENINGS = 15;
+
 /** The evening's date in the club's time, as YYYY-MM-DD. */
 export function localDate(iso: string, tz: string = CLUB_TZ): string {
   return new Intl.DateTimeFormat("en-CA", { timeZone: tz, year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date(iso));
@@ -77,5 +81,5 @@ export function cleanEvenings(raw: unknown): Evening[] {
     seen.add(e.id);
     out.push({ id: e.id, start: e.start, end: e.end });
   }
-  return out.sort((a, b) => Date.parse(a.start) - Date.parse(b.start));
+  return out.sort((a, b) => Date.parse(a.start) - Date.parse(b.start)).slice(0, MAX_EVENINGS);
 }

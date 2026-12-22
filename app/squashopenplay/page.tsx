@@ -101,8 +101,8 @@ export default async function SquashOpenPlayPage() {
               </div>
             </div>
             <div className="border-2 border-[var(--color-ember)] bg-[var(--color-ink)] p-6">
-              <p className="text-mono text-[0.62rem] text-[var(--color-green-hi)]">First 3 weeks · {SOP.freeLabel}</p>
-              <p className="text-cond text-[var(--color-green-hi)] uppercase" style={{ fontSize: "3.6rem", lineHeight: 1 }}>Free</p>
+              <p className="text-mono text-[0.62rem] text-[var(--green-ink)]">First 3 weeks · {SOP.freeLabel}</p>
+              <p className="text-cond text-[var(--green-ink)] uppercase" style={{ fontSize: "3.6rem", lineHeight: 1 }}>Free</p>
               <div className="border-t border-[var(--color-line-2)] mt-4 pt-4">
                 <p className="text-mono text-[0.62rem] text-white/60">From {SOP.feeFromLabel}</p>
                 <p className="text-white">
