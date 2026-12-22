@@ -109,6 +109,9 @@ const nextConfig: NextConfig = {
       // Next's own trailing-slash 308 (/tcl/ -> /tcl) runs before this list. The QRs' www
       // addresses are one hop; a typed apex address is two (apex /tcl -> apex /epl -> www),
       // like /packs. lib/epl-redirect.test.mjs walks every one of these.
+      // Squash open play (2026-12-22): the page is /squashopenplay, as the flyer prints it; the
+      // hyphenated spelling people may type lands there too. Exact path only.
+      { source: '/squash-open-play', destination: '/squashopenplay', permanent: false },
       { source: '/tcl', destination: '/epl', permanent: false },
       { source: '/eptcl', destination: '/epl', permanent: false },
       // The files people have linked, downloaded or forwarded are in public/epl/ now, under

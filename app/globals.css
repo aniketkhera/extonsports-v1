@@ -485,6 +485,10 @@ html { scroll-behavior: smooth; }
      where #F89B72 on pale grey falls under 2:1 and is unreadable. */
   --ember-ink: var(--color-ember);
 
+  /* Green as TEXT (2026-12-22, /squashopenplay's "Free"): the fill in dark; darkened in light, where
+     #5CC766 on pale grey is about 2:1. */
+  --green-ink: var(--color-green-hi);
+
   /* The Orangish logo's boxes and letters (2026-12-21, OrangishPill): white on this dark
      ground, as orangish.io draws it; black under [data-theme="light"]. Its dots are always
      peach. Read only by OrangishPill.tsx (the wall screens use a literal: they never follow a
@@ -530,6 +534,9 @@ html { scroll-behavior: smooth; }
      not a maroon. 4.2:1 on white: comfortably AA for the display sizes it
      is mostly used at, marginally under the 4.5 bar for body copy. */
   --ember-ink: #CE5718;
+
+  /* Green as text on a light ground: .open-chip's light green, about 4.8:1 on #EEF2F6. */
+  --green-ink: #1E7A32;
 
   /* The Orangish logo in black on a light ground (OrangishPill). */
   --logo-ink: #0A0A0A;
