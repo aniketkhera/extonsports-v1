@@ -129,6 +129,9 @@ export const TV_CONTENT = {
    *  in turn over four fixed asks. Made for the exit door, read on the way out. No
    *  preview address: /outside is it. */
   "our-club": { viewport: { themeColor: "#0B1623", colorScheme: "dark" } },
+  /** One still slide: the players' message and its tiles, the Google review request and the
+   *  league (2026-12-24): app/outside/OutsideSlide.tsx. Made for the exit door. */
+  "outside-slide": { viewport: { themeColor: "#0B1623", colorScheme: "dark" } },
 } as const satisfies Record<string, { viewport: Viewport }>;
 
 export type TvContent = keyof typeof TV_CONTENT;
@@ -212,13 +215,13 @@ export const TV_SCREENS = [
     set: 'VIZIO WHD32M, 32"',
     /* The players' message from 2026-11-03 (Aniket: "on the outside TV - I want a
        message", then "push it to the outside TV"), in place of the promotions.
-       "starter-pack" puts the promotions back (Phoenix and CCCA, promos.ts's exit list). */
-    shows: "our-club",
-    /* 2026-12-08, Aniket: "put them up on the badminton and outside TVs as new slides -
-       10 seconds per slide". Delete the line to take it down.
-       2026-12-09, Aniket: "put that on the outside tv too as a page, sale [same] 10 sec
-       rotation": the cricket league's slide takes turns with open play. */
-    interlude: ["badminton-open-play", "eptcl"],
+       "starter-pack" puts the promotions back (Phoenix and CCCA, promos.ts's exit list).
+       ONE STILL SLIDE since 2026-12-24 (Aniket: "remove the PBA slide from that.. let's do one
+       static slide with EPL, google review, and 'its your club, etc'"): that message's first
+       headline and its tiles, the review request and the league together, so no interlude
+       here. "our-club" with interlude: ["badminton-open-play", "eptcl"] puts back the round
+       it replaced. */
+    shows: "outside-slide",
   },
   {
     /* Added 2026-10-28 (10.1.10.15 on that day; DHCP, so not a fact). Aniket: "show

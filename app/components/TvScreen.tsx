@@ -3,6 +3,7 @@ import ReceptionBoard from "../reception/ReceptionBoard";
 import ExitScreen from "../exit/ExitScreen";
 import VestibuleScreen from "../vestibule/VestibuleScreen";
 import OurClubScreen from "../our-club/OurClubScreen";
+import OutsideSlide from "../outside/OutsideSlide";
 import SportBoard from "../reception/SportBoard";
 import OpenPlaySlide from "../open-play/OpenPlaySlide";
 import EptclSlide from "../eptcl/EptclSlide";
@@ -105,6 +106,7 @@ const RENDER: Record<TvContent, (tv: TvEntry) => ReactNode> = {
   /* `birthday`: "Happy Birthday Avyukth Tharun" until midnight 13 Nov (BirthdayLine.tsx). */
   "cricket-board": () => <SportBoard sport="Cricket" extend birthday />,
   "our-club": () => <OurClubScreen />,
+  "outside-slide": () => <OutsideSlide registration={registrationOpen()} />,
 };
 
 export default function TvScreen({ id }: { id: TvId }) {
