@@ -29,8 +29,9 @@ import { CONTACT_PHONE, CONTACT_PHONE_E164 } from "@/lib/legal";
 // slide. Everything a visitor opens, downloads or shares (the flyer, the video, the draws, the
 // venue photos, the share picture) is in public/epl/, so its address matches the page's
 // (Aniket, 11 Dec, on links that still said eptcl: "change to /tcl/"), and every old file
-// address redirects. The crest, the QR codes, the Zelle QR that sent emails show and the
-// stream picture are only shown, never linked: they stay in public/eptcl/.
+// address redirects. The crest, the QR codes and the Zelle QR that sent emails show are only
+// shown, never linked: they stay in public/eptcl/. No livestream is promised anywhere since
+// 26 Dec (Aniket: "Remove it"); eptcl/ScoringSection.tsx has why.
 //
 // Contact is Exton Sports only (Aniket, 9 Dec: "just Exton Sports"). Payment is the club's
 // own pay page, prefilled. The draws are the 24-team pages (public/epl/draws-24/, with the
@@ -62,7 +63,7 @@ const SHARE_IMAGE = {
 };
 
 /** The preview's second line. It leads with the sport: the name does not say it. */
-const SHARE_DESCRIPTION = `Tennis-ball cricket · up to ${EPTCL_TEAMS} teams · $1,000 Cup prize · every match streamed live · $${EPTCL_FEE_DOLLARS} per team · register by December 31, 2026.`;
+const SHARE_DESCRIPTION = `Tennis-ball cricket · up to ${EPTCL_TEAMS} teams · $1,000 Cup prize · every match scored live · $${EPTCL_FEE_DOLLARS} per team · register by December 31, 2026.`;
 
 export const metadata: Metadata = {
   title: { absolute: `${EPTCL_NAME} · ${EPTCL_SPORT} · Exton Sports Center` },
@@ -237,34 +238,6 @@ export default function EptclPage() {
               <p className="text-mono text-[0.58rem] text-white/55">Registration deadline</p>
               <p className="text-cond text-white uppercase text-[1.35rem] mt-1">{EPTCL_DEADLINE_LABEL}</p>
             </div>
-            </div>
-          </div>
-        </section>
-
-        {/* ── Live stream ─────────────────────────────────────── */}
-        <section className="mx-auto max-w-[1180px] px-5 sm:px-8 pb-10">
-          <div className="border border-[var(--color-live)]/40 border-l-4 border-l-[var(--color-live)] bg-[var(--color-ink)] p-6 grid gap-6 md:grid-cols-[280px_1fr] items-center">
-            <div>
-              {/* The site's own live badge (globals.css .live-sub, --color-live): white on a red
-                 that passes contrast at this size, in both themes. */}
-              <span className="live-sub inline-flex items-center gap-2">
-                <span className="live-dot" aria-hidden /> Live
-              </span>
-              <h2 className="text-cond text-white uppercase mt-3" style={{ fontSize: "clamp(1.8rem,4vw,2.4rem)", lineHeight: 0.95 }}>
-                Every match
-                <br />
-                streamed live
-              </h2>
-              <p className="text-white/65 text-[0.95rem] mt-2">Every match, streamed live from the turf.</p>
-            </div>
-            <div className="grid gap-3 sm:grid-cols-3">
-              {f.stream.map((s) => (
-                <div key={s.title} className="border border-[var(--color-line-2)] p-4">
-                  <FeatureIconSvg kind={s.icon} className="w-9 h-9 text-[var(--ember-ink)] mb-2" />
-                  <p className="text-cond-md text-white text-[1.1rem]">{s.title}</p>
-                  <p className="text-white/65 text-[0.9rem] mt-1">{s.text}</p>
-                </div>
-              ))}
             </div>
           </div>
         </section>

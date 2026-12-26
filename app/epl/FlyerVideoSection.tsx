@@ -38,19 +38,22 @@
    Jan, lib/eptcl.ts openFieldUpcoming). Later on 18 Dec (Aniket: "The video, add a slide for cash prizes"),
    a Cash prizes scene of its own (6.31-9.3 s: the Cup's $1,000 and $500, gift vouchers for the
    Plate and Bowl); the format scene before it now ends at 6.31 s, on the music's bar, and every
-   other frame, cut and the music are unchanged, so the poster is too. */
+   other frame, cut and the music are unchanged, so the poster is too.
+   26 Dec: no livestream (Aniket: "Remove it"). The flyer's band says every match is SCORED live,
+   and the video's 16.0-18.6 s scene is Follow your team (points tables, player stats) where it
+   was Every match streamed live; the music and every cut are unchanged. */
 
 import css from "./flyer-video.module.css";
 import ShareButton from "./ShareButton";
 import { EPL_OPEN_FIELD_DATES, openFieldUpcoming } from "@/lib/eptcl";
 import { CONTACT_PHONE, CONTACT_PHONE_E164 } from "@/lib/legal";
 
-const VIDEO = { href: "/epl/video.mp4", bytes: 12_056_259 } as const;
-const FLYER_PDF = { href: "/epl/flyer.pdf", bytes: 1_357_496 } as const;
-const FLYER_PNG = { href: "/epl/flyer.png", bytes: 755_471 } as const;
+const VIDEO = { href: "/epl/video.mp4", bytes: 11_881_416 } as const;
+const FLYER_PDF = { href: "/epl/flyer.pdf", bytes: 1_360_725 } as const;
+const FLYER_PNG = { href: "/epl/flyer.png", bytes: 740_413 } as const;
 // 18 Dec: the one-page flyer with the prize money and the Open Field dates (shown until 3 Jan).
-const OPEN_PDF = { href: "/epl/flyer-open-field.pdf", bytes: 1_346_320 } as const;
-const OPEN_PNG = { href: "/epl/flyer-open-field.png", bytes: 1_144_380 } as const;
+const OPEN_PDF = { href: "/epl/flyer-open-field.pdf", bytes: 1_346_306 } as const;
+const OPEN_PNG = { href: "/epl/flyer-open-field.png", bytes: 1_143_976 } as const;
 const POSTER = "/epl/video-poster.jpg";
 
 function size(bytes: number): string {
@@ -113,7 +116,7 @@ export default function FlyerVideoSection() {
               height={2112}
               loading="lazy"
               decoding="async"
-              alt="The Exton Premier League 2027 Winter flyer: tennis cricket, up to 24 teams, 11–13 matches guaranteed per team, $1,000 and $500 cash prizes for the Cup winner and runner-up, gift vouchers in the Plate and the Bowl, $600 per team, register by December 31, 2026, weekends from January 16, 2027 at Exton Sports Center, every match streamed live."
+              alt="The Exton Premier League 2027 Winter flyer: tennis cricket, up to 24 teams, 11–13 matches guaranteed per team, $1,000 and $500 cash prizes for the Cup winner and runner-up, gift vouchers in the Plate and the Bowl, $600 per team, register by December 31, 2026, weekends from January 16, 2027 at Exton Sports Center, every match scored live on CricClubs."
               className="block w-full h-auto"
             />
           </a>

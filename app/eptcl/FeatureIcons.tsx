@@ -4,7 +4,7 @@
    (ember-ink: the deeper ember on the light theme). Decorative: the text beside each says
    the same thing, so they are aria-hidden. The flyer uses the same drawings. */
 
-export type FeatureIcon = "light" | "lane" | "runup" | "height" | "score" | "replay" | "stats";
+export type FeatureIcon = "light" | "lane" | "runup" | "height" | "score" | "table" | "stats";
 
 const PATHS: Record<FeatureIcon, React.ReactNode> = {
   // A floodlight shining down on the turf.
@@ -49,12 +49,12 @@ const PATHS: Record<FeatureIcon, React.ReactNode> = {
       <path d="M11 19h6v10h-6zM31 19h6v10h-6z" />
     </>
   ),
-  // Play it again.
-  replay: (
+  // A points table.
+  table: (
     <>
-      <path d="M9 24a15 15 0 1 0 4.4-10.6" />
-      <path d="M8 6v8h8" />
-      <path d="M21 17.5 31 24l-10 6.5z" fill="currentColor" />
+      <rect x="5" y="7" width="38" height="34" rx="3" fill="currentColor" fillOpacity="0.12" />
+      <path d="M5 16h38M5 24.5h38M5 33h38" />
+      <path d="M31 16v25" strokeOpacity="0.55" />
     </>
   ),
   // A rising chart.
