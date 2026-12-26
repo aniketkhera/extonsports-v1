@@ -272,7 +272,20 @@ const nextConfig: NextConfig = {
   // address people are sent stays /orangish. Rewrites run after the redirects above, so the
   // apex still hops to www first.
   async rewrites() {
-    return [{ source: '/orangish', destination: '/orangish/index.html' }];
+    return [
+      { source: '/orangish', destination: '/orangish/index.html' },
+
+      // /EPL → /epl, and the other pages people type by hand (2026-12-26): in capitals they were
+      // a 404. ⚠️ HERE, NEVER IN redirects(): sources match in any capitals, and redirects run
+      // before the pages, so the same rule there would send /epl to itself for ever. These run
+      // after the pages, so only the other spellings get this far. app/api/lowercase has the rest.
+      { source: '/epl', destination: '/api/lowercase/epl' },
+      { source: '/calendar', destination: '/api/lowercase/calendar' },
+      { source: '/squashopenplay', destination: '/api/lowercase/squashopenplay' },
+      { source: '/court-packs', destination: '/api/lowercase/court-packs' },
+      { source: '/ball-machine', destination: '/api/lowercase/ball-machine' },
+      { source: '/field-video', destination: '/api/lowercase/field-video' },
+    ];
   },
 };
 
