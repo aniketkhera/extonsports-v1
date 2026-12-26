@@ -149,7 +149,7 @@ function confirmation(r: Registration, payUrl: string) {
       <td style="padding:0 16px 0 0;vertical-align:top"><img src="${SITE}${EPTCL_ZELLE.qrPng}" width="120" height="120" alt="Zelle QR code" style="display:block;border:1px solid #E2E8EE"></td>
       <td style="vertical-align:top;font:15px/1.55 system-ui">Scan in your banking app to pay <b>${esc(EPTCL_ZELLE.name)}</b> ($${EPTCL_FEE_DOLLARS}), or search Zelle for <b>${esc(EPTCL_ZELLE.tag)}</b>. In the memo, put <b>${esc(payNote(r.team))}</b> so we can match your payment.</td>
     </tr></table>
-    <p style="font:14px/1.55 system-ui;color:#3E4A58;margin:0 0 6px">The league starts Saturday, January 16, 2027, with finals on March 20–21. Every match is streamed live, and every player gets a free T-shirt at their first match.</p>
+    <p style="font:14px/1.55 system-ui;color:#3E4A58;margin:0 0 6px">The league starts Saturday, January 16, 2027, with finals on March 20–21. Every match is scored live on CricClubs, and every player gets a free T-shirt at their first match.</p>
     <p style="font:14px/1.55 system-ui;color:#3E4A58;margin:0">Questions? Call or text ${esc(CONTACT_PHONE)}, or reply to this email.</p>
   </div>`,
     text: [

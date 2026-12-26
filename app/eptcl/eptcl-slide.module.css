@@ -179,20 +179,6 @@
   color: rgba(255, 255, 255, 0.88);
   margin-top: calc(6 * var(--px));
 }
-.live {
-  border-color: rgba(225, 29, 46, 0.9);
-}
-.live .k {
-  color: #ff8a93;
-}
-.dot {
-  display: inline-block;
-  width: calc(18 * var(--px));
-  height: calc(18 * var(--px));
-  border-radius: 50%;
-  background: #ff4b4b;
-  box-shadow: 0 0 0 calc(6 * var(--px)) rgba(255, 75, 75, 0.3);
-}
 
 /* ── The fee and the QR code, the full height on the right ── */
 .reg {

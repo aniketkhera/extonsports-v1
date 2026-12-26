@@ -26,8 +26,7 @@ import s from "./outside-slide.module.css";
 
    THE LEAGUE says "Register by Dec 31" only until registration closes, on the screen's own
    clock (as UntilDeadline.tsx does for the other TVs' slide), then the season's dates. It
-   does not say the matches are streamed: the stream that would have carried them was
-   removed on 21 Dec. */
+   does not say the matches are streamed: there is no stream. */
 
 export const REVIEW_URL = "https://g.page/r/CbrYm45x1AuhEAI/review";
 

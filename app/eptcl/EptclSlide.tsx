@@ -8,7 +8,7 @@ import s from "./eptcl-slide.module.css";
    Aniket asked for an EPTCL page on the vestibule TV and saw two mock-ups; then, through
    the open-play session: "put that on the outside tv too as a page, sale 10 sec rotation"
    and "and put that on the cricket tv too, same 10 sec rotation". This is mock-up A (all
-   the details): the crest, the title, the season, the live stream, the free T-shirt, and the
+   the details): the crest, the title, the season, the live scoring, the free T-shirt, and the
    fee with the QR code to register. Facts from lib/eptcl.ts where they live there.
 
    2026-12-15 (Aniket: "let's change this to EPL - exton premier league"): the name is EXTON
@@ -80,13 +80,18 @@ export default function EptclSlide() {
               From Sat, Jan 16<small>Finals March 20–21</small>
             </div>
           </div>
-          <div className={`${s.fact} ${s.live}`}>
+          {/* "Every match streamed live" until 2026-12-26 (Aniket: "Remove it"): there is no
+              stream. The scoring on CricClubs stands. */}
+          <div className={s.fact}>
             <div className={s.k}>
-              <span className={s.dot} aria-hidden />
-              Live
+              <svg viewBox="0 0 24 24" fill="none" stroke="#FFBE97" strokeWidth={2.2} strokeLinejoin="round" aria-hidden>
+                <rect x="2" y="5" width="20" height="14" rx="1.5" />
+                <path d="M12 5v14M5.5 9.5h3v5h-3zM15.5 9.5h3v5h-3z" />
+              </svg>
+              Every match
             </div>
             <div className={s.v}>
-              Every match streamed live<small>Live score, replays, stats</small>
+              Scored live<small>Follow it on CricClubs</small>
             </div>
           </div>
           <div className={`${s.fact} ${s.tee}`}>
