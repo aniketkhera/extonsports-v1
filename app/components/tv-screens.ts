@@ -139,7 +139,8 @@ export type TvContent = keyof typeof TV_CONTENT;
 /** A slide a TV lays over its own screen, 10 s the slide then 10 s the screen, round and
  *  round (2026-12-08, app/components/Interlude.tsx). TvScreen.tsx renders each. */
 export type TvInterlude =
-  /** Philadelphia Badminton's open play: app/open-play/OpenPlaySlide.tsx. */
+  /** Philadelphia Badminton's open play: app/open-play/OpenPlaySlide.tsx. On no TV since
+   *  2026-12-28; kept so that one line can put it back. */
   | "badminton-open-play"
   /** The 2027 cricket league (2026-12-09): app/eptcl/EptclSlide.tsx. */
   | "eptcl";
@@ -197,12 +198,13 @@ export const TV_SCREENS = [
        (almost) the reception screen"): the bookings on the left, the promotions on
        the right. "court-board" puts it back to reception's picture. */
     shows: "board-and-promos",
-    /* 2026-12-08, Aniket: "Put it up as a rotation 10sec on the vestibule TV also". Over
-       the whole screen as on the badminton and exit-door TVs (between the header and the
-       band since 2026-12-10); the promotions on the right keep their own turns underneath.
-       2026-12-09: the 2027 cricket league takes turns with it (Aniket, on the EPTCL slide's
-       mock-ups for this TV, then "same 10 sec rotation"). */
-    interlude: ["badminton-open-play", "eptcl"],
+    /* The 2027 cricket league's slide, 10 s in turns with the screen (2026-12-09, Aniket:
+       "same 10 sec rotation"), between the header and the band; the promotions on the right
+       keep their own turns underneath. Philadelphia Badminton's open play took turns with it
+       from 2026-12-08 until 2026-12-28 (Aniket: "remove the PBA slide from the badminton,
+       reception, vestibule and other TVs"). No TV shows that slide now;
+       ["badminton-open-play", "eptcl"] puts it back here. */
+    interlude: "eptcl",
   },
   {
     /* Still named "outside" in tv-keeper. The set faced the street until
@@ -237,9 +239,9 @@ export const TV_SCREENS = [
        <audio> (this VIZIO is silent through Web Audio — the sound check, same day). */
     chime: ["Badminton"],
     announce: ["Badminton"],
-    /* 2026-12-08, as on the exit-door TV. Held off while a countdown or the extend codes
-       show (SportBoard.tsx). */
-    interlude: "badminton-open-play",
+    /* No slide since 2026-12-28 (see the vestibule's): the board alone.
+       interlude: "badminton-open-play" puts Philadelphia Badminton's open play back, held
+       off while a countdown or the extend codes show (SportBoard.tsx). */
   },
   {
     /* Added 2026-10-28 (10.1.10.65 on that day). A Fire TV, NOT a VIZIO, so tv-keeper
