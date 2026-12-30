@@ -574,6 +574,12 @@ export function lightChip(sport: string, lights: Lights | undefined, nowMs: numb
   return { kind: "off" };
 }
 
+/** The last minutes of LIGHTS ON IN n MIN, when the chip glows (2026-12-30, his "within 10
+ *  mins of turning on"). Only for lights about to come ON: the countdown to OFF has its own
+ *  orange, and a second thing moving would compete with it. */
+export const LIGHTS_SOON_MIN = 10;
+export const lightsSoon = (c: LightChip): boolean => c.kind === "onIn" && c.min <= LIGHTS_SOON_MIN;
+
 /* ── OFF COURT (2026-10-25) ───────────────────────────────────────────────────
    Aniket: "start nudging 10 mins before the booking ends — OFF COURT in x minutes —
    and count down using seconds the last 3 minutes or so." The harm is back-to-back
