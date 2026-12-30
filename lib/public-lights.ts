@@ -7,7 +7,7 @@
  * "Add there too" — the chip was on the televisions only). Two halves:
  *
  * - The SCHEDULE: when each automated sport's lights are meant to be on. The platform's
- *   lighting_windows, which are this feed's own blocks plus 15 minutes either side.
+ *   lighting_windows, which are this feed's own blocks plus 5 or 15 minutes either side.
  * - The LIVE STATE, since 2026-10-21 (`bridge`): what the on-site bridge last reported
  *   for each zone, and any staff override with when it ends. Until then this relay
  *   always sent `bridge: null`, because the live state says when somebody is in the

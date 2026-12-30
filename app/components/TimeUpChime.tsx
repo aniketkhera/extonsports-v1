@@ -8,7 +8,7 @@ import {
   CHIME_ATTACK_S, CHIME_DECAY_S, CHIME_GAIN, CHIME_PARTIALS, CHIME_PEAK, CHIME_TEST_EVERY_MS, CHIME_TEST_FOR_MS, chimeStrikes, chimeVia,
   type ChimeStrike,
   CHIME_TEST_LEVELS, CHIME_WINDOW_MS, chimeDue, chimeKey, chimesFor, testLevel, testUntil,
-  announceClip, announceDue, announceKey, zoneBusyAfter, type AnnounceKind,
+  announceClip, announceDue, announceKey, endedMinutes, zoneBusyAfter, type AnnounceKind,
 } from "../board/chime-pure";
 
 /* THE TIME-UP CHIME ON A TV (2026-11-15) — the sound and the switches. The rules (when,
@@ -234,7 +234,7 @@ export async function playClipUrl(url: string): Promise<ChimeResult> {
 /** What the announcer needs from an entry on the board (ReceptionBoard's Entry). */
 type AnnounceEntry = {
   date?: string; from?: number; to?: number; brand: unknown;
-  nudge?: { kind: "next" | "free"; endMs: number; courts: string[]; scan?: true };
+  nudge?: { kind: "next" | "free"; endMs: number; courts: string[]; scan?: true; lightsOffMs?: number | null };
 };
 
 const byLane = (a: string, b: string) => Number(a) - Number(b) || a.localeCompare(b);
@@ -255,7 +255,7 @@ function dayAfter(date: string): string {
    browser run, 2026-11-16): keyed per entry, a lane with a group waiting overwrote a free
    lane's "ended" when both ended at 7 PM. Now the free private lanes are gathered, "ending"
    names all of them that show codes ("lanes 1 and 3"), and "ended" plays only when the
-   lights line is true (zoneBusyAfter). */
+   lights line is true (zoneBusyAfter, and endedMinutes for the 5 or the 15 it says). */
 export function useCourtAnnouncements(
   sport: string,
   now: readonly AnnounceEntry[],
@@ -264,16 +264,17 @@ export function useCourtAnnouncements(
 ): void {
   const sports = useContext(AnnounceSports);
   const on = sports.includes(sport);
-  const plan = useRef(new Map<number, Record<AnnounceKind, string[] | null>>());
+  const plan = useRef(new Map<number, Record<AnnounceKind, string[] | null> & { minutes: number }>());
   useEffect(() => {
     if (!on) return;
-    const fresh = new Map<number, { ending: Set<string>; ended: Set<string>; endMin: number; date: string }>();
+    // `off`: when the hall goes dark after this end, the same for every entry of a sport.
+    const fresh = new Map<number, { ending: Set<string>; ended: Set<string>; endMin: number; date: string; off: number | null }>();
     for (const e of now) {
       const n = e.nudge;
       if (!n) continue;
       let f = fresh.get(n.endMs);
       if (!f) {
-        f = { ending: new Set(), ended: new Set(), endMin: e.to ?? 0, date: e.date ?? "" };
+        f = { ending: new Set(), ended: new Set(), endMin: e.to ?? 0, date: e.date ?? "", off: n.lightsOffMs ?? null };
         fresh.set(n.endMs, f);
       }
       if (!e.brand && n.kind === "free") {
@@ -291,6 +292,7 @@ export function useCourtAnnouncements(
         // `scan` is true only while the codes are drawn; once seen, kept for its window.
         ending: f.ending.size ? [...f.ending].sort(byLane) : f.ended.size ? before?.ending ?? null : null,
         ended: f.ended.size && !busy ? [...f.ended].sort(byLane) : null,
+        minutes: endedMinutes(endMs, f.off) ?? 0, // 0 has no clip: silence
       });
     }
   }, [on, now, upNext, upcoming]);
@@ -305,7 +307,7 @@ export function useCourtAnnouncements(
       for (const kind of ["ending", "ended"] as const) {
         const lanes = says[kind];
         if (!lanes || !announceDue(kind, endMs - ms)) continue;
-        const url = announceClip(sport, kind, lanes);
+        const url = announceClip(sport, kind, lanes, says.minutes);
         if (!url) continue;
         const key = announceKey(kind, endMs);
         if (!claim(key)) continue;
