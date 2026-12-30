@@ -367,6 +367,19 @@ test("lightChip: always shown for an automated sport, LIGHTS OFF when nothing is
   assert.deepEqual(L.lightChip("Badminton", lights([win("badminton", 31, 90)]), T0), { kind: "off" });
 });
 
+test("lightsSoon: the chip glows for the last 10 minutes before the lights come on, and never otherwise (2026-12-30)", () => {
+  const at = (onIn) => L.lightsSoon(L.lightChip("Badminton", lights([win("badminton", onIn, 90)]), T0));
+  assert.equal(at(30), false);
+  assert.equal(at(10 + 1 / 60), false, "10:01 to go still reads 11 MIN");
+  assert.equal(at(10), true);
+  assert.equal(at(0.1), true);
+  for (const c of [{ kind: "on" }, { kind: "off" }, { kind: "offIn", min: 5 }]) assert.equal(L.lightsSoon(c), false, c.kind);
+  // Only opacity animates, with no var() in the keyframes (the VIZIO browsers).
+  const css = readFileSync(new URL("../reception/lights.module.css", import.meta.url), "utf8");
+  assert.match(css, /@keyframes lights-soon \{\s*from \{ opacity: [\d.]+; \}\s*to \{ opacity: 1; \}\s*\}/);
+  assert.match(css, /prefers-reduced-motion: reduce/);
+});
+
 test("lightChip: the calendar alone — on, then the last 15 minutes count down, rounded up", () => {
   assert.deepEqual(L.lightChip("Badminton", lights([win("badminton", -30, 16)]), T0), { kind: "on" });
   assert.deepEqual(L.lightChip("Badminton", lights([win("badminton", -30, 15)]), T0), { kind: "offIn", min: 15 });

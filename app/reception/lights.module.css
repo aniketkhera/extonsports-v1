@@ -1,0 +1,41 @@
+/* The lights chip while the lights are about to come on (2026-12-30). Aniket, on LIGHTS
+   ON IN n MIN: "maybe blink it or glow it or something? within 10 mins of turning on
+   should be fine". A slow glow, not a blink: the words never fade, so the chip can be
+   read at any moment of it.
+
+   .soon is laid over the chip's own ring; .warm is a lit bulb laid over the outline one,
+   so the lamp warms up and fades with the ring. Only `opacity` animates, and there is no
+   var() inside @keyframes: the boards' rule, because Silk and the VIZIO browsers then
+   composite it without repainting the shadow. The yellow is LIGHT_YELLOW (#FFEA3A), the
+   colour the chip turns to when the lights are on; never green, never SESSION_GOLD. */
+.soon,
+.warm {
+  position: absolute;
+  opacity: 0.1;
+  animation: lights-soon 1.2s ease-in-out infinite alternate;
+  pointer-events: none;
+}
+
+.soon {
+  inset: -0.1em;
+  border: 0.1em solid #ffea3a;
+  border-radius: 999px;
+  box-shadow: 0 0 0.35em 0.06em rgba(255, 234, 58, 0.95), 0 0 0.95em 0.2em rgba(255, 234, 58, 0.6), inset 0 0 0.55em rgba(255, 234, 58, 0.4);
+}
+
+.warm {
+  inset: 0;
+}
+
+@keyframes lights-soon {
+  from { opacity: 0.1; }
+  to { opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .soon,
+  .warm {
+    animation: none;
+    opacity: 0.7;
+  }
+}

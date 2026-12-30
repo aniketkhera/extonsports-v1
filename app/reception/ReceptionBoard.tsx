@@ -9,7 +9,7 @@ import { ScreenHeader, BookingBand, BAND_GAP, BOOK_BAND, BAND_STAMP, secondTicke
 import ScreenStamp from "../components/ScreenStamp";
 import { BG, INK, EMBER, GREEN, LABEL, NEXT_VAL, NEXT_LBL, MUTED, RULE_SOFT, PANEL, BOX } from "../components/tv-palette";
 import {
-  PLATFORM, readKey, clubNow, span, clock, holderLabel, brandFor, sessionOf, splitUpNext, lightChip, lightsOffAfter, SESSION_TEXT, SPORT_OBJECT, asWritten, isAddress,
+  PLATFORM, readKey, clubNow, span, clock, holderLabel, brandFor, sessionOf, splitUpNext, lightChip, lightsSoon, lightsOffAfter, SESSION_TEXT, SPORT_OBJECT, asWritten, isAddress,
   courtNudges, nudgeFace, clubInstant, startOf, endOf, bandKey,
   type BrandKey, type LightChip, type Lights, type NamedBlock, type NamedSlots, type SessionKey, type NudgeFace,
 } from "../board/board-lib";
@@ -21,6 +21,7 @@ import { useHoldInterlude } from "../components/Interlude";
 import { useClosingUp } from "../components/ClosingScreen";
 import { presenceSportOf, type DrawnSport } from "../components/presence-pure";
 import { UnbookedReceptionBody, ThanksFace } from "./UnbookedCourts";
+import lightsCss from "./lights.module.css";
 
 /* The clock is an external store, shared with /comingsoon — see
    app/components/ticker.ts for why it is not useState + useEffect. The visible
@@ -910,8 +911,11 @@ function SlotLine({ text, day }: { text: "ON NOW" | "UP NEXT"; day: string }) {
 
    ⛔ NEVER GREEN — on this board green means a court is free, and a green LIGHTS ON
    would read as "court open" from the desk — and never SESSION_GOLD, the girls' tag.
-   The halo is a box-shadow and the bulb's glow a drop-shadow, both STATIC: nothing on
-   the chip animates.
+   The halo is a box-shadow and the bulb's glow a drop-shadow, both STATIC. One thing
+   on the chip moves, from 2026-12-30: for the last LIGHTS_SOON_MIN minutes of LIGHTS ON
+   IN n MIN the ring and the bulb glow yellow and fade, slowly (lights.module.css).
+   Aniket: "maybe blink it or glow it or something? within 10 mins of turning on should
+   be fine". The words hold still at full white.
 
    In em of the title it sits in (calc(1.5 * var(--vw)), 1.5% of the 16:9 box, not of
    the window), like the sport's object, so it stays locked
@@ -994,16 +998,21 @@ function Bulb({ lit, color }: { lit: boolean; color: string }) {
 
 export function LightStatus({ chip }: { chip: LightChip }) {
   const look = CHIP_LOOK[chip.kind];
+  const soon = lightsSoon(chip);
   return (
     <span
       style={{
-        display: "inline-flex", alignItems: "center", gap: "0.45em", whiteSpace: "nowrap",
+        position: "relative", display: "inline-flex", alignItems: "center", gap: "0.45em", whiteSpace: "nowrap",
         fontSize: "0.7em", fontWeight: 600, letterSpacing: "0.08em", lineHeight: 1, color: look.ink,
         padding: "0.24em 0.75em 0.24em 0.55em", borderRadius: "999px",
         background: look.fill, border: `0.1em solid ${look.ring}`, boxShadow: look.halo,
       }}
     >
-      <Bulb lit={look.lit} color={look.bulb} />
+      {soon && <span aria-hidden className={lightsCss.soon} />}
+      <span style={{ position: "relative", display: "block" }}>
+        <Bulb lit={look.lit} color={look.bulb} />
+        {soon && <span aria-hidden className={lightsCss.warm}><Bulb lit color={LIGHT_YELLOW} /></span>}
+      </span>
       {lightText(chip)}
     </span>
   );
