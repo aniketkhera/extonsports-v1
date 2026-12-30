@@ -9,7 +9,7 @@ import { ScreenHeader, BookingBand, BAND_GAP, BOOK_BAND, BAND_STAMP, secondTicke
 import ScreenStamp from "../components/ScreenStamp";
 import { BG, INK, EMBER, GREEN, LABEL, NEXT_VAL, NEXT_LBL, MUTED, RULE_SOFT, PANEL, BOX } from "../components/tv-palette";
 import {
-  PLATFORM, readKey, clubNow, span, clock, holderLabel, brandFor, sessionOf, splitUpNext, lightChip, SESSION_TEXT, SPORT_OBJECT, asWritten, isAddress,
+  PLATFORM, readKey, clubNow, span, clock, holderLabel, brandFor, sessionOf, splitUpNext, lightChip, lightsOffAfter, SESSION_TEXT, SPORT_OBJECT, asWritten, isAddress,
   courtNudges, nudgeFace, clubInstant, startOf, endOf, bandKey,
   type BrandKey, type LightChip, type Lights, type NamedBlock, type NamedSlots, type SessionKey, type NudgeFace,
 } from "../board/board-lib";
@@ -174,6 +174,9 @@ export type EntryNudge = {
    *  (labels) from `at` (club-local minutes, its old end), so its TIME UP becomes
    *  MOVE TO COURT 3 AT 2:00 (§9e E4). */
   move?: { to: string[]; at: number };
+  /** When the sport's lights go off after this end (board-lib lightsOffAfter, 2026-12-29), for
+   *  the spoken "lights will turn off in N minutes"; null when the feed does not say. */
+  lightsOffMs: number | null;
 };
 
 export type Panel = {
@@ -1209,9 +1212,11 @@ export function useCourtPanels({ upcoming, upNextMax, currentOnly = false, nudge
         if (!hits.length) continue;
         const next = hits.filter((n) => n.kind === "next");
         const use = next.length ? next : hits;
+        const endMs = clubInstant(e.to, tick);
         e.nudge = {
           kind: next.length ? "next" : "free",
-          endMs: clubInstant(e.to, tick),
+          endMs,
+          lightsOffMs: lightsOffAfter(sport, data.lights, endMs),
           ...(next.length ? { nextAt: Math.min(...next.map((n) => n.nextAt ?? Infinity)) } : {}),
           courts: [...new Set(use.map((n) => label.get(n.courtId) ?? ""))].sort((a, b) => Number(a) - Number(b) || a.localeCompare(b)),
         };

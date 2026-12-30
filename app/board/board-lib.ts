@@ -487,21 +487,24 @@ const SETTLE_MS = 2 * MINUTE;
 /** How long after a transition the bridge may take to act on it and report: its
  *  30 s pass plus margin. A report made sooner cannot have seen it — see 2. above. */
 const BRIDGE_ACT_MS = 45_000;
-/** LIGHTS OFF IN n MIN for the last quarter hour of a window (its court grace). */
+/** LIGHTS OFF IN n MIN for the last quarter hour of a window: a partner's or a regular's whole
+ *  grace; for a private booking, whose lights go off 5 minutes after it (2026-12-29), from 10
+ *  minutes before its end. */
 const OFF_SOON_MS = 15 * MINUTE;
 /** LIGHTS ON IN n MIN when the next window opens within half an hour. */
 const ON_SOON_MS = 30 * MINUTE;
 
 const instant = (s: unknown): number => (typeof s === "string" ? Date.parse(s) : NaN);
 
-export function lightChip(sport: string, lights: Lights | undefined, nowMs: number): LightChip | null {
+/** A sport's lit spans, in order, or null for a sport whose lights are not automated.
+
+    Re-merged here although the platform already merges them: two overlapping windows
+    arriving unmerged would otherwise count down to the end of the first one — LIGHTS OFF
+    IN 5 MIN over a court that stays lit. */
+function lightSpans(sport: string, lights: Lights | undefined): { on: number; off: number }[] | null {
   if (!lights || !Array.isArray(lights.sports)) return null;
   const zone = sport.toLowerCase();
   if (!lights.sports.some((s) => typeof s === "string" && s.toLowerCase() === zone)) return null;
-
-  /* This zone's windows, re-merged here although the platform already merges
-     them: two overlapping windows arriving unmerged would otherwise count down to
-     the end of the first one — LIGHTS OFF IN 5 MIN over a court that stays lit. */
   const spans: { on: number; off: number }[] = [];
   for (const w of (Array.isArray(lights.windows) ? lights.windows : [])
     .filter((x) => x && typeof x.zone === "string" && x.zone.toLowerCase() === zone)
@@ -512,6 +515,20 @@ export function lightChip(sport: string, lights: Lights | undefined, nowMs: numb
     if (last && w.on <= last.off) last.off = Math.max(last.off, w.off);
     else spans.push({ ...w });
   }
+  return spans;
+}
+
+/** When this sport's lights go off after a booking that ends at `endMs` (2026-12-29): the end
+ *  of the lit span it ends in, 5 minutes later for a private booking and 15 for a partner or a
+ *  regular, or much later when somebody else is on. null when the feed does not say. */
+export function lightsOffAfter(sport: string, lights: Lights | undefined, endMs: number): number | null {
+  return lightSpans(sport, lights)?.find((w) => w.on <= endMs && endMs < w.off)?.off ?? null;
+}
+
+export function lightChip(sport: string, lights: Lights | undefined, nowMs: number): LightChip | null {
+  const spans = lightSpans(sport, lights);
+  if (!spans || !lights) return null;
+  const zone = sport.toLowerCase();
   const cur = spans.find((w) => w.on <= nowMs && nowMs < w.off);
   const next = spans.find((w) => w.on > nowMs); // sorted, so the first is the earliest
 

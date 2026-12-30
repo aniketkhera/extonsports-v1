@@ -94,24 +94,40 @@ export const CHIME_SOUNDS: Readonly<Record<string, ReadonlyArray<ChimeStrike>>> 
 
    Pre-recorded clips (public/tv/announce/, made by scripts/announce/make_clips.py with
    Microsoft's neural voice Jenny, the ding-dong first): nothing is spoken that was not
-   recorded, and nothing personal is in them. One "ending" clip per set of lanes, one
-   "ended" clip.
+   recorded, and nothing personal is in them. One "ending" clip per set of lanes, two
+   "ended" clips.
 
      ending — ANNOUNCE_BEFORE_MS before the end, ONLY while the TV is drawing that booking's
               extend codes (the entry's nudge has `scan`): it never promises a slot that is
               not on the screen. A private hire only.
      ended  — at the end, ONLY when nobody is next on its lanes (a 'free' nudge) and it is a
               private hire: a partner (the academy) holds its own keys and gets no lockbox
-              code, and with a group waiting the TIME UP chime plays instead.
+              code, and with a group waiting the TIME UP chime plays instead. It says when the
+              lights go off, 5 or 15 minutes, by the lights themselves (2026-12-29, endedMinutes).
    Each once per end instant, in its first CHIME_WINDOW_MS, like the chime. */
 export const ANNOUNCE_BEFORE_MS = 5 * 60_000;
 export type AnnounceKind = "ending" | "ended";
 
-/** "The lights will turn off automatically in 15 minutes" must be TRUE when it is said: the
- *  zone's lights go off this long after its last booking (lighting windows, 15 min since
- *  2026-10-18). So "ended" plays only when no booking of the sport is still on after the end,
- *  or starts within this many minutes of it — then nobody's lights are on but theirs. */
+/** "The lights will turn off automatically in N minutes" must be TRUE when it is said, and "lock
+ *  up the place" is for a hall nobody is about to use. So "ended" plays only when no booking of
+ *  the sport is still on after the end, or starts within this many minutes of it: 15, the longest
+ *  a hall stays lit after a booking (2026-10-18). */
 export const ANNOUNCE_LIGHTS_GRACE_MIN = 15;
+
+/** How many minutes the "ended" clips say (2026-12-29, Aniket: "for all private bookings (not
+ *  CCCA PBA or our regulars like jeyaram and Rohitha), turn the light on and off 5 mins from the
+ *  booking ... Update the TVs with this"). One clip each; the TV does not know who is a regular,
+ *  so it goes by the lights themselves (endedMinutes). */
+export const ENDED_MINUTES: readonly number[] = [5, 15];
+
+/** Which "ended" clip is true for an end at `endMs`, given when the lights really go off
+ *  (board-lib lightsOffAfter): 5, 15, or null for silence, when they stay on for something else.
+ *  Unknown (no lights in the feed): the 5, which never promises more light than there is. */
+export function endedMinutes(endMs: number, lightsOffMs: number | null | undefined): number | null {
+  if (lightsOffMs == null || !Number.isFinite(lightsOffMs)) return ENDED_MINUTES[0];
+  const left = (lightsOffMs - endMs) / 60_000;
+  return ENDED_MINUTES.find((m) => Math.abs(left - m) <= 1) ?? null;
+}
 
 /** Is any of the sport's bookings on (or starting) within the grace after an end at `endMin`
  *  on `date`? `now` are the entries on court, `ahead` the ones still to start (club-local
@@ -156,12 +172,14 @@ export function lanePhrase(labels: readonly string[], noun = "lane"): string {
 }
 
 /** The clip's path on the site, or null when there is none for these lanes (an unknown lane,
- *  a sport that does not speak). `lanes` in any order; the file names them sorted. */
-export function announceClip(sport: string, kind: AnnounceKind, lanes: readonly string[]): string | null {
+ *  a sport that does not speak). `lanes` in any order; the file names them sorted. `minutes`:
+ *  endedMinutes, for "ended" only. */
+export function announceClip(sport: string, kind: AnnounceKind, lanes: readonly string[], minutes = 5): string | null {
   const known = Object.prototype.hasOwnProperty.call(ANNOUNCE_LANES, sport) ? ANNOUNCE_LANES[sport] : null;
   if (!known) return null;
   const slug = sport.toLowerCase();
-  if (kind === "ended") return `/tv/announce/${slug}-ended.mp3`;
+  // The 15-minute clip keeps the name it has had since 2026-11-16.
+  if (kind === "ended") return ENDED_MINUTES.includes(minutes) ? `/tv/announce/${slug}-ended${minutes === 15 ? "" : `-${minutes}`}.mp3` : null;
   const set = [...new Set(lanes)].sort((a, b) => Number(a) - Number(b));
   if (!set.length || !set.every((x) => known.includes(x))) return null;
   return `/tv/announce/${slug}-ending-${set.join("-")}.mp3`;

@@ -1,9 +1,11 @@
 """Records the cricket TV's spoken announcements (2026-11-16).
 
-    python scripts/announce/make_clips.py
+    python scripts/announce/make_clips.py            every clip
+    python scripts/announce/make_clips.py ended-5    only the clips whose name contains this
 
-Writes public/tv/announce/<sport>-ending-<courts>.mp3 (one per non-empty set of courts 1-3) and
-<sport>-ended.mp3, for cricket and (since the same afternoon) badminton: that sport's soft
+Writes public/tv/announce/<sport>-ending-<courts>.mp3 (one per non-empty set of courts 1-3),
+<sport>-ended.mp3 (lights off in 15 minutes: a partner or a regular) and <sport>-ended-5.mp3 (in
+5 minutes: a private booking, 2026-12-29), for cricket and (since the same afternoon) badminton: that sport's soft
 three-tone chime, a short pause, then Microsoft's neural voice Jenny
 (en-US-JennyNeural, through the free `edge-tts` package: pip install edge-tts). Needs ffmpeg on
 PATH or FFMPEG=<path>. The wording, the voice and "one chime, softer" are Aniket's, at the
@@ -20,6 +22,7 @@ import os
 import shutil
 import struct
 import subprocess
+import sys
 import tempfile
 import wave
 
@@ -43,7 +46,9 @@ DECAY_S = 1.8
 GAIN = 0.28
 
 LANES = ["1", "2", "3"]
-ENDED = ("Your booking has ended. The lights will turn off automatically in 15 minutes. "
+# What each clip is called, by the minutes it says (chime-pure ENDED_MINUTES, announceClip).
+ENDED_NAMES = {15: "ended", 5: "ended-5"}
+ENDED = ("Your booking has ended. The lights will turn off automatically in {minutes} minutes. "
          "If you are the last people in the building, please see your email for the lockbox code, "
          "and lock up the place. Thanks for playing!")
 
@@ -102,7 +107,9 @@ async def main():
             chime = os.path.join(tmp, f"chime-{sport}.wav")
             chime_wav(chime, strikes)
             jobs += [(chime, f"{sport}-ending-{'-'.join(s)}", ending(sport, s)) for s in lane_sets()]
-            jobs.append((chime, f"{sport}-ended", ENDED))
+            jobs += [(chime, f"{sport}-{n}", ENDED.format(minutes=m)) for m, n in ENDED_NAMES.items()]
+        if len(sys.argv) > 1:
+            jobs = [j for j in jobs if sys.argv[1] in j[1]]
         for chime, name, text in jobs:
             speech = os.path.join(tmp, f"{name}.mp3")
             # The free service drops connections now and then (seen 2026-11-16): retry.
