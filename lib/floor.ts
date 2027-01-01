@@ -87,7 +87,7 @@ export const FLOOR_HOLDS: FloorHold[] = [
     // 30 Nov — pbaScheduleOn() in lib/pba-schedule.ts is the per-date timetable.
     // Nothing renders FLOOR_HOLDS any more, but a wrong time should not sit here to
     // be copied.
-    when: 'Mon 5:30–7:30pm (to 9:30pm from 2 Nov), Wed 5:30–9:30pm, Tue, Thu & Fri 5:30–9:30pm from 30 Nov, Sat 9–11am and 4–6pm, Sun 7–9am and 4–6pm',
+    when: 'Mon & Wed 5:30–9:30pm, Tue & Thu 7:30–9:30pm, Fri 7:30–11:30pm, Sat 9–11am, 3–7pm and 7:30–9:30pm, Sun 7–11am and 4–6pm, from 4 Jan 2027',
   },
   {
     sport: 'Cricket',

@@ -24,6 +24,9 @@
    §3.9(a) blacks out 25 Dec – 1 Jan every year. Not shown: a visitor reading this
    in October does not need it, and a stale holiday notice is worse than none.
 
+   ⚠️ FROM MON 4 JANUARY 2027 the week is WEEK_2027 below, under Amendment No. 1: the
+   paragraphs above describe the weeks before it.
+
    Only Committed Hours are published — with ONE exception, below: November's
    Tue/Thu/Fri open-play nights. The extra hours PBA takes on BADMINTON 1 (Fridays
    5–6pm to 20 Nov, Saturdays 6–7pm to 19 Dec) are still not on this table. */
@@ -102,7 +105,25 @@ const novemberSlots: PbaSlot[] = [
   novemberOpenPlay('Thu'), novemberOpenPlay('Fri'), SAT, SUN,
 ]
 
-const PBA_PHASES: ReadonlyArray<{ from: string; slots: PbaSlot[]; note: string | null }> = [
+/* ── THE 2027 WEEK, FROM MON 4 JANUARY ───────────────────────────────────────────
+   2027-01-01: PBA asked for more open play, and the hours were reallocated (Amendment
+   No. 1; the same 84 court-hours and weekly fee). Aniket: "I think we can go ahead and
+   change the timings. Make the new bookings." Fewer than three courts for some of it now:
+   two on Fridays after 9:30pm, one on Saturdays 3-4pm and 6-7pm, so the note says so and
+   this phase carries its own `courts` line. Sat 9 January only, there is no 3-4pm session
+   (the courts are hired) and two courts run 6-7pm; not worth a line here.
+   The TVs carry the same split: orangish-app lib/court-partners.ts PBA_2027. */
+const WEEK_2027: PbaSlot[] = [
+  weekdayEvening('Mon'),
+  { day: 'Tue', coaching: null, openPlay: '7:30–9:30pm' },
+  weekdayEvening('Wed'),
+  { day: 'Thu', coaching: null, openPlay: '7:30–9:30pm' },
+  { day: 'Fri', coaching: null, openPlay: '7:30–11:30pm' },
+  { day: 'Sat', coaching: '3–7pm', openPlay: '9–11am, 7:30–9:30pm' },
+  { day: 'Sun', coaching: '4–6pm', openPlay: '7–11am' },
+]
+
+const PBA_PHASES: ReadonlyArray<{ from: string; slots: PbaSlot[]; note: string | null; courts?: string }> = [
   {
     from: '2026-10-05',
     slots: [{ day: 'Mon', coaching: '5:30–7:30pm', openPlay: null }, weekdayEvening('Wed'), SAT, SUN],
@@ -121,18 +142,24 @@ const PBA_PHASES: ReadonlyArray<{ from: string; slots: PbaSlot[]; note: string |
   {
     from: '2026-11-30',
     slots: [...['Mon', 'Tue', 'Wed', 'Thu', 'Fri'].map(weekdayEvening), SAT, SUN],
+    note: 'New times from Monday 4 January. Coaching: Monday and Wednesday 5:30–7:30pm, Saturday 3–7pm and Sunday 4–6pm. Open play: Monday to Friday 7:30–9:30pm (Friday to 11:30pm), Saturday 9–11am and 7:30–9:30pm, and Sunday 7–11am.',
+  },
+  {
+    from: '2027-01-04',
+    slots: WEEK_2027,
     note: null,
+    courts: 'All three badminton courts, except two on Fridays after 9:30pm and one on Saturdays 3–4pm and 6–7pm',
   },
 ]
 
 /** The timetable in force on `now` (club-local date, never the visitor's own zone),
  *  and the note about what changes next. */
-export function pbaScheduleOn(now: Date = new Date()): { slots: PbaSlot[]; note: string | null } {
+export function pbaScheduleOn(now: Date = new Date()): { slots: PbaSlot[]; note: string | null; courts: string } {
   const today = clubDate(now)
   let phase = PBA_PHASES[0]
   for (const p of PBA_PHASES) if (p.from <= today) phase = p
-  return { slots: phase.slots, note: phase.note }
+  return { slots: phase.slots, note: phase.note, courts: phase.courts ?? PBA_COURTS }
 }
 
-/** All three courts, every session — §1.8. */
-export const PBA_COURTS = 'All three badminton courts'
+/** All three courts, every session — §1.8 — until the 2027 week, which carries its own line. */
+const PBA_COURTS = 'All three badminton courts'

@@ -10,7 +10,7 @@ import type { ProgramSchedule } from "@/lib/club-schedule";
 import { COURT_RATES, RATE_BANDS, RATE_FOOTNOTE, CLASS_FEES_NOTE, packDiscountNote } from "../../lib/rates";
 import { BOLLYWOOD_CLASS_URL, SQUAD_CLASS_URL, STARTER_PACK_URL, BOOK_COURT_URL, PAY_URL, CLASS_ONLINE_BOOKING_LIVE, BOOKING_LIST_EMAIL_LIVE, PACKS_LIVE, PACK_PATH, FIELD_PACKS_LIVE, FIELD_PACKS_PATH } from "../../lib/booking";
 import { SPORT_BOOKING_OPENS_LABEL, sportBookingOpen, sportShutOnDate, sportsNotYetOpen } from "../../lib/opening";
-import { pbaScheduleOn, PBA_COURTS } from "../../lib/pba-schedule";
+import { pbaScheduleOn } from "../../lib/pba-schedule";
 import { BALL_MACHINE_PATH, BALL_MACHINE_RATE, BALL_MACHINE_SPORTS, CRICKET_MACHINE_OUT } from "../../lib/ball-machine";
 import { FIELD_VIDEO_PATH } from "../../lib/field-video";
 import { SQUAD_SCHEDULE, SQUAD_NOTE, SQUAD_TERM } from "../../lib/squad-schedule";
@@ -1102,7 +1102,7 @@ function AcademyDetail({
     <AcademyScheduleTable
       headers={["Day", "Coaching", "Open play"]}
       rows={pba.slots.map((r) => [r.day, r.coaching ?? "", r.openPlay ?? ""])}
-      notes={[pba.note ? `${PBA_COURTS}. ${pba.note}` : `${PBA_COURTS}.`]}
+      notes={[pba.note ? `${pba.courts}. ${pba.note}` : `${pba.courts}.`]}
     />
   ) : isSquash ? (
     <AcademyScheduleTable
