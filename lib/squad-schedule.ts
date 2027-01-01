@@ -16,7 +16,7 @@
 
    Hand-verified against the platform 2026-10-05, after the courts were allocated.
 
-   ⚠️ If the term is extended past 22 Dec, or the holiday cancellations change,
+   ⚠️ If the term is extended past 28 March 2027, or a session is cancelled,
    this file does NOT follow automatically — nothing here reads the database at
    runtime. The sessions and this table are two separate statements of the same
    fact, and the sessions are the one that governs. */
@@ -48,5 +48,8 @@ export const SQUAD_NOTE = '$35 a session.'
    said the term ran to 22 December. With weekends only, the last session in the
    platform is Sun 20 December. Thanksgiving and Christmas Eve were weekday sessions,
    and 26/27 December fall after the term (both cancelled in the platform), so there
-   is no break left to list. */
-export const SQUAD_TERM = 'Term runs to Sunday 20 December.'
+   is no break left to list.
+   2027-01-01: the next term. Aniket: "schedule weekend squads and update the website
+   too". 26 sessions are in the platform, every Sat and Sun 10-11 AM from 2 January to
+   28 March, each holding SQUASH 1-3. No breaks. */
+export const SQUAD_TERM = 'Saturday 2 January to Sunday 28 March.'
