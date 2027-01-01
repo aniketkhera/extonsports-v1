@@ -1072,7 +1072,8 @@ function AcademyScheduleTable({
         </tbody>
       </table>
       {notes.map((t) => (
-        <p key={t} className="text-white/35 text-[0.72rem] leading-relaxed mt-3 max-w-[22rem]">
+        /* The note sets the column's width, and 22rem is wider than a phone leaves it. */
+        <p key={t} className="text-white/35 text-[0.72rem] leading-relaxed mt-3 max-w-[min(22rem,calc(100vw_-_7.5rem))]">
           {t}
         </p>
       ))}
