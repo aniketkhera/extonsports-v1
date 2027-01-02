@@ -54,9 +54,13 @@ export const EPTCL_TEAMS = 24
 export const EPTCL_MIN_MATCHES = 11
 export const EPTCL_MAX_MATCHES = 13
 
-/** Registration closes at the end of 31 Dec 2026, club time: midnight ET = 05:00 UTC (EST). */
-export const EPTCL_DEADLINE_LABEL = 'December 31, 2026'
-export const EPTCL_DEADLINE_MS = Date.parse('2027-01-01T05:00:00Z')
+/** Registration closes at the end of Wed 6 Jan 2027, club time: midnight ET = 05:00 UTC (EST).
+ *  It was 31 Dec 2026 until 2027-01-02 (Aniket: "change the signup date to Wed Jan 6th midnight").
+ *  To move it again: these three, lib/eptcl.test.mjs, app/epl/share-pure.ts, and the date printed
+ *  on the two flyers and in the video (~/eptcl-2027/epl-src on orangish-home). */
+export const EPTCL_DEADLINE_LABEL = 'January 6, 2027'
+export const EPTCL_DEADLINE_SHORT = 'Jan 6'
+export const EPTCL_DEADLINE_MS = Date.parse('2027-01-07T05:00:00Z')
 
 /**
  * Open until the deadline, unless EPTCL_REGISTRATION=closed (to close early when the 24
@@ -73,9 +77,9 @@ export function registrationOpen(now: number = Date.now()): boolean {
  * Sat 26 Dec 2026 and Sun 3 Jan 2027, 12–2 PM, RSVP by text. Its one-page flyer (with the prize
  * money and the league basics; Aniket, 18 Dec: "Put the new flyer on the website too") shows on
  * /epl until the end of Sun 3 Jan, club time: midnight ET = 05:00 UTC (EST). /epl revalidates
- * hourly, so it goes within the hour after that.
+ * hourly, so it goes within the hour after that. From 2 Jan it names only the one still to come.
  */
-export const EPL_OPEN_FIELD_DATES = 'Sat Dec 26 and Sun Jan 3, 12–2 PM'
+export const EPL_OPEN_FIELD_DATES = 'Sunday, Jan 3, 12–2 PM'
 export const EPL_OPEN_FIELD_ENDS_MS = Date.parse('2027-01-04T05:00:00Z')
 export function openFieldUpcoming(now: number = Date.now()): boolean {
   return now < EPL_OPEN_FIELD_ENDS_MS
