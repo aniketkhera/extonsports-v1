@@ -739,6 +739,32 @@ export function courtNudges(blocks: readonly NamedBlock[], today: string, nowMin
   return out;
 }
 
+/* WHEN A BOOKING ENDS (2027-01-02, Aniket: "add the chimes to PBA and CCCA bookings too", then
+   "add the chime for every booking, including PBA and CCCA"). The countdown and the spoken clip
+   leave some ends silent: a partner's session, and a private booking with nobody next while
+   another court is still on. So the ends are read off the schedule here, whoever's they are:
+   minutes from today's club-local midnight, each once, from a minute before to three minutes
+   after (a TV coming back from the N95's replay screen loads its board some seconds past the
+   end). Not when the platform says the holder carries on, and not when the same holder is back
+   on that court within LIT_THROUGH_MIN: its lights never go off, so its time is not up. */
+export const LIT_THROUGH_MIN = 15;
+export function bookingEnds(blocks: readonly NamedBlock[], today: string, nowMin: number): number[] {
+  const tomorrow = nextDay(today);
+  const ends = new Set<number>();
+  for (const b of blocks) {
+    if (b.date !== today || b.continues) continue;
+    const end = endOf(b);
+    if (startOf(b) > nowMin || end - nowMin > 1 || nowMin - end > 3) continue;
+    const carriesOn = blocks.some((n) => {
+      if (n === b || n.courtId !== b.courtId || !sameParty(b, n)) return false;
+      const shift = n.date === today ? 0 : n.date === tomorrow ? 1440 : NaN;
+      return endOf(n) + shift > end && startOf(n) + shift <= end + LIT_THROUGH_MIN;
+    });
+    if (!carriesOn) ends.add(end);
+  }
+  return [...ends].sort((a, b) => a - b);
+}
+
 /** What the countdown shows this second. */
 export type NudgeFace =
   | { kind: "none" }

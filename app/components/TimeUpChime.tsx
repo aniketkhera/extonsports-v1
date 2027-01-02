@@ -7,7 +7,7 @@ import { readKey } from "./screen-key";
 import {
   CHIME_ATTACK_S, CHIME_DECAY_S, CHIME_GAIN, CHIME_PARTIALS, CHIME_PEAK, CHIME_TEST_EVERY_MS, CHIME_TEST_FOR_MS, chimeStrikes, chimeVia,
   type ChimeStrike,
-  CHIME_TEST_LEVELS, CHIME_WINDOW_MS, chimeDue, chimeKey, chimesFor, testLevel, testUntil,
+  CHIME_TEST_LEVELS, CHIME_WINDOW_MS, END_CHIME_WINDOW_MS, endChimeDue, chimeDue, chimeKey, chimesFor, testLevel, testUntil,
   announceClip, announceDue, announceKey, endedMinutes, zoneBusyAfter, type AnnounceKind,
 } from "../board/chime-pure";
 
@@ -167,13 +167,19 @@ function claim(key: string): boolean {
     const now = Date.now();
     for (let i = localStorage.length - 1; i >= 0; i--) {
       const k = localStorage.key(i);
-      if (k && k.startsWith("chime:") && now - Number(localStorage.getItem(k)) > 2 * CHIME_WINDOW_MS) localStorage.removeItem(k);
+      if (k && k.startsWith("chime:") && now - Number(localStorage.getItem(k)) > 2 * END_CHIME_WINDOW_MS) localStorage.removeItem(k);
     }
     localStorage.setItem(key, String(now));
   } catch {
     /* memory only */
   }
   return true;
+}
+
+/** Was `key` already played by this set? Looks, and claims nothing. */
+function played(key: string): boolean {
+  if (rung.has(key)) return true;
+  try { return localStorage.getItem(key) !== null; } catch { return false; }
 }
 
 /** A ring the browser refused gives its claim back, so the next second inside the window
@@ -326,8 +332,8 @@ export function useCourtAnnouncements(
 export function useTimeUpChime(sport: string, endMs: number, faceKind: string, nowMs: number, privateHire: boolean): void {
   const sports = useContext(ChimeSports);
   /* `privateHire`: the ending booking is somebody's own hire, not a partner's session
-     (2026-11-16, "only for private bookings, not PBA"). A partner never claims the end
-     instant, so a private booking ending at the same moment still rings. */
+     (2026-11-16, "only for private bookings, not PBA"). Every booking rings since 2027-01-02,
+     by useBookingEndChime below; whichever comes first claims the end instant. */
   const on = privateHire && chimesFor(sports, sport);
   useEffect(() => {
     if (!on || !nowMs || !chimeDue(faceKind, nowMs - endMs)) return;
@@ -343,6 +349,31 @@ export function useTimeUpChime(sport: string, endMs: number, faceKind: string, n
       console.warn(`[chime] TIME UP ${sport}: ${r}`);
     });
   }, [on, sport, endMs, faceKind, nowMs]);
+}
+
+/** The chime at the end of EVERY booking (2027-01-02, chime-pure EVERY BOOKING RINGS). Called
+ *  by SportBoard with the sport's ends (epoch ms), so it rings whoever's booking it was, whether
+ *  another group is next or nobody, and after the replay screen hands the TV back. */
+export function useBookingEndChime(sport: string, ends: readonly number[]): void {
+  const sports = useContext(ChimeSports);
+  const on = chimesFor(sports, sport);
+  const ms = useTick(secondTicker);
+  useEffect(() => {
+    if (!on || !ms) return;
+    for (const endMs of ends) {
+      if (!endChimeDue(ms - endMs)) continue;
+      if (played(announceKey("ended", endMs))) continue; // that clip opened with this chime
+      const key = chimeKey(endMs);
+      if (!claim(key)) continue;
+      const strikes = chimeStrikes(sport);
+      const play = chimeVia(navigator.userAgent) === "tone" ? playChime : playChimeClip;
+      void play(CHIME_GAIN, strikes).then((r) => {
+        if (r === "played") return;
+        release(key);
+        console.warn(`[chime] booking end ${sport}: ${r}`);
+      });
+    }
+  }, [on, ms, sport, ends]);
 }
 
 /** Creates and resumes the audio inside the first key press or click (see UNLOCKING). */

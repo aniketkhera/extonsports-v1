@@ -8,7 +8,7 @@ import { BG, INK, RULE_SOFT, BOX } from "../components/tv-palette";
 import { useCourtPanels, PANEL_BOX, PanelTitle, NowArea, ComingUp } from "./ReceptionBoard";
 import { ExtendCell, ExtendBand } from "./ExtendPanel";
 import BirthdayLine, { useBirthday } from "./BirthdayLine";
-import { useCourtAnnouncements } from "../components/TimeUpChime";
+import { useCourtAnnouncements, useBookingEndChime } from "../components/TimeUpChime";
 import { useHoldInterlude } from "../components/Interlude";
 import { useTick } from "../components/ticker";
 import { secondTicker } from "../components/ScreenChrome";
@@ -55,6 +55,7 @@ const SCALED = {
    Two in UP NEXT, as on reception. */
 const UPCOMING_COUNT = 13;
 const NO_ENTRIES: never[] = [];
+const NO_ENDS: readonly number[] = [];
 const UP_NEXT_MAX = 2;
 
 export type BoardSport = "Badminton" | "Cricket";
@@ -87,6 +88,8 @@ export default function SportBoard({ sport, extend = false, music = false, birth
   /* The spoken announcements (2026-11-16, TimeUpChime.tsx): silent unless this TV's
      tv-screens.ts entry lists the sport in `announce`. */
   useCourtAnnouncements(sport, p?.now ?? NO_ENTRIES, p?.upNext ?? NO_ENTRIES, p?.upcoming ?? NO_ENTRIES);
+  /* Every booking rings at its end, PBA's and CCCA's included (2027-01-02). */
+  useBookingEndChime(sport, p?.bookingEnds ?? NO_ENDS);
 
   /* THE UNBOOKED-COURT TAKEOVER (2026-12-12; presence-pure.ts, UnbookedCourts.tsx). Aniket:
      the whole screen between the header and the band, for any court of this sport played
