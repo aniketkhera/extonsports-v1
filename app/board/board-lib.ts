@@ -487,9 +487,8 @@ const SETTLE_MS = 2 * MINUTE;
 /** How long after a transition the bridge may take to act on it and report: its
  *  30 s pass plus margin. A report made sooner cannot have seen it — see 2. above. */
 const BRIDGE_ACT_MS = 45_000;
-/** LIGHTS OFF IN n MIN for the last quarter hour of a window: a partner's or a regular's whole
- *  grace; for a private booking, whose lights go off 5 minutes after it (2026-12-29), from 10
- *  minutes before its end. */
+/** LIGHTS OFF IN n MIN for the last quarter hour of a window: from 5 minutes before the last
+ *  booking ends, as its lights go off 10 minutes after it (2027-01-02, every booking). */
 const OFF_SOON_MS = 15 * MINUTE;
 /** LIGHTS ON IN n MIN when the next window opens within half an hour. */
 const ON_SOON_MS = 30 * MINUTE;
@@ -519,8 +518,8 @@ function lightSpans(sport: string, lights: Lights | undefined): { on: number; of
 }
 
 /** When this sport's lights go off after a booking that ends at `endMs` (2026-12-29): the end
- *  of the lit span it ends in, 5 minutes later for a private booking and 15 for a partner or a
- *  regular, or much later when somebody else is on. null when the feed does not say. */
+ *  of the lit span it ends in, 10 minutes later since 2027-01-02, or much later when somebody
+ *  else is on. null when the feed does not say. */
 export function lightsOffAfter(sport: string, lights: Lights | undefined, endMs: number): number | null {
   return lightSpans(sport, lights)?.find((w) => w.on <= endMs && endMs < w.off)?.off ?? null;
 }

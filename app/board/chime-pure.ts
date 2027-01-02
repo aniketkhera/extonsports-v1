@@ -103,26 +103,29 @@ export const CHIME_SOUNDS: Readonly<Record<string, ReadonlyArray<ChimeStrike>>> 
      ended  — at the end, ONLY when nobody is next on its lanes (a 'free' nudge) and it is a
               private hire: a partner (the academy) holds its own keys and gets no lockbox
               code, and with a group waiting the TIME UP chime plays instead. It says when the
-              lights go off, 5 or 15 minutes, by the lights themselves (2026-12-29, endedMinutes).
+              lights go off, by the lights themselves (2026-12-29, endedMinutes): 10 minutes after
+              every booking since 2027-01-02.
    Each once per end instant, in its first CHIME_WINDOW_MS, like the chime. */
 export const ANNOUNCE_BEFORE_MS = 5 * 60_000;
 export type AnnounceKind = "ending" | "ended";
 
 /** "The lights will turn off automatically in N minutes" must be TRUE when it is said, and "lock
  *  up the place" is for a hall nobody is about to use. So "ended" plays only when no booking of
- *  the sport is still on after the end, or starts within this many minutes of it: 15, the longest
- *  a hall stays lit after a booking (2026-10-18). */
+ *  the sport is still on after the end, or starts within this many minutes of it: 15, the
+ *  10 a hall stays lit after a booking plus the 5 it is lit before the next (2027-01-02). */
 export const ANNOUNCE_LIGHTS_GRACE_MIN = 15;
 
 /** How many minutes the "ended" clips say (2026-12-29, Aniket: "for all private bookings (not
  *  CCCA PBA or our regulars like jeyaram and Rohitha), turn the light on and off 5 mins from the
- *  booking ... Update the TVs with this"). One clip each; the TV does not know who is a regular,
- *  so it goes by the lights themselves (endedMinutes). */
-export const ENDED_MINUTES: readonly number[] = [5, 15];
+ *  booking ... Update the TVs with this"). Since 2027-01-02 it is 10 for everybody ("turn the
+ *  lights off 10 mins after their booking, including PBA and CCCA"). The first is today's rule;
+ *  the 5 and the 15 stay recorded, and the TV says whichever the lights themselves say
+ *  (endedMinutes). */
+export const ENDED_MINUTES: readonly number[] = [10, 5, 15];
 
 /** Which "ended" clip is true for an end at `endMs`, given when the lights really go off
- *  (board-lib lightsOffAfter): 5, 15, or null for silence, when they stay on for something else.
- *  Unknown (no lights in the feed): the 5, which never promises more light than there is. */
+ *  (board-lib lightsOffAfter), or null for silence, when they stay on for something else.
+ *  Unknown (no lights in the feed): the 10 everybody has. */
 export function endedMinutes(endMs: number, lightsOffMs: number | null | undefined): number | null {
   if (lightsOffMs == null || !Number.isFinite(lightsOffMs)) return ENDED_MINUTES[0];
   const left = (lightsOffMs - endMs) / 60_000;
@@ -174,7 +177,7 @@ export function lanePhrase(labels: readonly string[], noun = "lane"): string {
 /** The clip's path on the site, or null when there is none for these lanes (an unknown lane,
  *  a sport that does not speak). `lanes` in any order; the file names them sorted. `minutes`:
  *  endedMinutes, for "ended" only. */
-export function announceClip(sport: string, kind: AnnounceKind, lanes: readonly string[], minutes = 5): string | null {
+export function announceClip(sport: string, kind: AnnounceKind, lanes: readonly string[], minutes = 10): string | null {
   const known = Object.prototype.hasOwnProperty.call(ANNOUNCE_LANES, sport) ? ANNOUNCE_LANES[sport] : null;
   if (!known) return null;
   const slug = sport.toLowerCase();

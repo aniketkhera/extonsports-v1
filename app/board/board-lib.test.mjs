@@ -996,7 +996,9 @@ test("announcements: lane phrases, clip names, and every clip the code can ask f
   assert.equal(C.announceClip("Cricket", "ending", ["3", "1"]), "/tv/announce/cricket-ending-1-3.mp3");
   assert.equal(C.announceClip("Cricket", "ended", ["2"], 15), "/tv/announce/cricket-ended.mp3");
   assert.equal(C.announceClip("Cricket", "ended", ["2"], 5), "/tv/announce/cricket-ended-5.mp3");
-  assert.equal(C.announceClip("Cricket", "ended", ["2"], 10), null, "no clip for a time that was not recorded");
+  assert.equal(C.announceClip("Cricket", "ended", ["2"], 10), "/tv/announce/cricket-ended-10.mp3");
+  assert.equal(C.announceClip("Cricket", "ended", ["2"]), "/tv/announce/cricket-ended-10.mp3");
+  assert.equal(C.announceClip("Cricket", "ended", ["2"], 20), null, "no clip for a time that was not recorded");
   assert.equal(C.announceClip("Cricket", "ending", ["4"]), null, "no clip for a lane that was not recorded");
   assert.equal(C.announceClip("Cricket", "ending", []), null);
   assert.equal(C.announceClip("Badminton", "ending", ["2", "1"]), "/tv/announce/badminton-ending-1-2.mp3");
@@ -1008,7 +1010,7 @@ test("announcements: lane phrases, clip names, and every clip the code can ask f
     for (const set of C.laneSets(lanes)) want.push(C.announceClip(sport, "ending", set));
     for (const m of C.ENDED_MINUTES) want.push(C.announceClip(sport, "ended", [], m));
   }
-  assert.equal(want.length, 18);
+  assert.equal(want.length, 20);
   for (const url of want) {
     const size = statSync(new URL(`../../public${url}`, import.meta.url)).size;
     assert.ok(size > 20_000, `${url} is missing or empty`);
@@ -1045,22 +1047,26 @@ test("the cricket board runs the announcer; the clip test only plays names from 
 
 /* 2026-12-29: "for all private bookings (not CCCA PBA or our regulars like jeyaram and Rohitha),
    turn the light on and off 5 mins from the booking". The TV cannot tell a regular from anybody
-   else, so what it says comes from the lights' own schedule. */
-test("'ended' says when the lights really go off: 5 for a private booking, 15 for a regular", () => {
+   else, so what it says comes from the lights' own schedule. 2027-01-02: "for everyone, turn the
+   lights off 10 mins after their booking, including PBA and CCCA, but turn on 5 mins before". */
+test("'ended' says when the lights really go off: 10 for everybody, and whatever the lights say", () => {
   const at = (hm) => Date.parse(`2026-12-30T${hm}:00.000Z`);
   const lights = (...w) => ({ sports: ["badminton"], now: "", bridge: null, windows: w.map(([on, off]) => ({ zone: "badminton", on_at: new Date(at(on)).toISOString(), off_at: new Date(at(off)).toISOString() })) });
   const end = at("20:00");
   const says = (l) => C.endedMinutes(end, L.lightsOffAfter("Badminton", l, end));
-  assert.equal(says(lights(["18:55", "20:05"])), 5, "a private booking");
-  assert.equal(says(lights(["18:45", "20:15"])), 15, "a regular");
+  assert.equal(says(lights(["18:55", "20:10"])), 10, "every booking since 2027-01-02");
+  assert.equal(says(lights(["18:55", "20:10"], ["20:25", "21:40"])), 10, "booked again half an hour later: dark between");
+  assert.equal(says(lights(["18:55", "20:10"], ["20:10", "21:25"])), null, "booked again 15 minutes later: it stays lit");
+  assert.equal(says(lights(["18:55", "20:05"])), 5, "the older numbers still speak");
+  assert.equal(says(lights(["18:45", "20:15"])), 15);
   assert.equal(says(lights(["18:55", "21:35"])), null, "the hall stays lit for somebody else: say nothing");
   assert.equal(says(lights(["18:55", "20:05"], ["20:55", "22:05"])), 5, "dark, then lit again later");
   assert.equal(says(lights(["18:55", "20:05"], ["20:00", "21:05"])), null, "two spans that overlap are one");
-  // Nothing to go by: the fewer minutes, never more light than there is.
-  assert.equal(says(undefined), 5);
-  assert.equal(says({ sports: "junk" }), 5);
-  assert.equal(says(lights(["10:00", "11:00"])), 5);
-  assert.equal(C.endedMinutes(end, NaN), 5);
+  // Nothing to go by: the rule everybody has.
+  assert.equal(says(undefined), 10);
+  assert.equal(says({ sports: "junk" }), 10);
+  assert.equal(says(lights(["10:00", "11:00"])), 10);
+  assert.equal(C.endedMinutes(end, NaN), 10);
   assert.equal(L.lightsOffAfter("Cricket", lights(["18:55", "20:05"]), end), null, "another sport's lights");
 });
 
@@ -1070,7 +1076,7 @@ test("'ended' only when the lights line is true: nobody on or starting within 15
   assert.equal(C.zoneBusyAfter(end, today, [{ date: today, to: end }], [], tom), false, "only the ending booking itself");
   assert.equal(C.zoneBusyAfter(end, today, [{ date: today, to: end + 30 }], [], tom), true, "another lane still on");
   assert.equal(C.zoneBusyAfter(end, today, [], [{ date: today, from: end + 10 }], tom), true, "next group in 10 min");
-  assert.equal(C.zoneBusyAfter(end, today, [], [{ date: today, from: end + 15 }], tom), false, "at 15 min the lights are off");
+  assert.equal(C.zoneBusyAfter(end, today, [], [{ date: today, from: end + 15 }], tom), false, "15 min on, the lights themselves decide (endedMinutes)");
   assert.equal(C.zoneBusyAfter(1435, today, [], [{ date: tom, from: 5 }], tom), true, "across midnight");
   assert.equal(C.zoneBusyAfter(1435, today, [], [{ date: tom, from: 30 }], tom), false);
 });
