@@ -49,11 +49,11 @@ import { EPL_OPEN_FIELD_DATES, openFieldUpcoming } from "@/lib/eptcl";
 import { CONTACT_PHONE, CONTACT_PHONE_E164 } from "@/lib/legal";
 
 const VIDEO = { href: "/epl/video.mp4", bytes: 11_881_416 } as const;
-const FLYER_PDF = { href: "/epl/flyer.pdf", bytes: 1_360_725 } as const;
-const FLYER_PNG = { href: "/epl/flyer.png", bytes: 740_413 } as const;
+const FLYER_PDF = { href: "/epl/flyer.pdf", bytes: 1_359_113 } as const;
+const FLYER_PNG = { href: "/epl/flyer.png", bytes: 739_782 } as const;
 // 18 Dec: the one-page flyer with the prize money and the Open Field dates (shown until 3 Jan).
-const OPEN_PDF = { href: "/epl/flyer-open-field.pdf", bytes: 1_346_306 } as const;
-const OPEN_PNG = { href: "/epl/flyer-open-field.png", bytes: 1_143_976 } as const;
+const OPEN_PDF = { href: "/epl/flyer-open-field.pdf", bytes: 1_338_668 } as const;
+const OPEN_PNG = { href: "/epl/flyer-open-field.png", bytes: 1_141_147 } as const;
 const POSTER = "/epl/video-poster.jpg";
 
 function size(bytes: number): string {
@@ -116,7 +116,7 @@ export default function FlyerVideoSection() {
               height={2112}
               loading="lazy"
               decoding="async"
-              alt="The Exton Premier League 2027 Winter flyer: tennis cricket, up to 24 teams, 11–13 matches guaranteed per team, $1,000 and $500 cash prizes for the Cup winner and runner-up, gift vouchers in the Plate and the Bowl, $600 per team, register by December 31, 2026, weekends from January 16, 2027 at Exton Sports Center, every match scored live on CricClubs."
+              alt="The Exton Premier League 2027 Winter flyer: tennis cricket, up to 24 teams, 11–13 matches guaranteed per team, $1,000 and $500 cash prizes for the Cup winner and runner-up, gift vouchers in the Plate and the Bowl, $600 per team, register by January 6, 2027, weekends from January 16, 2027 at Exton Sports Center, every match scored live on CricClubs."
               className="block w-full h-auto"
             />
           </a>
@@ -153,7 +153,7 @@ export default function FlyerVideoSection() {
               height={2112}
               loading="lazy"
               decoding="async"
-              alt="One-page EPL 2027 flyer: cash prizes on top of the trophies, $1,000 for the Cup winner and $500 for the runner-up, gift vouchers for the Plate and Bowl winners and runners-up; the free EPL Open Field on Saturday December 26 and Sunday January 3, 12 to 2 PM, RSVP by text to (484) 252-2523; up to 24 teams, 11–13 matches guaranteed, $600 per team, register by December 31, 2026."
+              alt="One-page EPL 2027 flyer: cash prizes on top of the trophies, $1,000 for the Cup winner and $500 for the runner-up, gift vouchers for the Plate and Bowl winners and runners-up; the free EPL Open Field on Sunday January 3, 12 to 2 PM, RSVP by text to (484) 252-2523; up to 24 teams, 11–13 matches guaranteed, $600 per team, register by January 6, 2027."
               className="block w-full h-auto"
             />
           </a>
@@ -163,7 +163,7 @@ export default function FlyerVideoSection() {
               Prize money &amp; the Open Field
             </h3>
             <p className="text-white/70 text-[1rem] mt-3 max-w-[560px] mx-auto md:mx-0">
-              The prize money and the Open Field dates on one page, with the league basics. The EPL Open Field is free for
+              The prize money and the next Open Field on one page, with the league basics. The EPL Open Field is free for
               all tennis-ball cricket teams: <span className="text-white whitespace-nowrap">{EPL_OPEN_FIELD_DATES}</span>, all 3 lanes as one
               field. RSVP by text to{" "}
               <a href={`sms:${CONTACT_PHONE_E164}`} className="text-white whitespace-nowrap underline decoration-[var(--color-ember)]/60 underline-offset-4 hover:decoration-[var(--color-ember)]">

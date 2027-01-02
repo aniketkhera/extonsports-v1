@@ -45,7 +45,7 @@ import EptclBandDock from "./EptclBandDock";
    /epl), and a light sweep across the band every 7 s. No arrows (Aniket, 9 Dec: "dont do any
    arrow"). All of it stops for prefers-reduced-motion.
 
-   It shows only while registration is open (registrationOpen: until the end of 31 Dec 2026
+   It shows only while registration is open (registrationOpen: until the end of 6 Jan 2027
    ET, or EPTCL_REGISTRATION=closed). The home page revalidates hourly, so it goes within the
    hour after the deadline, and with it the page's bottom reserve. */
 

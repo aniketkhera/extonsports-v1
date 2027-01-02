@@ -1,5 +1,5 @@
 import { BetweenBands } from "../components/ScreenChrome";
-import { EPTCL_DEADLINE_MS, EPTCL_FEE_DOLLARS, EPTCL_MAX_MATCHES, EPTCL_MIN_MATCHES, EPTCL_SPORT, EPTCL_TEAMS } from "@/lib/eptcl";
+import { EPTCL_DEADLINE_MS, EPTCL_DEADLINE_SHORT, EPTCL_FEE_DOLLARS, EPTCL_MAX_MATCHES, EPTCL_MIN_MATCHES, EPTCL_SPORT, EPTCL_TEAMS } from "@/lib/eptcl";
 import UntilDeadline from "./UntilDeadline";
 import s from "./eptcl-slide.module.css";
 
@@ -113,7 +113,7 @@ export default function EptclSlide() {
           <div className={s.per}>per team</div>
           <div className={s.rule} />
           <div className={s.dl}>
-            <small>Register by</small>Dec 31, 2026
+            <small>Register by</small>{EPTCL_DEADLINE_SHORT}, 2027
           </div>
           <div className={s.scan}>Scan to register</div>
           <div className={s.qr}>

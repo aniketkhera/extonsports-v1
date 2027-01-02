@@ -5,7 +5,7 @@ import useReloadOnDeploy from "../components/useReloadOnDeploy";
 import { ScreenHeader, BookingBand, BAND_GAP, BOOK_BAND, BAND_STAMP } from "../components/ScreenChrome";
 import ScreenStamp from "../components/ScreenStamp";
 import { BG, INK, BOX } from "../components/tv-palette";
-import { EPTCL_DEADLINE_MS, EPTCL_FEE_DOLLARS, EPTCL_SPORT } from "@/lib/eptcl";
+import { EPTCL_DEADLINE_MS, EPTCL_DEADLINE_SHORT, EPTCL_FEE_DOLLARS, EPTCL_SPORT } from "@/lib/eptcl";
 import { ASKS, MESSAGES } from "../our-club/words";
 import s from "./outside-slide.module.css";
 
@@ -24,7 +24,7 @@ import s from "./outside-slide.module.css";
    reviews" link, as in orangish-app lib/lockbox-guide.ts); change one and regenerate the
    other.
 
-   THE LEAGUE says "Register by Dec 31" only until registration closes, on the screen's own
+   THE LEAGUE says "Register by" and the date only until registration closes, on the screen's own
    clock (as UntilDeadline.tsx does for the other TVs' slide), then the season's dates. It
    does not say the matches are streamed: there is no stream. */
 
@@ -133,7 +133,7 @@ export default function OutsideSlide({ registration }: { registration: boolean }
                 <p className={s.p}>
                   {open ? (
                     <>
-                      <b>Register by Dec 31</b>
+                      <b>Register by {EPTCL_DEADLINE_SHORT}</b>
                       <br />
                       Starts Sat, Jan 16
                       <br />${EPTCL_FEE_DOLLARS} per team

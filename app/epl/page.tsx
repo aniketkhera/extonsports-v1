@@ -12,7 +12,7 @@ import FieldVideo from "../components/FieldVideo";
 import { FIELD_VIDEO_EPL_COVER } from "@/lib/field-video";
 import DrawsGallery from "../eptcl/DrawsGallery";
 import {
-  EPTCL_DEADLINE_LABEL, EPTCL_FACTS, EPTCL_FEE_DOLLARS, EPTCL_MAX_MATCHES, EPTCL_MIN_MATCHES, EPTCL_NAME, EPTCL_PATH, EPTCL_SPORT, EPTCL_TEAMS,
+  EPTCL_DEADLINE_LABEL, EPTCL_DEADLINE_SHORT, EPTCL_FACTS, EPTCL_FEE_DOLLARS, EPTCL_MAX_MATCHES, EPTCL_MIN_MATCHES, EPTCL_NAME, EPTCL_PATH, EPTCL_SPORT, EPTCL_TEAMS,
   registrationOpen,
 } from "@/lib/eptcl";
 import { CONTACT_PHONE, CONTACT_PHONE_E164 } from "@/lib/legal";
@@ -63,12 +63,12 @@ const SHARE_IMAGE = {
 };
 
 /** The preview's second line. It leads with the sport: the name does not say it. */
-const SHARE_DESCRIPTION = `Tennis-ball cricket · up to ${EPTCL_TEAMS} teams · $1,000 Cup prize · every match scored live · $${EPTCL_FEE_DOLLARS} per team · register by December 31, 2026.`;
+const SHARE_DESCRIPTION = `Tennis-ball cricket · up to ${EPTCL_TEAMS} teams · $1,000 Cup prize · every match scored live · $${EPTCL_FEE_DOLLARS} per team · register by ${EPTCL_DEADLINE_LABEL}.`;
 
 export const metadata: Metadata = {
   title: { absolute: `${EPTCL_NAME} · ${EPTCL_SPORT} · Exton Sports Center` },
   description:
-    `Indoor tennis-ball cricket for up to ${EPTCL_TEAMS} teams in Exton, PA. $1,000 Cup prize. $${EPTCL_FEE_DOLLARS} per team, register by Dec 31, 2026. Weekends Jan 16–Mar 21.`,
+    `Indoor tennis-ball cricket for up to ${EPTCL_TEAMS} teams in Exton, PA. $1,000 Cup prize. $${EPTCL_FEE_DOLLARS} per team, register by ${EPTCL_DEADLINE_SHORT}, 2027. Weekends Jan 16–Mar 21.`,
   alternates: { canonical: EPTCL_PATH },
   // openGraph and twitter are set IN FULL here: Next merges metadata shallowly, so a page's
   // openGraph replaces the layout's whole block (site name, type, locale), and without a
