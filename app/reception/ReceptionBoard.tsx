@@ -10,7 +10,7 @@ import ScreenStamp from "../components/ScreenStamp";
 import { BG, INK, EMBER, GREEN, LABEL, NEXT_VAL, NEXT_LBL, MUTED, RULE_SOFT, PANEL, BOX } from "../components/tv-palette";
 import {
   PLATFORM, readKey, clubNow, span, clock, holderLabel, brandFor, sessionOf, splitUpNext, lightChip, lightsSoon, lightsOffAfter, SESSION_TEXT, SPORT_OBJECT, asWritten, isAddress,
-  courtNudges, nudgeFace, clubInstant, startOf, endOf, bandKey,
+  courtNudges, bookingEnds, nudgeFace, clubInstant, startOf, endOf, bandKey,
   type BrandKey, type LightChip, type Lights, type NamedBlock, type NamedSlots, type SessionKey, type NudgeFace,
 } from "../board/board-lib";
 import {
@@ -196,6 +196,9 @@ export type Panel = {
    *  this second — ExtendPanel.tsx decides that on its own clock. `label` names a
    *  courtId. Absent everywhere else. */
   extend?: { view: ExtendView; label: Record<string, string> };
+  /** When a booking has just ended or is about to, epoch ms: the chime's (2027-01-02, board-lib
+   *  bookingEnds). Only for a screen that asked for nudges. */
+  bookingEnds?: readonly number[];
   /** Court id -> its label ("2"), for every court of the sport (2026-12-12): the unbooked
    *  takeover joins the platform's courts (by id) to this board's bookings (by label). */
   ids: Record<string, string>;
@@ -728,8 +731,8 @@ function NudgedFoot({
      TV page whose tv-screens.ts entry lists this sport in `chime` (TvScreen.tsx provides
      the list around the whole page). Silent everywhere else, /reception's own page too.
      PRIVATE BOOKINGS ONLY (2026-11-16, Aniket: "make this only for private bookings, not
-     PBA"): a partner's session ending (PBA, the cricket academy) never rings, whoever is
-     next; a private booking ending rings, whoever is waiting — PBA included. */
+     PBA"): a private booking ending rings, whoever is waiting — PBA included. Every
+     booking's end rings since 2027-01-02, from SportBoard (useBookingEndChime), not here. */
   useTimeUpChime(sport, nudge.endMs, face.kind, ms, !e.brand);
   return <EntryFoot e={e} sport={sport} labels={labels} big={big} face={face} nudge={nudge} />;
 }
@@ -1267,6 +1270,7 @@ export function useCourtPanels({ upcoming, upNextMax, currentOnly = false, nudge
            the count honest from the last good payload. */
         light: lightChip(sport, data.lights, tick),
         ...(sportExt ? { extend: { view: sportExt, label: Object.fromEntries(label) } } : {}),
+        ...(nudges ? { bookingEnds: bookingEnds(mine, today, nowMin).map((end) => clubInstant(end, tick)) } : {}),
         ids: Object.fromEntries(label),
       };
     });

@@ -226,6 +226,23 @@ export function chimeDue(face: string, msPastEnd: number): boolean {
   return face === "timeUp" && msPastEnd >= 0 && msPastEnd < CHIME_WINDOW_MS;
 }
 
+/* EVERY BOOKING RINGS AT ITS END (2027-01-02, Aniket: "add the chime for every booking,
+   including PBA and CCCA", which takes back 2026-11-16's "only for private bookings, not PBA").
+   The chime alone, at every end (board-lib bookingEnds), whoever is next or nobody; the spoken
+   "ended" stays private, because it speaks of a lockbox code and partners hold their own keys.
+
+   A LONGER WINDOW than TIME UP's. Junior sessions are on the N95's replay screen, which hands
+   the TV back a few seconds after the end, and the cricket set's browser then needs the N95's
+   key press before it may make a sound. So the ring may start up to 90 s late; once only.
+
+   FROM THE THIRD SECOND, so that the spoken clip, which opens with this very chime, or the
+   countdown's own TIME UP chime goes first, and this one then stays silent. */
+export const END_CHIME_FROM_MS = 2_000;
+export const END_CHIME_WINDOW_MS = 90_000;
+export function endChimeDue(msPastEnd: number): boolean {
+  return msPastEnd >= END_CHIME_FROM_MS && msPastEnd < END_CHIME_WINDOW_MS;
+}
+
 /** One chime per end INSTANT on a page — however many courts, entries or sports end then. */
 export function chimeKey(endMs: number): string {
   return `chime:${Math.round(endMs)}`;

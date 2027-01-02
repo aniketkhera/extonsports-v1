@@ -929,7 +929,7 @@ test("the countdown rings the chime; the TV's own list decides; the test mode is
   const tc = readFileSync(new URL("../components/TimeUpChime.tsx", import.meta.url), "utf8");
   // NudgedFoot is the only caller: the countdown is the only thing that rings.
   assert.equal(rb.match(/useTimeUpChime\(/g)?.length, 1);
-  // Private bookings only: a partner's session ending never rings (2026-11-16).
+  // The countdown rings for private bookings only (2026-11-16); every end rings from SportBoard.
   assert.match(rb, /useTimeUpChime\(sport, nudge\.endMs, face\.kind, ms, !e\.brand\);/);
   assert.match(tc, /const on = privateHire && chimesFor\(sports, sport\);/);
   // The TV's own list, around the whole page; the sound check on every TV page.
@@ -1079,4 +1079,40 @@ test("'ended' only when the lights line is true: nobody on or starting within 15
   assert.equal(C.zoneBusyAfter(end, today, [], [{ date: today, from: end + 15 }], tom), false, "15 min on, the lights themselves decide (endedMinutes)");
   assert.equal(C.zoneBusyAfter(1435, today, [], [{ date: tom, from: 5 }], tom), true, "across midnight");
   assert.equal(C.zoneBusyAfter(1435, today, [], [{ date: tom, from: 30 }], tom), false);
+});
+
+/* 2027-01-02, Aniket: "add the chime for every booking, including PBA and CCCA". */
+test("every booking rings at its end, whoever is next or nobody, unless it carries on", () => {
+  const pb = (courtId, from, to, o = {}) => ({ date: DAY, courtId, from, to, kind: "programme", org: "philadelphia-badminton", who: "Philadelphia Badminton", ...o });
+  const hire = (courtId, from, to) => ({ date: DAY, courtId, from, to, kind: "booking" });
+  const ends = (blocks, now) => L.bookingEnds(blocks, DAY, now);
+  const six = 18 * 60;
+  assert.deepEqual(ends([pb("a", 960, six)], six), [six], "nobody next");
+  assert.deepEqual(ends([pb("a", 960, six), hire("a", six, six + 60)], six + 0.1), [six], "another group next");
+  assert.deepEqual(ends([pb("a", 960, six), pb("b", 960, six)], six), [six], "two courts, one end");
+  assert.deepEqual(ends([pb("a", 960, six), pb("a", six, six + 60)], six), [], "the same partner straight after");
+  assert.deepEqual(ends([pb("a", 960, six), pb("a", six + 15, six + 75)], six), [], "back in 15 minutes: its lights stay on");
+  assert.deepEqual(ends([pb("a", 960, six), pb("a", six + 30, six + 90)], six), [six], "back in half an hour: dark between");
+  assert.deepEqual(ends([pb("a", 960, six), pb("b", 960, six), pb("a", six, six + 60)], six), [six], "court b is done, court a is not");
+  assert.deepEqual(ends([pb("a", 960, six, { continues: true })], six), [], "the platform says it carries on");
+  assert.deepEqual(ends([hire("a", 960, six)], six), [six], "a private booking");
+  assert.deepEqual(ends([hire("a", 960, six), hire("b", 960, six + 60)], six), [six], "with another court still on");
+  assert.deepEqual(ends([hire("a", 960, six), hire("a", six, six + 60)], six), [six], "two strangers back to back");
+  assert.deepEqual(ends([{ date: DAY, courtId: "a", from: 960, to: six, kind: "programme", who: "Open house" }], six), [six], "an event");
+  assert.deepEqual(ends([pb("a", 960, six)], six - 2), [], "not yet");
+  assert.deepEqual(ends([pb("a", 960, six)], six + 2.9), [six], "the TV is back from the replay screen");
+  assert.deepEqual(ends([pb("a", 960, six)], six + 3.1), [], "long over");
+});
+
+test("the end chime: once, from the third second to a minute and a half, and never over the spoken clip", () => {
+  assert.equal(C.endChimeDue(0), false);
+  assert.equal(C.endChimeDue(2_000), true);
+  assert.equal(C.endChimeDue(89_999), true);
+  assert.equal(C.endChimeDue(90_000), false);
+  const tc = readFileSync(new URL("../components/TimeUpChime.tsx", import.meta.url), "utf8");
+  const sb = readFileSync(new URL("../reception/SportBoard.tsx", import.meta.url), "utf8");
+  const hook = tc.slice(tc.indexOf("export function useBookingEndChime"));
+  assert.match(hook, /const on = chimesFor\(sports, sport\);/);
+  assert.match(hook, /if \(played\(announceKey\("ended", endMs\)\)\) continue;[^\n]*\n\s*const key = chimeKey\(endMs\);\s*if \(!claim\(key\)\) continue;/);
+  assert.match(sb, /useBookingEndChime\(sport, p\?\.bookingEnds \?\? NO_ENDS\);/);
 });
