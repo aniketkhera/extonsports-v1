@@ -7,6 +7,7 @@ import ScreenStamp from "../components/ScreenStamp";
 import { BG, INK, RULE_SOFT, BOX } from "../components/tv-palette";
 import { useCourtPanels, PANEL_BOX, PanelTitle, NowArea, ComingUp } from "./ReceptionBoard";
 import { ExtendCell, ExtendBand } from "./ExtendPanel";
+import { LightsOutPanel, useLightsOutUp } from "./LightsOut";
 import BirthdayLine, { useBirthday } from "./BirthdayLine";
 import { useCourtAnnouncements, useBookingEndChime } from "../components/TimeUpChime";
 import { useHoldInterlude } from "../components/Interlude";
@@ -106,7 +107,12 @@ export default function SportBoard({ sport, extend = false, music = false, birth
   const asked: DrawnSport = (key && presence?.sports[key]) || NORMAL_VIEW;
   const offerUp = useOfferUp(p, stale);
   const closing = useClosingUp();
-  const draw: DrawnSport = p && asked.view !== "normal" && !offerUp && !closing ? asked : NORMAL_VIEW;
+  /* THE LAST TEN MINUTES OF LIGHT WIN AS WELL (2027-01-02, LightsOut.tsx): TIME UP and the
+     countdown in place of ON NOW, on every booking, until the lights go off. */
+  const dark = useLightsOutUp(p?.lightsOut);
+  const draw: DrawnSport = p && asked.view !== "normal" && !offerUp && !dark && !closing ? asked : NORMAL_VIEW;
+  /* While it counts, its clock replaces the title's chip, and what was UP NEXT heads the list. */
+  const side: Panel | undefined = p && dark ? { ...p, light: null, upNext: NO_ENTRIES, upcoming: [...p.upNext, ...p.upcoming] } : p;
   useReportUnbookedDrawn(draw.view === "layout_b");
 
   return (
@@ -122,7 +128,7 @@ export default function SportBoard({ sport, extend = false, music = false, birth
       }}
     >
       <ScreenHeader stale={stale} />
-      <HoldInterlude p={p} stale={stale} drawn={draw.view !== "normal"} />
+      <HoldInterlude p={p} stale={stale} drawn={draw.view !== "normal" || dark} />
 
       <div style={{ flex: 1, minHeight: 0, display: "flex" }}>
         {p && key && draw.view === "layout_b" && (
@@ -136,11 +142,11 @@ export default function SportBoard({ sport, extend = false, music = false, birth
             <ThanksFace unit={1 / SCALE} />
           </div>
         )}
-        {p && draw.view === "normal" && (
+        {p && side && draw.view === "normal" && (
           <div style={{ ...PANEL_BOX, ...SCALED, flex: 1, minHeight: 0 }}>
             {greet
-              ? <div style={{ position: "relative" }}><PanelTitle p={p} /><BirthdayLine /></div>
-              : <PanelTitle p={p} />}
+              ? <div style={{ position: "relative" }}><PanelTitle p={side} /><BirthdayLine /></div>
+              : <PanelTitle p={side} />}
             <div
               style={{
                 flex: 1, minHeight: 0, display: "grid",
@@ -155,11 +161,13 @@ export default function SportBoard({ sport, extend = false, music = false, birth
               }}
             >
               <div style={{ display: "flex", flexDirection: "column", minHeight: 0 }}>
-                <NowArea p={p} today={today} />
+                {dark && p.lightsOut
+                  ? <LightsOutPanel out={p.lightsOut} sport={p.sport} canExtend={offerUp} />
+                  : <NowArea p={p} today={today} />}
               </div>
               {extend
-                ? <ExtendCell p={p} today={today} stale={stale} style={COMING_UP_STYLE} />
-                : <ComingUp p={p} today={today} style={COMING_UP_STYLE} />}
+                ? <ExtendCell p={side} today={today} stale={stale} style={COMING_UP_STYLE} />
+                : <ComingUp p={side} today={today} style={COMING_UP_STYLE} />}
             </div>
           </div>
         )}

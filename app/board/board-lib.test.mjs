@@ -1113,6 +1113,57 @@ test("the end chime: once, from the third second to a minute and a half, and nev
   const sb = readFileSync(new URL("../reception/SportBoard.tsx", import.meta.url), "utf8");
   const hook = tc.slice(tc.indexOf("export function useBookingEndChime"));
   assert.match(hook, /const on = chimesFor\(sports, sport\);/);
-  assert.match(hook, /if \(played\(announceKey\("ended", endMs\)\)\) continue;[^\n]*\n\s*const key = chimeKey\(endMs\);\s*if \(!claim\(key\)\) continue;/);
+  assert.match(hook, /if \(played\(announceKey\("ended", endMs\)\)\) continue;[^\n]*\n\s*const key = chimeKey\(endMs\);\s*if \(claim\(key\)\) ring\(sport, key, /);
+  // A refused ring gives its claim back, so the next second tries again.
+  assert.match(tc, /void play\(CHIME_GAIN, chimeStrikes\(sport\)\)\.then\(\(r\) => \{\s*if \(r === \"played\"\) return;\s*release\(key\);/);
   assert.match(sb, /useBookingEndChime\(sport, p\?\.bookingEnds \?\? NO_ENDS\);/);
+});
+
+/* 2027-01-02: "for the last 10 mins after the booking ends, do we put up something", "yes, add it",
+   "please vacate the courts now or extend (if we have an extend option)". */
+test("LIGHTS OFF IN 9:41: the hall's last ten minutes, whoever's booking it was, and only then", () => {
+  const ms0 = Date.parse(`${DAY}T05:00:00.000Z`); // any midnight: only the differences matter
+  const at = (min) => ms0 + min * 60_000;
+  const six = 18 * 60;
+  const feed = (...w) => ({ sports: ["badminton"], now: "", bridge: null, windows: w.map(([on, off]) => ({ zone: "badminton", on_at: new Date(at(on)).toISOString(), off_at: new Date(at(off)).toISOString() })) });
+  const hire = (courtId, from, to, date = DAY) => ({ date, courtId, from, to, kind: "booking" });
+  const pb = (courtId, from, to) => ({ date: DAY, courtId, from, to, kind: "programme", org: "philadelphia-badminton" });
+  const out = (l, blocks, now) => L.lightsOut("Badminton", l, L.lightChip("Badminton", l, at(now)), blocks, DAY, now, at(now));
+  const one = feed([six - 65, six + 10]);
+  const want = { endMs: at(six), offMs: at(six + 10) };
+  assert.deepEqual(out(one, [hire("a", six - 60, six)], six), want, "from the end itself");
+  assert.deepEqual(out(one, [pb("a", six - 60, six)], six + 9.9), want, "a partner's too, to the last second");
+  assert.equal(out(one, [hire("a", six - 60, six)], six - 0.5), null, "not before the end");
+  assert.equal(out(one, [hire("a", six - 60, six)], six + 10), null, "dark: gone");
+  assert.equal(out(feed([six - 65, six + 70]), [hire("a", six - 60, six), hire("b", six, six + 60)], six + 1), null, "another court keeps the hall lit");
+  assert.equal(out(one, [hire("a", six - 180, six - 120)], six + 1), null, "lights on by text: nobody's time is up");
+  assert.equal(out({ ...one, sports: [] }, [hire("a", six - 60, six)], six + 1), null, "no automatic lights");
+  // Booked again half an hour later: says when, and when the lights are back.
+  const again = feed([six - 65, six + 10], [six + 25, six + 100]);
+  assert.deepEqual(out(again, [hire("a", six - 60, six), hire("a", six + 30, six + 90)], six + 6), { ...want, nextAt: six + 30, backOnAt: six + 25 });
+  assert.deepEqual(out(feed([six - 65, six + 10], [six + 75, six + 150]), [hire("a", six - 60, six), hire("a", six + 80, six + 140)], six + 6), want, "more than an hour off is not named");
+  // A booking that ended at midnight is not in the new day's feed.
+  assert.deepEqual(out(feed([-65, 10]), [], 2), { endMs: at(0), offMs: at(10) });
+  assert.equal(L.lightsOutUp(want, 0), false, "before the page's clock starts");
+  assert.equal(L.lightsOutUp(want, at(six) - 1), false);
+  assert.equal(L.lightsOutUp(want, at(six)), true);
+  assert.equal(L.lightsOutUp(want, at(six + 10)), false);
+  assert.equal(L.lightsOutUp(null, at(six)), false);
+});
+
+test("the countdown's second chime, its words, and what it takes the place of", () => {
+  assert.equal(C.lightsChimeDue(120_001), false);
+  assert.equal(C.lightsChimeDue(120_000), true);
+  assert.equal(C.lightsChimeDue(100_001), true);
+  assert.equal(C.lightsChimeDue(100_000), false);
+  assert.match(C.lightsChimeKey(5), /^chime:/, "pruned with the others");
+  const lo = readFileSync(new URL("../reception/LightsOut.tsx", import.meta.url), "utf8");
+  const sb = readFileSync(new URL("../reception/SportBoard.tsx", import.meta.url), "utf8");
+  assert.ok(lo.includes('`Please vacate the ${place} now${canExtend ? " or extend" : ""}`'));
+  assert.match(lo, /useLightsOutChime\(sport, out\.offMs\);/);
+  // "or extend" only while the codes to extend are really on the screen.
+  assert.match(sb, /<LightsOutPanel out=\{p\.lightsOut\} sport=\{p\.sport\} canExtend=\{offerUp\} \/>/);
+  // It wins over the unbooked-court takeover, and holds the slides off.
+  assert.match(sb, /!offerUp && !dark && !closing \? asked : NORMAL_VIEW/);
+  assert.match(sb, /drawn=\{draw\.view !== "normal" \|\| dark\}/);
 });

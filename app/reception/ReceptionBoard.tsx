@@ -10,8 +10,8 @@ import ScreenStamp from "../components/ScreenStamp";
 import { BG, INK, EMBER, GREEN, LABEL, NEXT_VAL, NEXT_LBL, MUTED, RULE_SOFT, PANEL, BOX } from "../components/tv-palette";
 import {
   PLATFORM, readKey, clubNow, span, clock, holderLabel, brandFor, sessionOf, splitUpNext, lightChip, lightsSoon, lightsOffAfter, SESSION_TEXT, SPORT_OBJECT, asWritten, isAddress,
-  courtNudges, bookingEnds, nudgeFace, clubInstant, startOf, endOf, bandKey,
-  type BrandKey, type LightChip, type Lights, type NamedBlock, type NamedSlots, type SessionKey, type NudgeFace,
+  courtNudges, bookingEnds, lightsOut, nudgeFace, clubInstant, startOf, endOf, bandKey,
+  type BrandKey, type LightChip, type Lights, type LightsOut, type NamedBlock, type NamedSlots, type SessionKey, type NudgeFace,
 } from "../board/board-lib";
 import {
   parseExtend, forSport, drawnOffers, liveMoves, offerForEntry, pollLoop, hm, EXTEND_FAST_POLL_MS, type ExtendView,
@@ -199,6 +199,9 @@ export type Panel = {
   /** When a booking has just ended or is about to, epoch ms: the chime's (2027-01-02, board-lib
    *  bookingEnds). Only for a screen that asked for nudges. */
   bookingEnds?: readonly number[];
+  /** The hall's last ten minutes of light (2027-01-02, board-lib lightsOut), drawn by the court
+   *  TVs only (SportBoard). null when the lights are not about to go off. */
+  lightsOut?: LightsOut | null;
   /** Court id -> its label ("2"), for every court of the sport (2026-12-12): the unbooked
    *  takeover joins the platform's courts (by id) to this board's bookings (by label). */
   ids: Record<string, string>;
@@ -1256,6 +1259,7 @@ export function useCourtPanels({ upcoming, upNextMax, currentOnly = false, nudge
         }
       }
       const { upNext, rest } = splitUpNext(nowEntries, aheadEntries, upNextMax);
+      const light = lightChip(sport, data.lights, tick);
 
       return {
         sport,
@@ -1268,7 +1272,8 @@ export function useCourtPanels({ upcoming, upNextMax, currentOnly = false, nudge
            in LIGHTS OFF IN n MIN are rounded up, so at worst one reads a quarter
            minute high — and the windows run 24 h ahead, so a failed poll keeps
            the count honest from the last good payload. */
-        light: lightChip(sport, data.lights, tick),
+        light,
+        ...(nudges ? { lightsOut: lightsOut(sport, data.lights, light, mine, today, nowMin, tick) } : {}),
         ...(sportExt ? { extend: { view: sportExt, label: Object.fromEntries(label) } } : {}),
         ...(nudges ? { bookingEnds: bookingEnds(mine, today, nowMin).map((end) => clubInstant(end, tick)) } : {}),
         ids: Object.fromEntries(label),
