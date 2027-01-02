@@ -48,7 +48,7 @@ import ShareButton from "./ShareButton";
 import { EPL_OPEN_FIELD_DATES, openFieldUpcoming } from "@/lib/eptcl";
 import { CONTACT_PHONE, CONTACT_PHONE_E164 } from "@/lib/legal";
 
-const VIDEO = { href: "/epl/video.mp4", bytes: 11_881_416 } as const;
+const VIDEO = { href: "/epl/video.mp4", bytes: 11_875_083 } as const;
 const FLYER_PDF = { href: "/epl/flyer.pdf", bytes: 1_359_113 } as const;
 const FLYER_PNG = { href: "/epl/flyer.png", bytes: 739_782 } as const;
 // 18 Dec: the one-page flyer with the prize money and the Open Field dates (shown until 3 Jan).
