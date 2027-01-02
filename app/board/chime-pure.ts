@@ -243,6 +243,16 @@ export function endChimeDue(msPastEnd: number): boolean {
   return msPastEnd >= END_CHIME_FROM_MS && msPastEnd < END_CHIME_WINDOW_MS;
 }
 
+/** The second chime of the lights-off countdown (2027-01-02, LightsOut.tsx): with two minutes
+ *  left, in its first CHIME_WINDOW_MS, once per switch-off. */
+export const LIGHTS_CHIME_LEFT_MS = 2 * 60_000;
+export function lightsChimeDue(leftMs: number): boolean {
+  return leftMs <= LIGHTS_CHIME_LEFT_MS && leftMs > LIGHTS_CHIME_LEFT_MS - CHIME_WINDOW_MS;
+}
+export function lightsChimeKey(offMs: number): string {
+  return `chime:lights:${Math.round(offMs)}`;
+}
+
 /** One chime per end INSTANT on a page — however many courts, entries or sports end then. */
 export function chimeKey(endMs: number): string {
   return `chime:${Math.round(endMs)}`;

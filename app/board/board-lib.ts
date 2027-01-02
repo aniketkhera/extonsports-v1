@@ -524,6 +524,49 @@ export function lightsOffAfter(sport: string, lights: Lights | undefined, endMs:
   return lightSpans(sport, lights)?.find((w) => w.on <= endMs && endMs < w.off)?.off ?? null;
 }
 
+/* THE LAST TEN MINUTES OF LIGHT (2027-01-02). The lights go off LIGHTS_OUT_MS after a hall's last
+   booking, and the court TV counts them down (app/reception/LightsOut.tsx). Read off the lights
+   themselves, never off the bookings alone: `chip` must already say LIGHTS OFF IN n MIN, so an
+   override, somebody else's court, or a group due in the next quarter hour shows nothing. And a
+   booking must really have ended that long before, or TIME UP would be nobody's: lights turned on
+   by text go off on a clock of their own. An end before today's midnight is not in the feed any
+   more, so that one is taken on trust. */
+export const LIGHTS_OUT_MS = 10 * MINUTE;
+/** Solid red, and the second chime, from here. */
+export const LIGHTS_OUT_LAST_MS = 2 * MINUTE;
+/** The next booking is named when it starts within this many minutes. */
+export const LIGHTS_OUT_NEXT_MIN = 60;
+/** `endMs`..`offMs` is when it shows. `nextAt` and `backOnAt`: club-local minutes of today. */
+export type LightsOut = { endMs: number; offMs: number; nextAt?: number; backOnAt?: number };
+
+export function lightsOut(
+  sport: string, lights: Lights | undefined, chip: LightChip | null,
+  blocks: readonly NamedBlock[], today: string, nowMin: number, nowMs: number,
+): LightsOut | null {
+  if (chip?.kind !== "offIn") return null;
+  const spans = lightSpans(sport, lights);
+  const offMs = lightsOffAfter(sport, lights, nowMs);
+  if (!spans || offMs === null || offMs - nowMs > LIGHTS_OUT_MS) return null;
+  const endMs = offMs - LIGHTS_OUT_MS;
+  const endMin = nowMin - (nowMs - endMs) / MINUTE;
+  if (endMin > 0 && !blocks.some((b) => b.date === today && Math.abs(endOf(b) - endMin) <= 1)) return null;
+  const tomorrow = nextDay(today);
+  let nextAt = Infinity;
+  for (const b of blocks) {
+    const at = b.date === today ? startOf(b) : b.date === tomorrow ? startOf(b) + 1440 : NaN;
+    if (at > nowMin && at < nextAt) nextAt = at;
+  }
+  if (!(nextAt - nowMin <= LIGHTS_OUT_NEXT_MIN)) return { endMs, offMs };
+  const nextMs = nowMs + (nextAt - nowMin) * MINUTE;
+  const back = spans.find((w) => w.on >= offMs && w.on <= nextMs);
+  return { endMs, offMs, nextAt, ...(back ? { backOnAt: Math.round(nextAt - (nextMs - back.on) / MINUTE) } : {}) };
+}
+
+/** Is it up at this second? False before the clock has started (0). */
+export function lightsOutUp(out: LightsOut | null | undefined, nowMs: number): out is LightsOut {
+  return !!out && !!nowMs && nowMs >= out.endMs && nowMs < out.offMs;
+}
+
 export function lightChip(sport: string, lights: Lights | undefined, nowMs: number): LightChip | null {
   const spans = lightSpans(sport, lights);
   if (!spans || !lights) return null;

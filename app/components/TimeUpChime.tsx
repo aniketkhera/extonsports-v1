@@ -7,7 +7,7 @@ import { readKey } from "./screen-key";
 import {
   CHIME_ATTACK_S, CHIME_DECAY_S, CHIME_GAIN, CHIME_PARTIALS, CHIME_PEAK, CHIME_TEST_EVERY_MS, CHIME_TEST_FOR_MS, chimeStrikes, chimeVia,
   type ChimeStrike,
-  CHIME_TEST_LEVELS, CHIME_WINDOW_MS, END_CHIME_WINDOW_MS, endChimeDue, chimeDue, chimeKey, chimesFor, testLevel, testUntil,
+  CHIME_TEST_LEVELS, CHIME_WINDOW_MS, END_CHIME_WINDOW_MS, endChimeDue, lightsChimeDue, lightsChimeKey, chimeDue, chimeKey, chimesFor, testLevel, testUntil,
   announceClip, announceDue, announceKey, endedMinutes, zoneBusyAfter, type AnnounceKind,
 } from "../board/chime-pure";
 
@@ -364,16 +364,31 @@ export function useBookingEndChime(sport: string, ends: readonly number[]): void
       if (!endChimeDue(ms - endMs)) continue;
       if (played(announceKey("ended", endMs))) continue; // that clip opened with this chime
       const key = chimeKey(endMs);
-      if (!claim(key)) continue;
-      const strikes = chimeStrikes(sport);
-      const play = chimeVia(navigator.userAgent) === "tone" ? playChime : playChimeClip;
-      void play(CHIME_GAIN, strikes).then((r) => {
-        if (r === "played") return;
-        release(key);
-        console.warn(`[chime] booking end ${sport}: ${r}`);
-      });
+      if (claim(key)) ring(sport, key, "booking end");
     }
   }, [on, ms, sport, ends]);
+}
+
+/** The countdown to lights off rings once more with two minutes left (LightsOut.tsx). */
+export function useLightsOutChime(sport: string, offMs: number): void {
+  const sports = useContext(ChimeSports);
+  const on = chimesFor(sports, sport);
+  const ms = useTick(secondTicker);
+  useEffect(() => {
+    if (!on || !ms || !lightsChimeDue(offMs - ms)) return;
+    const key = lightsChimeKey(offMs);
+    if (claim(key)) ring(sport, key, "lights off in two minutes");
+  }, [on, ms, sport, offMs]);
+}
+
+/** Play the sport's chime for a claimed `key`; a refused ring gives the claim back. */
+function ring(sport: string, key: string, what: string): void {
+  const play = chimeVia(navigator.userAgent) === "tone" ? playChime : playChimeClip;
+  void play(CHIME_GAIN, chimeStrikes(sport)).then((r) => {
+    if (r === "played") return;
+    release(key);
+    console.warn(`[chime] ${what} ${sport}: ${r}`);
+  });
 }
 
 /** Creates and resumes the audio inside the first key press or click (see UNLOCKING). */
