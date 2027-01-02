@@ -1,11 +1,11 @@
 """Records the cricket TV's spoken announcements (2026-11-16).
 
     python scripts/announce/make_clips.py            every clip
-    python scripts/announce/make_clips.py ended-5    only the clips whose name contains this
+    python scripts/announce/make_clips.py ended-10   only the clips whose name contains this
 
 Writes public/tv/announce/<sport>-ending-<courts>.mp3 (one per non-empty set of courts 1-3),
-<sport>-ended.mp3 (lights off in 15 minutes: a partner or a regular) and <sport>-ended-5.mp3 (in
-5 minutes: a private booking, 2026-12-29), for cricket and (since the same afternoon) badminton: that sport's soft
+<sport>-ended-10.mp3 (lights off in 10 minutes: every booking since 2027-01-02), and the older
+<sport>-ended.mp3 (15 minutes) and <sport>-ended-5.mp3, for cricket and (since the same afternoon) badminton: that sport's soft
 three-tone chime, a short pause, then Microsoft's neural voice Jenny
 (en-US-JennyNeural, through the free `edge-tts` package: pip install edge-tts). Needs ffmpeg on
 PATH or FFMPEG=<path>. The wording, the voice and "one chime, softer" are Aniket's, at the
@@ -47,7 +47,7 @@ GAIN = 0.28
 
 LANES = ["1", "2", "3"]
 # What each clip is called, by the minutes it says (chime-pure ENDED_MINUTES, announceClip).
-ENDED_NAMES = {15: "ended", 5: "ended-5"}
+ENDED_NAMES = {10: "ended-10", 15: "ended", 5: "ended-5"}
 ENDED = ("Your booking has ended. The lights will turn off automatically in {minutes} minutes. "
          "If you are the last people in the building, please see your email for the lockbox code, "
          "and lock up the place. Thanks for playing!")

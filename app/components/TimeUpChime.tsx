@@ -255,7 +255,7 @@ function dayAfter(date: string): string {
    browser run, 2026-11-16): keyed per entry, a lane with a group waiting overwrote a free
    lane's "ended" when both ended at 7 PM. Now the free private lanes are gathered, "ending"
    names all of them that show codes ("lanes 1 and 3"), and "ended" plays only when the
-   lights line is true (zoneBusyAfter, and endedMinutes for the 5 or the 15 it says). */
+   lights line is true (zoneBusyAfter, and endedMinutes for the minutes it says). */
 export function useCourtAnnouncements(
   sport: string,
   now: readonly AnnounceEntry[],
